@@ -5081,11 +5081,11 @@
     "0fbff3ea-58b4-4e1e-ae60-7175daf404e3": {
         "project": "single-cycles",
         "started": "2026-11-28",
-        "bytes": 7613319,
+        "bytes": 34428709,
         "agents": [
             {
                 "project": "single-cycles",
-                "hours": 0.688
+                "hours": 3.249
             }
         ]
     },
@@ -5103,11 +5103,110 @@
     "c47c2882-2c92-4bba-b5bd-bd09d7710c23": {
         "project": "single-cycles",
         "started": "2026-11-28",
-        "bytes": 776238,
+        "bytes": 777023,
         "agents": [
             {
                 "project": "single-cycles",
                 "hours": 0.063
+            }
+        ]
+    },
+    "5c358133-061f-4fb5-8af5-aa6a24ae5242": {
+        "project": "craft-prs",
+        "started": "2026-11-29",
+        "bytes": 421172,
+        "agents": [
+            {
+                "project": "craft-prs",
+                "hours": 0.006
+            }
+        ]
+    },
+    "03a98259-7ffc-4c53-8f2b-9bb6e1c4b7b8": {
+        "project": "single-cycles",
+        "started": "2026-11-29",
+        "bytes": 4321596,
+        "agents": [
+            {
+                "project": "single-cycles",
+                "hours": 0.175
+            }
+        ]
+    },
+    "1d487af7-d33e-4b4d-94ec-97f62e6debfd": {
+        "project": "single-cycles",
+        "started": "2026-11-28",
+        "bytes": 13050987,
+        "agents": [
+            {
+                "project": "single-cycles",
+                "hours": 3.985
+            }
+        ]
+    },
+    "767278f9-a15a-4425-baef-98742fa52226": {
+        "project": "single-cycles",
+        "started": "2026-11-28",
+        "bytes": 10987565,
+        "agents": [
+            {
+                "project": "single-cycles",
+                "hours": 0.402
+            }
+        ]
+    },
+    "f19ea4dc-90d7-4d42-96a7-42dd57731e68": {
+        "project": "single-cycles",
+        "started": "2026-11-29",
+        "bytes": 14764722,
+        "agents": [
+            {
+                "project": "single-cycles",
+                "hours": 2.582
+            }
+        ]
+    },
+    "045b26c3-a763-41c7-a102-834d2a0070c3": {
+        "project": "slop-editor",
+        "started": "2026-11-29",
+        "bytes": 16587154,
+        "agents": [
+            {
+                "project": "slop-editor",
+                "hours": 1.538
+            }
+        ]
+    },
+    "560ec241-e9c8-4054-9eb6-7f692a63e96c": {
+        "project": "slop-zone",
+        "started": "2026-11-29",
+        "bytes": 1071392,
+        "agents": [
+            {
+                "project": "slop-zone",
+                "hours": 0.281
+            }
+        ]
+    },
+    "86b8cbd1-8142-41ab-bb54-e0c92ee6f0b6": {
+        "project": "slop-editor",
+        "started": "2026-11-28",
+        "bytes": 13046328,
+        "agents": [
+            {
+                "project": "slop-editor",
+                "hours": 1.266
+            }
+        ]
+    },
+    "ea70f650-a6a6-473d-bf17-82fd936b6025": {
+        "project": "slop-editor",
+        "started": "2026-11-28",
+        "bytes": 4226375,
+        "agents": [
+            {
+                "project": "slop-editor",
+                "hours": 0.683
             }
         ]
     }

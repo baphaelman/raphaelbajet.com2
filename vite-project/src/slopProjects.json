@@ -133,6 +133,9 @@
                 },
                 {
                     "href": "https://www.npmjs.com/package/slop-editor"
+                },
+                {
+                    "href": "/slop/play/markdown.html"
                 }
             ],
             "visual": "image",
