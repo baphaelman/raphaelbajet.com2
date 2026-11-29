@@ -1,5 +1,5 @@
 {
-    "version": 81,
+    "version": 82,
     "rupture": {
         "title": [
             {
@@ -652,6 +652,11 @@
         "link3": [
             {
                 "ok": "npm"
+            }
+        ],
+        "link4": [
+            {
+                "ok": "Markdown box"
             }
         ],
         "caption": [
