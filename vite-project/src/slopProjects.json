@@ -109,11 +109,12 @@
             ]
         },
         {
-            "id": "craft-prs",
+            "id": "good-first-token",
             "color": "#a78bfa",
             "links": [
                 {
-                    "href": "https://github.com/storytold/craft-libs"
+                    "href": "https://github.com/meanwhileso/goodfirsttoken",
+                    "icon": "github"
                 }
             ],
             "visual": "prs",

@@ -1,8 +1,7 @@
 // Keeps src/slopStats.json up to date: each Slop Zone project's commits (from its git repo), the agents, sessions
 // and agent hours that went into it (from Claude Code's transcripts in ~/.claude/projects), the months it was worked
 // on (`from`, `to`: its commits and sessions), and the day any of that last changed (`updated`). The slop editor also
-// gets its latest version on npm, and the Craft PRs their state, from ~/Desktop/Coding/oss/craft-prs.json (which
-// /craft-fix rewrites every run). It runs before every commit
+// gets its latest version on npm, and Good First Token my PRs to it, from GitHub (`gh`). It runs before every commit
 // (.githooks/pre-commit) and `npm run dev`, or on its own with `npm run slop-stats`.
 //
 // Claude Code deletes transcripts after a while (30 days unless `cleanupPeriodDays` says otherwise), so every session
@@ -22,13 +21,12 @@ const CODING = join(homedir(), 'Desktop/Coding');
 const STATS = new URL('../src/slopStats.json', import.meta.url);
 const SESSIONS = new URL('./slopSessions.json', import.meta.url);
 const SITE = fileURLToPath(new URL('..', import.meta.url));
-const CRAFT_PRS = join(CODING, 'oss/craft-prs.json');
 // SLOP_RESCAN=1 places every transcript still on disk again, after PROJECTS changes
 const RESCAN = Boolean(env.SLOP_RESCAN);
 
 // Each project: what in a session's tool calls points at it, and where its commits are. Othello isn't in git. The
 // AI-rticles (`site`) are in this repo since 2026-11-24 (public/slop/play and articles/); The Comma Pump's earlier
-// commits are in its old repo. Craft is someone else's repo, so only my commits count
+// commits are in its old repo. Good First Token is someone else's repo, so only my commits count
 const PROJECTS = {
     'rhyme-xray': { paths: [/rhyme-xray/], repo: join(CODING, 'rhyme-xray-v2') },
     algorhythms: { paths: [/\/algorhythms\b/, /baphaelman\/algorhythms/], repo: join(homedir(), 'algorhythms') },
@@ -40,11 +38,12 @@ const PROJECTS = {
     'comma-pump': { paths: [/tuning-explainer/, /tuning\.html/, /slop\/play\/comma-pump/, /articles\/comma-pump/], repo: join(CODING, 'AIrticles-archived/tuning-explainer'), site: 'comma-pump' },
     'single-cycles': { paths: [/single-cycles/, /singleCycles/], site: 'single-cycles' },
     'everything-rhymes': { paths: [/everything-rhymes/], site: 'everything-rhymes' },
-    'craft-prs': { paths: [/craft-libs/, /Coding\/oss\b/], repo: join(CODING, 'oss/craft-libs'), author: '@rapss-MacBook' },
+    'good-first-token': { paths: [/goodfirsttoken/], repo: join(CODING, 'oss/goodfirsttoken'), author: '@rapss-MacBook' },
     'slop-editor': { paths: [/Coding\/slop-editor\b/, /Coding\/slopometer\b/], repo: join(CODING, 'slop-editor') },
     // not in the zone, but their sessions shouldn't land in a project that is
     'slop-zone': { paths: [/raphaelbajet\.com(?![\w./-]*\/(?:slop\/play|articles)\/)/] }, // the AI-rticles in it are theirs
     trivia: { paths: [/\/trivia\b/] },
+    'craft-prs': { paths: [/craft-libs/, /artcraft/, /craft-fix/] }, // was in the zone until 2026-11-30
 };
 
 // sessions their tool calls don't place: started in ~, or about no project
@@ -178,21 +177,29 @@ async function release() {
     }
 }
 
-// my storytold PRs, as /craft-fix last saw them: { href, title (without its "(#N)"), state, reviewed }
-function craftPrs() {
-    if (!existsSync(CRAFT_PRS)) return null;
-    return JSON.parse(readFileSync(CRAFT_PRS, 'utf8')).prs.map((pr) => ({
-        href: pr.url,
-        title: pr.title.replace(/\s*\(#\d+\)$/, ''),
-        state: pr.state,
-        reviewed: pr.reviewed,
-    }));
+// my PRs to Good First Token: { href, title, state (open, merged, closed), reviewed (by a person), checks (how many
+// ran) }, or null offline
+function gftPrs() {
+    try {
+        const out = execFileSync('gh', ['pr', 'list', '-R', 'meanwhileso/goodfirsttoken', '--author', 'baphaelman', '--state', 'all',
+            '--json', 'url,title,state,reviews,statusCheckRollup'], { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] });
+        return JSON.parse(out).map((pr) => ({
+            href: pr.url,
+            title: pr.title,
+            state: pr.state.toLowerCase(),
+            reviewed: pr.reviews.some((review) => !review.author?.login?.endsWith('[bot]')),
+            checks: pr.statusCheckRollup.length,
+        }));
+    } catch {
+        return null;
+    }
 }
 
 const before = readJson(STATS, { projects: {} });
 const sessions = await countSessions(readJson(SESSIONS, {}));
 const today = day(Date.now() / 1000);
-const extra = { 'slop-editor': await release(), 'craft-prs': craftPrs() && { prs: craftPrs() } };
+const prs = gftPrs();
+const extra = { 'slop-editor': await release(), 'good-first-token': prs && { prs } };
 const projects = {};
 const agents = Object.values(sessions).flatMap((session) => session.agents);
 Object.entries(PROJECTS).forEach(([id, project]) => {

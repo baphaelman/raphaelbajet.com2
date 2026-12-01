@@ -195,7 +195,7 @@ function Visual({ project }) {
             return <Shot entry={project} base={project.id} className="slop-shot" />;
         case 'video':
             return <Clip entry={project} base={project.id} />;
-        case 'prs': // as /craft-fix last saw them (scripts/slop-stats.mjs): each title a fact, its state in prStates
+        case 'prs': // as GitHub last showed them (scripts/slop-stats.mjs): each title a fact, its state in prStates
             return (
                 <ul className="slop-prs">
                     {(slopStats.projects[project.id]?.prs ?? []).map((pr) => (
@@ -359,7 +359,7 @@ const STATS_SINCE = asDay(slopStats.updated);
 Slop.vars.since = STATS_SINCE;
 
 // A card's {name}s, all facts from scripts/slop-stats.mjs: {when} (Nov 2026, or Oct – Nov 2026), {since} (the day
-// its numbers last changed), and the slop editor's {version} and {released}, and the Craft PRs' {prs} (4 PRs, open)
+// its numbers last changed), and the slop editor's {version} and {released}, and the Good First Token PRs' {prs} (1 PR, open)
 function facts(id) {
     const counts = slopStats.projects[id];
     if (!counts) return undefined;
@@ -447,9 +447,10 @@ function SlopDemo({ base }) {
     );
 }
 
-// the PRs' caption ("All waiting on review.") holds only while every PR is open with no review from a person
+// the PRs' caption ("Not merged, and no CI has run yet.") holds only while every PR is open, with no review from a
+// person and no checks run
 const captioned = (project) => project.visual !== 'prs'
-    || (slopStats.projects[project.id]?.prs ?? []).every((pr) => pr.state === 'open' && !pr.reviewed);
+    || (slopStats.projects[project.id]?.prs ?? []).every((pr) => pr.state === 'open' && !pr.reviewed && !pr.checks);
 
 function ProjectCard({ project, lit, picked }) {
     const base = project.id;
