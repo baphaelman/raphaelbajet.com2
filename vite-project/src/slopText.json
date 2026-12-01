@@ -1,5 +1,5 @@
 {
-    "version": 82,
+    "version": 86,
     "rupture": {
         "title": [
             {
@@ -492,10 +492,10 @@
             "imageAlt": "MF DOOM's couplet with its rhymes colored by Rhyme X-ray"
         }
     },
-    "craft-prs": {
+    "good-first-token": {
         "title": [
             {
-                "data": "Craft Libraries PRs"
+                "data": "Good First Token"
             }
         ],
         "category": [
@@ -508,41 +508,25 @@
                 "data": "{when}"
             }
         ],
-        "status": [
-            {
-                "ok": "{prs} in review"
-            }
-        ],
-        "tagline": [
-            {
-                "me": "An agent fixing issues in an AI-first open-source repo"
-            }
-        ],
-        "label1": [
-            {
-                "me": "Rust"
-            }
-        ],
+        "status": "{prs} open",
+        "tagline": "Spare AI tokens, spent on issues maintainers tagged for outside help",
+        "label1": "TypeScript",
         "what": {
-            "p1": "craft-libs: the Rust monorepo behind the Craft apps.",
-            "p2": "So far, cheaper tests: hostile-input sweeps that scale down, and a .docx test that no longer builds 100 MB of XML."
+            "p1": "Good First Token: a site and agent skills that point people’s unused AI plans at open-source issues.",
+            "p2": "So far, one PR to Good First Token itself: its give skill offers to request a repo that isn’t listed."
         },
         "how": {
-            "p1": "An agent picks an issue, fixes it on my fork and drafts the PR, within time and attempt limits. Nothing is posted without my yes or no."
+            "p1": "The give skill claimed the issue on Good First Token; an agent worked it on my fork and opened the PR. The follow skill watches it."
         },
         "role": {
-            "p1": [
-                {
-                    "me": "Have tokens to spare at the end of my week, so I launched agents to solve issues. Set up a simple command for agents to monitor my PRs."
-                }
-            ]
+            "p1": ""
         },
         "link1": [
             {
-                "data": "craft-libs"
+                "data": "goodfirsttoken"
             }
         ],
-        "caption": "All waiting on review.",
+        "caption": "Not merged, and no CI has run yet.",
         "pr": [
             {
                 "data": "{title}"
@@ -652,11 +636,6 @@
         "link3": [
             {
                 "ok": "npm"
-            }
-        ],
-        "link4": [
-            {
-                "ok": "Markdown box"
             }
         ],
         "caption": [
