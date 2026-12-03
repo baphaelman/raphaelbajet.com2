@@ -1,33 +1,33 @@
 {
-    "updated": "2026-11-30",
+    "updated": "2026-12-03",
     "since": "2026-10-28",
     "projects": {
         "rhyme-xray": {
-            "commits": 16,
-            "agents": 22,
-            "sessions": 7,
-            "hours": 9.9,
-            "from": "2026-11",
+            "commits": 111,
+            "agents": 19,
+            "sessions": 6,
+            "hours": 7.1,
+            "from": "2023-11",
             "to": "2026-11",
-            "updated": "2026-11-27"
+            "updated": "2026-12-03"
         },
         "algorhythms": {
-            "commits": 966,
-            "agents": 249,
-            "sessions": 130,
-            "hours": 210.8,
-            "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-27"
+            "commits": 111,
+            "agents": 305,
+            "sessions": 186,
+            "hours": 257.6,
+            "from": "2023-11",
+            "to": "2026-12",
+            "updated": "2026-12-03"
         },
         "spotify-unwrapped": {
-            "commits": 664,
-            "agents": 194,
-            "sessions": 178,
-            "hours": 101.4,
-            "from": "2026-10",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "commits": 111,
+            "agents": 201,
+            "sessions": 180,
+            "hours": 103.5,
+            "from": "2023-11",
+            "to": "2026-12",
+            "updated": "2026-12-03"
         },
         "paper-othello": {
             "commits": null,
@@ -39,78 +39,158 @@
             "updated": "2026-11-24"
         },
         "comma-pump": {
-            "commits": 8,
+            "commits": 111,
             "agents": 3,
             "sessions": 3,
             "hours": 2.8,
-            "from": "2026-11",
+            "from": "2023-11",
             "to": "2026-11",
-            "updated": "2026-11-27"
+            "updated": "2026-12-03"
         },
         "single-cycles": {
-            "commits": 11,
+            "commits": 0,
             "agents": 19,
             "sessions": 18,
             "hours": 25.7,
             "from": "2026-11",
             "to": "2026-11",
-            "updated": "2026-11-30"
+            "updated": "2026-12-03"
         },
         "everything-rhymes": {
-            "commits": 1,
-            "agents": 0,
-            "sessions": 0,
-            "hours": 0,
-            "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-27"
-        },
-        "thin-forest": {
             "commits": 0,
-            "agents": 2,
-            "sessions": 2,
-            "hours": 3,
+            "agents": 3,
+            "sessions": 1,
+            "hours": 2.8,
             "from": "2026-11",
             "to": "2026-11",
-            "updated": "2026-11-30"
+            "updated": "2026-12-03"
         },
         "good-first-token": {
-            "commits": 1,
-            "agents": 9,
-            "sessions": 6,
-            "hours": 2,
+            "commits": 35,
+            "agents": 67,
+            "sessions": 57,
+            "hours": 18.8,
             "from": "2026-11",
-            "to": "2026-11",
+            "to": "2026-12",
             "prs": [
                 {
-                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/202",
-                    "title": "Offer to request a repo in the give skill",
+                    "href": "https://github.com/roomi-fields/open-synth-descriptors/pull/3",
+                    "repo": "open-synth-descriptors",
+                    "title": "A converter for REAPER bank files (.reabank)",
                     "state": "open",
+                    "reviewed": false,
+                    "checks": 0
+                },
+                {
+                    "href": "https://github.com/tonyminibot/Vikey/pull/154",
+                    "repo": "Vikey",
+                    "title": "Keep typing log key recording off by default",
+                    "state": "open",
+                    "reviewed": true,
+                    "checks": 1
+                },
+                {
+                    "href": "https://github.com/omacom/omarchy/pull/21167",
+                    "repo": "omarchy",
+                    "title": "Alacritty remains in app menu after removal",
+                    "state": "open",
+                    "reviewed": true,
+                    "checks": 1
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/227",
+                    "repo": "goodfirsttoken",
+                    "title": "Draw the review queue from its data alone",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/223",
+                    "repo": "goodfirsttoken",
+                    "title": "Request a repo from the homepage and /request",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/222",
+                    "repo": "goodfirsttoken",
+                    "title": "Show a person's requests on /me",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/221",
+                    "repo": "goodfirsttoken",
+                    "title": "Show pauses and policy changes on /admin",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/220",
+                    "repo": "goodfirsttoken",
+                    "title": "Keep two sessions of one donor off the same issue (#217)",
+                    "state": "open",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/219",
+                    "repo": "goodfirsttoken",
+                    "title": "Rank suggestions down when past claims took longer than the time left",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/218",
+                    "repo": "goodfirsttoken",
+                    "title": "Come back to the page after signing in",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/212",
+                    "repo": "goodfirsttoken",
+                    "title": "Rank the leaderboard by model",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/202",
+                    "repo": "goodfirsttoken",
+                    "title": "Offer to request a repo in the give skill",
+                    "state": "merged",
                     "reviewed": true,
                     "checks": 14
                 }
             ],
-            "updated": "2026-11-30"
+            "updated": "2026-12-03"
         },
         "slop-editor": {
-            "commits": 33,
-            "agents": 21,
-            "sessions": 18,
-            "hours": 20.7,
-            "from": "2026-11",
-            "to": "2026-11",
+            "commits": 111,
+            "agents": 24,
+            "sessions": 20,
+            "hours": 22,
+            "from": "2023-11",
+            "to": "2026-12",
             "version": "0.7.1",
             "released": "2026-11-29",
-            "updated": "2026-11-30"
+            "updated": "2026-12-03"
         },
         "slop-zone": {
             "commits": null,
-            "agents": 15,
-            "sessions": 15,
-            "hours": 13,
+            "agents": 27,
+            "sessions": 20,
+            "hours": 28.5,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "to": "2026-12",
+            "updated": "2026-12-03"
         },
         "trivia": {
             "commits": null,
@@ -123,12 +203,12 @@
         },
         "craft-prs": {
             "commits": null,
-            "agents": 15,
-            "sessions": 13,
+            "agents": 16,
+            "sessions": 14,
             "hours": 2.9,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "to": "2026-12",
+            "updated": "2026-12-03"
         }
     }
 }

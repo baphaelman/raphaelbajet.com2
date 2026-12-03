@@ -1,7 +1,7 @@
 // Keeps src/slopStats.json up to date: each Slop Zone project's commits (from its git repo), the agents, sessions
 // and agent hours that went into it (from Claude Code's transcripts in ~/.claude/projects), the months it was worked
 // on (`from`, `to`: its commits and sessions), and the day any of that last changed (`updated`). The slop editor also
-// gets its latest version on npm, and Good First Token my PRs to it, from GitHub (`gh`). It runs before every commit
+// gets its latest version on npm, and Good First Token my PRs through it, from GitHub (`gh`). It runs before every commit
 // (.githooks/pre-commit) and `npm run dev`, or on its own with `npm run slop-stats`.
 //
 // Claude Code deletes transcripts after a while (30 days unless `cleanupPeriodDays` says otherwise), so every session
@@ -46,11 +46,12 @@ const PROJECTS = {
     'craft-prs': { paths: [/craft-libs/, /artcraft/, /craft-fix/] }, // was in the zone until 2026-11-30
 };
 
-// sessions their tool calls don't place: started in ~, or about no project
+// sessions their tool calls don't place: started in ~, about no project, or about one that runs another's code
 const PLACED = {
     'cdad85b3-0ffb-485e-a4b7-7609077c80df': 'algorhythms',
     'e4ef60d7-ec54-4b59-8f65-4378b84c898f': 'algorhythms',
     'f7d403d0-89cf-45f8-808e-943c3817d82e': null, // brainstorming
+    '151e4320-d910-4f69-81e4-ab8717bb1128': 'everything-rhymes', // wrote it, reading Rhyme X-ray's engine all along
 };
 
 const MENTIONS = Object.entries(PROJECTS).map(([id, project]) => [id, new RegExp(project.paths.map((path) => path.source).join('|'), 'g')]);
@@ -177,18 +178,31 @@ async function release() {
     }
 }
 
-// my PRs to Good First Token: { href, title, state (open, merged, closed), reviewed (by a person), checks (how many
-// ran) }, or null offline
+// my PRs through Good First Token, newest first: every one to Good First Token itself, and every one to another repo
+// from a branch its skills made (goodfirsttoken/issue-…). Each { href, repo (its name), title, state (open, merged,
+// closed), reviewed (by a person), checks (how many ran) }, or null offline
+const GFT_REPO = 'meanwhileso/goodfirsttoken';
+const PR_FIELDS = `nodes { ... on PullRequest { url title state createdAt headRefName repository { name nameWithOwner }
+    reviews(first: 30) { nodes { author { __typename } } }
+    commits(last: 1) { nodes { commit { statusCheckRollup { contexts { totalCount } } } } } } }`;
 function gftPrs() {
     try {
-        const out = execFileSync('gh', ['pr', 'list', '-R', 'meanwhileso/goodfirsttoken', '--author', 'baphaelman', '--state', 'all',
-            '--json', 'url,title,state,reviews,statusCheckRollup'], { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] });
-        return JSON.parse(out).map((pr) => ({
+        const query = `{
+            own: search(query: "repo:${GFT_REPO} author:baphaelman is:pr", type: ISSUE, first: 100) { ${PR_FIELDS} }
+            claimed: search(query: "author:baphaelman is:pr head:goodfirsttoken/", type: ISSUE, first: 100) { ${PR_FIELDS} }
+        }`;
+        const out = execFileSync('gh', ['api', 'graphql', '-f', `query=${query}`], { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] });
+        const { own, claimed } = JSON.parse(out).data;
+        const prs = new Map([...own.nodes, ...claimed.nodes]
+            .filter((pr) => pr.repository.nameWithOwner === GFT_REPO || pr.headRefName.startsWith('goodfirsttoken/'))
+            .map((pr) => [pr.url, pr]));
+        return [...prs.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((pr) => ({
             href: pr.url,
+            repo: pr.repository.name,
             title: pr.title,
             state: pr.state.toLowerCase(),
-            reviewed: pr.reviews.some((review) => !review.author?.login?.endsWith('[bot]')),
-            checks: pr.statusCheckRollup.length,
+            reviewed: pr.reviews.nodes.some((review) => review.author && review.author.__typename !== 'Bot'),
+            checks: pr.commits.nodes[0]?.commit.statusCheckRollup?.contexts.totalCount ?? 0,
         }));
     } catch {
         return null;

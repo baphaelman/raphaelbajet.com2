@@ -21,4 +21,4 @@ The interactive articles the Slop Zone opens are `vite-project/public/slop/play/
 
 ## Changes to the slop editor itself
 
-The site runs the `slop-editor` package from npm: the zone gets its `slop.js` and `slop.css` inlined by `vite.config.js`, and the AI-rticles link `/slop/slop.js` and `/slop/slop.css`, which it serves from `node_modules`. Change the editor in its own repo (`~/Desktop/Coding/slopometer/`, https://github.com/baphaelman/slop-editor), release it, then `npm update slop-editor` here.
+The site runs the `slop-editor` package from npm: the zone gets its `slop.js` and `slop.css` inlined by `vite.config.js`, and the AI-rticles link `/slop/slop.js` and `/slop/slop.css`, which it serves from `node_modules`. Change the editor in its own repo (`~/Desktop/Coding/slop-editor/`, https://github.com/baphaelman/slop-editor), release it, then `npm update slop-editor` here.

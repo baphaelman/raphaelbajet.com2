@@ -195,13 +195,13 @@ function Visual({ project }) {
             return <Shot entry={project} base={project.id} className="slop-shot" />;
         case 'video':
             return <Clip entry={project} base={project.id} />;
-        case 'prs': // as GitHub last showed them (scripts/slop-stats.mjs): each title a fact, its state in prStates
+        case 'prs': // as GitHub last showed them (scripts/slop-stats.mjs): each repo and title a fact, its state in prStates
             return (
                 <ul className="slop-prs">
                     {(slopStats.projects[project.id]?.prs ?? []).map((pr) => (
                         <li key={pr.href}>
                             <span className="slop-pr-state"><Words path={`${project.id}.prStates.${pr.state}`} /></span>
-                            <ExternalLink href={pr.href}><Words path={`${project.id}.pr`} vars={{ title: pr.title }} /></ExternalLink>
+                            <ExternalLink href={pr.href}><Words path={`${project.id}.pr`} vars={{ repo: pr.repo, title: pr.title }} /></ExternalLink>
                         </li>
                     ))}
                 </ul>
@@ -359,18 +359,20 @@ const STATS_SINCE = asDay(slopStats.updated);
 Slop.vars.since = STATS_SINCE;
 
 // A card's {name}s, all facts from scripts/slop-stats.mjs: {when} (Nov 2026, or Oct – Nov 2026), {since} (the day
-// its numbers last changed), and the slop editor's {version} and {released}, and the Good First Token PRs' {prs} (1 PR, open)
+// its numbers last changed), and the slop editor's {version} and {released}, and the Good First Token PRs: {prs} (12 PRs)
+// and how many are {merged}
 function facts(id) {
     const counts = slopStats.projects[id];
     if (!counts) return undefined;
-    const open = counts.prs?.filter((pr) => pr.state === 'open').length;
+    const many = counts.prs?.length;
     return Object.fromEntries(Object.entries({
         when: counts.from && (counts.from === counts.to ? asMonth(counts.from)
             : `${counts.from.slice(0, 4) === counts.to.slice(0, 4) ? asMonth(counts.from).split(' ')[0] : asMonth(counts.from)} – ${asMonth(counts.to)}`),
         since: asDay(counts.updated),
         version: counts.version,
         released: asDay(counts.released),
-        prs: counts.prs && `${open} PR${open === 1 ? '' : 's'}`,
+        prs: counts.prs && `${many} PR${many === 1 ? '' : 's'}`,
+        merged: counts.prs?.filter((pr) => pr.state === 'merged').length,
     }).filter(([, value]) => value != null));
 }
 

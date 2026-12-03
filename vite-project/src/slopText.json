@@ -1,5 +1,5 @@
 {
-    "version": 86,
+    "version": 87,
     "rupture": {
         "title": [
             {
@@ -23,7 +23,7 @@
         ],
         "disclaimer": [
             {
-                "me": "The code for these project, and the Slop Zone, was written entirely by agents. I incepted, directed, linted, and reviewed it myself, (many of these for hours) and am proud enough of this stuff to show it off, or at least let everyone else play with. Some of this stuff I really do think is pretty cool, projects I've been thinking about for years but felt I haven't been able to put together until recently, with agents."
+                "me": "The code for these projects, and the Slop Zone, was written entirely by agents. I incepted, directed, linted, and reviewed it myself, (many of these for hours) and am proud enough of this stuff to show it off, or at least let everyone else play with. Some of this stuff I really do think is pretty cool, projects I've been thinking about for years but felt I haven't been able to put together until recently, with agents."
             }
         ],
         "colorKey": [
@@ -145,7 +145,7 @@
         ],
         "caption": [
             {
-                "me": "Excerpt from 'Kite Day', a piece designed in AlgorRythms by a composer agent"
+                "me": "Excerpt from 'Kite Day', a piece designed in AlgoRhythms by a composer agent"
             }
         ],
         "imageAlt": [
@@ -215,7 +215,7 @@
         "role": {
             "p1": [
                 {
-                    "me": "Started by trying my own visualizations in a Jupyter notebook (some graphs from the website have their inception there). Asked Claude to make one which was so fun I had it keep building. That graph became the  \"Top Artists' View\" tab.\nDidn't start as an agentic project, and it was my first when it did, so I didn't really know what I was doing and wasted a bunch of resources before setting up an environment and rules. Returning after working on a few other projects, a major redesign was done in a day of periodic exchanges, rather than a week."
+                    "me": "Started by trying my own visualizations in a Jupyter notebook (some graphs from the website have their inception there). Asked Claude to make one which was so fun I had it keep building. That graph became the \"Top Artists' View\" tab.\nDidn't start as an agentic project, and it was my first when it did, so I didn't really know what I was doing and wasted a bunch of resources before setting up an environment and rules. Returning after working on a few other projects, a major redesign was done in a day of periodic exchanges, rather than a week."
                 }
             ]
         },
@@ -275,7 +275,7 @@
         "what": {
             "p1": [
                 {
-                    "me": "A website that automatically analyzed the rhyme scheme of any song, verse, or snippet from the text. You can also search for any song in the navbar.\nInspired by the [Rhymes Highlighted](https://www.youtube.com/watch?v=LnJs0TdVWLQ&list=RDLnJs0TdVWLQ&start_radio=1) youtube videos; and had the idea to create a model that would correctly extract rhymes from purely text for a while, but didn't get far until Claude."
+                    "me": "A website that automatically analyzes the rhyme scheme of any song, verse, or snippet from the text. You can also search for any song in the navbar.\nInspired by the [Rhymes Highlighted](https://www.youtube.com/watch?v=LnJs0TdVWLQ&list=RDLnJs0TdVWLQ&start_radio=1) youtube videos; and had the idea to create a model that would correctly extract rhymes from purely text for a while, but didn't get far until Claude."
                 }
             ]
         },
@@ -442,7 +442,7 @@
             "what": {
                 "p1": [
                     {
-                        "me": "Adapting an old article with elegant animations and explanations. Plus a fix that leads to a nicer solution"
+                        "me": "Adapting an old article with elegant animations and explanations. Plus a fix that leads to a nicer solution."
                     }
                 ]
             },
@@ -508,15 +508,15 @@
                 "data": "{when}"
             }
         ],
-        "status": "{prs} open",
+        "status": "{merged} of {prs} merged",
         "tagline": "Spare AI tokens, spent on issues maintainers tagged for outside help",
         "label1": "TypeScript",
         "what": {
             "p1": "Good First Token: a site and agent skills that point people’s unused AI plans at open-source issues.",
-            "p2": "So far, one PR to Good First Token itself: its give skill offers to request a repo that isn’t listed."
+            "p2": "My PRs so far: to Good First Token itself, and to projects listed on it."
         },
         "how": {
-            "p1": "The give skill claimed the issue on Good First Token; an agent worked it on my fork and opened the PR. The follow skill watches it."
+            "p1": "Most through the give skill: it claims an issue, an agent works it on my fork and opens the PR, and the follow skill watches it."
         },
         "role": {
             "p1": ""
@@ -529,7 +529,7 @@
         "caption": "Not merged, and no CI has run yet.",
         "pr": [
             {
-                "data": "{title}"
+                "data": "{repo}: {title}"
             }
         ],
         "prStates": {
