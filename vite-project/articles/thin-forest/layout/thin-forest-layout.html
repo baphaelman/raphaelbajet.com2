@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thin Forest layout</title>
+<meta name="description" content="A page of markdown that you and an agent write in, colored by who wrote what.">
+<!-- on a site, link slop.css and slop.js where it serves slop-editor's files -->
+<link rel="stylesheet" href="slop.css">
+<style>
+  :root {
+    --bg: #faf8f5; --panel: #ffffff; --ink: #1d1a22; --ink-2: #4f4a57; --ink-3: #87818f; --rule: #e6e2e9;
+    --accent: #6d35d0; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --gutter: 24px; --bar: 56px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131118; --panel: #1c1a22; --ink: #f2eff6; --ink-2: #c3bdcc; --ink-3: #8d8796; --rule: #2d2a34; --accent: #b892ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: 3px; }
+
+  /* the page is the box: a bar along the top, then the box, as wide and as tall as the window */
+  header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: var(--bar); padding: 0 var(--gutter); }
+  header.top h1 { margin: 0 auto 0 0; font: 700 1rem/1.2 var(--sans); letter-spacing: -0.01em; white-space: nowrap; }
+  header.top .slop-meter { margin: 0; font-size: 0.82rem; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .short { display: none; }
+  .tool { display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); font: 600 0.8rem var(--sans); color: var(--ink-2); cursor: pointer; user-select: none; }
+  .tool:hover { border-color: var(--ink-3); color: var(--ink); }
+  .how { position: relative; }
+  .how summary { list-style: none; }
+  .how summary::-webkit-details-marker { display: none; }
+  .how[open] summary { border-color: var(--ink-3); color: var(--ink); }
+  .how-text { position: absolute; top: 38px; right: 0; z-index: 10; width: min(520px, calc(100vw - 2 * var(--gutter))); padding: 14px 16px 8px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgb(0 0 0 / 0.14); font-size: 0.86rem; color: var(--ink-2); }
+  .how-text p { margin: 0 0 8px; }
+  .how-text kbd { padding: 0 5px; border: 1px solid var(--rule); border-radius: 5px; background: var(--bg); font: 0.8rem var(--mono); }
+  html:not(.here) .here-only { display: none; }
+
+  /* the box: one data-slop-md text, page.body. Room under it for the editor's bar */
+  main { padding: 0 var(--gutter) 96px; }
+  .box { min-height: calc(100svh - var(--bar) - var(--gutter)); padding: 32px 40px; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); font: 1.04rem/1.65 var(--serif); }
+  .box > * { margin: 0 0 14px; text-wrap: pretty; }
+  .box > :last-child { margin-bottom: 0; }
+  .box h1 { margin-bottom: 18px; font: 600 2.1rem/1.1 var(--serif); letter-spacing: -0.02em; }
+  .box h2 { margin: 30px 0 10px; font: 600 1.45rem/1.25 var(--serif); }
+  .box h3 { margin: 22px 0 8px; font: 600 1.12rem/1.3 var(--sans); }
+  .box h4, .box h5, .box h6 { margin: 18px 0 6px; font: 600 0.8rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .box > :first-child { margin-top: 0; }
+  .box ul, .box ol { padding-left: 1.4em; }
+  .box li { margin: 0 0 4px; }
+  .box table { font: 0.86rem/1.45 var(--sans); }
+  .box td img { display: block; width: 100%; max-width: 260px; margin-bottom: 4px; }
+  .box blockquote { padding: 10px 16px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--ink) 4%, transparent); border-radius: 0 10px 10px 0; }
+  .slop-editing .box.slop-empty { min-height: calc(100svh - var(--bar) - var(--gutter)); outline: none; }
+  .box.slop-empty:not(:focus)::before { content: "Type or paste markdown here."; color: var(--ink-3); }
+  code { padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 7%, transparent); font: 0.86em var(--mono); }
+
+  @media (max-width: 520px) {
+    :root { --gutter: 10px; }
+    header.top { padding-block: 8px; }
+    header.top .slop-meter { order: 3; flex-basis: 100%; }
+    .long { display: none; }
+    .short { display: inline; }
+    .box { padding: 20px 16px; }
+    .box table { display: block; overflow-x: auto; }
+    .box h1 { font-size: 1.7rem; }
+    header.top .slop-legend { display: none; }
+  }
+  /* every table the same: columns by name, fixed widths; the # column counts its rows itself */
+  .box { overflow-x: auto; }
+  .box table { table-layout: fixed; width: 78rem; max-width: none; }
+  .box table[data-autonum] { counter-reset: row; }
+  .box table[data-autonum] tr:not(:first-child) { counter-increment: row; }
+  .box table[data-autonum] tr:not(:first-child) > td:first-child::before { content: counter(row); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .box td, .box th { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Thin Forest layout</h1>
+  <div data-slop-meter></div>
+  <div class="tools">
+    <button type="button" class="tool copy" title="The whole box as markdown, to paste anywhere"><span class="long">Copy markdown</span><span class="short">Copy</span></button>
+    <details class="how">
+      <summary class="tool"><span class="long">How it works</span><span class="short">Help</span></summary>
+      <div class="how-text">
+        <p>Type or paste markdown: <kbd>#</kbd>&nbsp;to&nbsp;<kbd>######</kbd> and a space for a heading, <kbd>&gt;</kbd> and a space for a quote, <kbd>-</kbd> or <kbd>1.</kbd> and a space for a list. Pasted markdown keeps its headings, lists, bold and links. What you type is yours.</p>
+        <p>Lines that start with <kbd>|</kbd>, with a <code>|---|---|</code> line second, make a table: type in its cells, <kbd>Tab</kbd> and <kbd>⇧Tab</kbd> move between them, <kbd>Enter</kbd> adds a row, and <kbd>Backspace</kbd> in an empty row takes it out. <code>![alt](path)</code> is an image.</p>
+        <p>The row over the box turns the block you're in into a heading, a quote or a list, and adds a table, or a table's rows and columns. <b>Markdown</b> in the editor's bar (<kbd>⌘/</kbd>) shows it all as it's written, to type it that way.</p>
+        <p><b>Save</b> (<kbd>⌘S</kbd>) keeps your words in this browser, or in the file when the page is opened with <code>npx slop-editor edit</code>. <b>Copy markdown</b> takes them anywhere else.</p>
+        <p class="here-only">For an agent to write in it, open it with <code>npx slop-editor edit thin-forest-layout.html</code>, save, and ask your agent to write in <code>page.body</code> of <code>thin-forest-layout.html</code>. Its words show up here as it saves, as slop, merged with anything you typed since.</p>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <article class="box" data-slop="page.body" data-slop-md></article>
+</main>
+
+<script type="application/json" id="slop-text">
+{
+  "version": 55,
+  "_show": "colors",
+  "page": {
+    "body": [
+      "The Thin Forest, screen by screen, to work on together. Each screen is one row: what the stage does, the card's words (title, paragraphs, then what the \"Looking for\" box takes on at that screen: the substitution, then the new formulation, its new names bold), the panel at the bottom left of the stage (the gaze in the forest, on the plane, in math, once it rests), and a dark-mode screenshot. The stage animates by itself, slowly, every change eased: turns, zooms, zone fades, points growing. While the gaze turns it stops at each tree it passes over. Readers can click to aim, in every zone through the very pixel clicked (a cycling screen pauses, then carries on), and zoom with + and −; labels shrink and fade zooming out, grow and brighten zooming in. The \"Looking for\" box stays on screen at the foot of the text column, its formulations centered, each zone's on that zone's ground (tint, texture, a wave on top). On a screen that renames, the renaming is the screen's last step (→, or scrolling on): the formulation before steps back, small and dim, and a name at a time each name it gives up lights, a ⇕ drops from it and its replacement comes in below; changing zone, the new ground rises with a wave and the ⇕s cross it in both colors. Screenshots show those screens after their renaming. Between zones, the page's ground changes tint at a slow wave between the two screens' texts, and the stage eases into the new zone's color as the wave passes. Edit anything; I'll carry it into the article.\n\n## 1: Forest\n\n### 1: ",
+      {
+        "me": "Math: Seeing through the Trees"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "1"
+      },
+      " | Title | - Forest look: green ground, canopies and trunks, a gold beam<br>- The gaze turns slowly by itself, counterclockwise, resting on each direction: 7 east and 3 north, 1 and 4, northwest, 5 west and 2 north, 3 west and 1 south, due south, 3 east and 4 south, round again (never √2: that is the answer)<br>- On the way it stops at every tree it passes over<br>- The readout follows the gaze, in all three zones: each tree it passes over, then the one it rests on<br>- Slop-o-meter at the top of the card<br>- Poincaré's quotation under the title | ",
+      {
+        "ok": "Mathematics · three zones"
+      },
+      "<br><br>",
+      {
+        "me": "Math: Seeing through the Trees"
+      },
+      "<br><br>",
+      {
+        "data": "“Mathematics is the art of giving the same name to different things.”"
+      },
+      "<br><br>",
+      {
+        "data": "Henri Poincaré, *Science and Method*, 1908"
+      },
+      "<br><br>",
+      {
+        "ok": "Scroll or press → to step through"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √58 ≈ 7.62 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(7, 3)"
+      },
+      "<br><br>",
+      {
+        "ok": "3/7"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![hero](tf_hero.png) |\n\n### 2: ",
+      {
+        "me": "The Setup"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "2"
+      },
+      " | The question | - The gaze holds due ",
+      {
+        "me": "east"
+      },
+      "<br>- The tree one unit away blocks it<br>- First \"Looking for\" box: the question in the forest's words | ",
+      {
+        "me": "The Setup"
+      },
+      "<br><br>",
+      {
+        "me": "You stand in a forest, with trees extending forever in a square grid around you. "
+      },
+      {
+        "ok": "The trees are infinitely thin, and so is your gaze."
+      },
+      "<br><br>",
+      {
+        "me": "The Question"
+      },
+      "<br><br>",
+      {
+        "ok": "Is there a direction where your **line of sight** never meets a **tree**? "
+      },
+      {
+        "me": "Due east"
+      },
+      {
+        "ok": ", "
+      },
+      {
+        "me": "you can see a tree one"
+      },
+      {
+        "ok": " unit away."
+      },
+      "<br><br>",
+      {
+        "ok": "A line of sight that avoids every tree"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree 1 unit away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(1, 0)"
+      },
+      "<br><br>",
+      {
+        "ok": "0"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![question](tf_question.png) |\n\n### 3: ",
+      {
+        "me": "Looking Around"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "3"
+      },
+      " | Look around | - On arriving, the gaze turns to the northwest tree, √2 units off, and waits there for the reader's first click<br>- The second paragraph waits for that click too; after 6 s without one, the stage's frame glows gold, slowly, on and off<br>- Pressing → before clicking picks a direction for them, (8, 3), √73 units off, and brings in the paragraph; the next → moves on<br>- After the click, the gaze wanders on through the title screen's directions<br>- \\{distance} in the second paragraph is the tree the gaze rests on: while the gaze moves, the old one dims; once it settles, the new one eases in | ",
+      {
+        "me": "Looking Around"
+      },
+      "<br><br>",
+      {
+        "me": "The cardinal directions all lie one unit away; n"
+      },
+      {
+        "ok": "orthwest, "
+      },
+      {
+        "me": "you see "
+      },
+      {
+        "ok": "a tree √2 units away."
+      },
+      {
+        "me": " Click on the canvas to pick any direction."
+      },
+      "<br><br>",
+      {
+        "me": "Your gaze lands on a tree \\{distance} units away. Try another direction—we seem to always reach a tree, eventually.<br><br>But does every line of sight, necessarily?"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √2 ≈ 1.41 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(−1, 1)"
+      },
+      "<br><br>",
+      {
+        "ok": "−1"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![look](tf_look.png) |\n\n## 2: Plane\n\n### 4: ",
+      {
+        "me": "Coordinates"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "4"
+      },
+      " | Coordinates | - A wave rolls up between the texts: the page's ground turns from the forest's tint to the plane's, and the forest fades into the plane (colors in 2.2 s): grid, axes, every point labeled (x, y) underneath, small and dimmed<br>- The gaze carries on wandering where it was, now a blue line; (0, 0) and (−1, 1) grow, their labels in blue<br>- Box: the forest's formulation, alone. The screen's last step (→, or scrolling on) renames it: it steps back, small and dim; the plane's ground rises under it with a wave, and the new formulation is drawn below, left to right in chunks: plain words, then, as each name given up lights and a ⇕ drops from it (across the wave, in both colors), the plane's name replacing it, then more plain words. ← (or scrolling back) undoes it | ",
+      {
+        "me": "Coordinates"
+      },
+      "<br><br>",
+      {
+        "me": "Since the trees live in a square grid, we can assign each an **integer coordinate**, with ourselves at the origin."
+      },
+      {
+        "ok": " The tree "
+      },
+      {
+        "me": "we saw looking northwest lies on the point (-1, 1).<br><br>Here, y"
+      },
+      {
+        "ok": "our line of sight is "
+      },
+      {
+        "me": "simply "
+      },
+      {
+        "ok": "a **line through the origin**."
+      },
+      "<br><br>*line of sight* → **line through the origin** · *tree* → **integer point**<br><br>",
+      {
+        "me": "A **line through the origin** that avoids every **integer point**"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √2 ≈ 1.41 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(−1, 1)"
+      },
+      "<br><br>",
+      {
+        "ok": "−1"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![plane](tf_plane.png) |\n\n### 5: ",
+      {
+        "me": "Lines are Slopes"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "5"
+      },
+      " | Slope | - Line to (2, 3); (0, 0) and (2, 3) grown, their labels in blue, below the rings<br>- Dashed run/rise triangle: run 2, rise 3<br>- Box, last step: \"line through the origin\" ⇕ \"slope\", \"avoids every integer point\" ⇕ \"is never y/x for integers x and y\" | ",
+      {
+        "me": "Lines are Slopes"
+      },
+      "<br><br>",
+      {
+        "me": "A line through the origin is fixed by its **slope**. It rises 3 units for every 2 across to reach (2, 3), so its slope is 3/2."
+      },
+      "<br><br>",
+      {
+        "me": "Generally, the"
+      },
+      {
+        "ok": " line with slope *m* passes through (*x*, *y*) exactly when *y* = *mx"
+      },
+      {
+        "me": ": "
+      },
+      {
+        "ok": "*"
+      },
+      {
+        "me": "the equation for a line at the origin. Rearranging gives "
+      },
+      {
+        "ok": "*m* = *y*/*x*."
+      },
+      "<br><br>",
+      {
+        "me": "So a line that avoids *every *point must have a **slope** that **is never y/x, for any pair of integers.**"
+      },
+      "<br><br>*line through the origin* → **slope** · *avoids every integer point* → **is never y/x for integers x and y**<br><br>",
+      {
+        "me": "A **slope** that **is never y/x for integers x and y**"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √13 ≈ 3.61 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(2, 3)"
+      },
+      "<br><br>",
+      {
+        "ok": "3/2"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![slope](tf_slope.png) |\n\n## 3: Math\n\n### 6: ",
+      {
+        "me": "Numbers, not Slopes"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "6"
+      },
+      " | Numbers | - The plane turns to math: purple line, every point labeled with its y/x<br>- The line runs on, dashed; (2, 3), (4, 6) and (6, 9) grow, each named 3/2 in purple | ",
+      {
+        "me": "Numbers, not Slopes"
+      },
+      "<br><br>",
+      {
+        "me": "Label each point (a, b) by its slope b/a: (2, 3), (4, 6) and (6, 9) are different points with one name, 3/2: on the graph, they share a line. In the forest, these would be trees hidden behind each other.<br><br>Forget the plane and its coordinates; a slope is just a **real number**, and the trees we can see are fractions."
+      },
+      "<br><br>*slope* → **real number**<br><br>",
+      {
+        "me": "A **real number** that is never y/x for integers x and y"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √13 ≈ 3.61 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(2, 3)"
+      },
+      "<br><br>",
+      {
+        "ok": "3/2"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![number](tf_number.png) |\n\n### 7: ",
+      {
+        "me": "The Revelation"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "7"
+      },
+      " | Irrational | - The line turns to slope √2; triangle: run 1, rise √2<br>- Box, last step: \"A real number that is never y/x for integers x and y\" ⇕ \"An irrational number\"<br>- Second step: \"Any one will do…\" comes in; then the box gives the answer: \"√2 is irrational\", Found. The next → moves on, and the box stays as it is | ",
+      {
+        "me": "The Revelation"
+      },
+      "<br><br>",
+      {
+        "me": "N"
+      },
+      {
+        "ok": "umbers that are *y*/*x* for integers"
+      },
+      {
+        "me": " x and y"
+      },
+      {
+        "ok": " "
+      },
+      {
+        "me": "are called "
+      },
+      {
+        "ok": "**rational**. "
+      },
+      {
+        "me": "We want the opposite; an"
+      },
+      {
+        "ok": " **irrational** number."
+      },
+      "<br><br>",
+      {
+        "ok": "Any "
+      },
+      {
+        "me": "one will"
+      },
+      {
+        "ok": " do"
+      },
+      {
+        "me": "; "
+      },
+      {
+        "ok": "**√2** "
+      },
+      {
+        "me": "is a classic choice"
+      },
+      {
+        "ok": "."
+      },
+      {
+        "me": " Now we can bring it back with us."
+      },
+      "<br><br>*A real number that is never y/x for integers x and y* → **An irrational number**<br><br>",
+      {
+        "me": "**An irrational number**"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √13 ≈ 3.61 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(2, 3)"
+      },
+      "<br><br>",
+      {
+        "ok": "3/2"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![irrational](tf_irrational.png) |\n\n## 4: Back\n\n### 8: ",
+      {
+        "ok": "Back through the plane"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "8"
+      },
+      " | Back on the plane | - Back to the plane, the view framing (5, 7), (12, 17) and (29, 41)<br>- The √2 line is drawn out from you, past each near miss: each is ringed and labeled, and the three grow in blue, as the line reaches them<br>- Box: \"√2 is irrational\", Found, in math, as the screen before left it: the answer, the start of a second chain, not a renaming of the first; the way back is drawn twice as fast as the way there<br>- Box, last step: \"√2\" ⇕ \"slope √2\", \"irrational\" ⇕ \"avoids every integer point\" (\"is\" stays plain) | ",
+      {
+        "ok": "Back through the plane"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin with slope √2 passes (5, 7), (12, 17), (29, 41)"
+      },
+      {
+        "me": ", ..."
+      },
+      {
+        "ok": " each closer than the last"
+      },
+      {
+        "me": ", but hitting none."
+      },
+      "<br><br>",
+      {
+        "me": "**√2** is irrational"
+      },
+      "<br><br>*√2* → **slope √2** · *irrational* → **avoids every integer point**<br><br>",
+      {
+        "me": "The line through the origin with **slope √2** **avoids every integer point**"
+      },
+      " | Your line of sight is never blocked<br><br>The line through the origin hits no integer point. Nearest in view: (29, 41), missed by 0.0070<br><br>√2 is irrational | ![misses](tf_misses.png) |\n\n### 9: ",
+      {
+        "ok": "Back in the forest"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "9"
+      },
+      " | Back in the forest | - Back to the forest, 12 units out<br>- The √2 gaze runs off the stage | ",
+      {
+        "ok": "Back in the forest"
+      },
+      "<br><br>",
+      {
+        "ok": "Face east and turn "
+      },
+      {
+        "me": "~5"
+      },
+      {
+        "ok": "4.7° north"
+      },
+      {
+        "me": ", at a "
+      },
+      {
+        "ok": "slope"
+      },
+      {
+        "me": " of"
+      },
+      {
+        "ok": " √2. Your **line of sight** never meets a **tree**."
+      },
+      "<br><br>*line through the origin with slope √2* → **line of sight 54.7° north of east** · *integer point* → **tree**<br><br>",
+      {
+        "me": "The **line of sight 54.7° north of east** avoids every **tree**"
+      },
+      " | Your line of sight is never blocked<br><br>The line through the origin hits no integer point. Nearest in view: (12, 17), missed by 0.017<br><br>√2 is irrational | ![clear](tf_clear.png) |\n\n## 5: The chain\n\n### 10: ",
+      {
+        "me": "The MacGuffin, in Many Names"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "10"
+      },
+      " | The chain | - The stage fades out; the card spans the page<br>- The \"Looking for\" box fades out at the foot of the text column, and fades in again in the card, as wide as the card, empty<br>- Every formulation on one line (here and in the box everywhere: scaled down to fit, never wrapped)<br>- Two chains: the search, forest to plane to math, ending in \"An irrational number\"; then, under \"With the answer, back the way we came\", the answer's own chain, from \"√2 is irrational\" in math back through the plane to the forest<br>- The chain comes in from the top, a formulation at a time, each drawn left to right in chunks: plain words, then the name replacing one (as the name it replaces lights and its ⇕ drops), then more plain words…<br>- Arrived at from below, it's all there already<br>- Where the zone changes, the new zone's ground rises from the bottom with a wave, like the page's, and the ⇕s cross the wave in both colors; each ground has its texture (trees, grid, fractions) and its name<br>- One box, no other text on the card; the answer's chain starts on a golden crest, with \"With the answer, back the way we came\", in gold, on its math ground<br>- A name swapped between two formulations is colored and lined only while the swap is shown: underlined going down, overlined coming down; alone, a formulation is plain<br>- Leaving the screen, it fades out, and fades in again at the foot of the text column, its formulation drawn anew | ",
+      {
+        "me": "The MacGuffin, in Many Names"
+      },
+      "<br><br>",
+      {
+        "me": "Bringing the answer Back"
+      },
+      " |  | ![chain](tf_chain.png) |\n\nThe chain as it reads on that screen:\n\n| ",
+      {
+        "data": "Zone"
+      },
+      " | ",
+      {
+        "data": "Formulation"
+      },
+      " | ",
+      {
+        "data": "Substitution"
+      },
+      " |\n|---|---|---|\n| Forest | ",
+      {
+        "ok": "A line of sight that avoids every tree"
+      },
+      " |  |\n| Plane | ",
+      {
+        "me": "A **line through the origin** that avoids every **integer point**"
+      },
+      " | *line of sight* → **line through the origin** · *tree* → **integer point** |\n| Plane | ",
+      {
+        "me": "A **slope** that **is never y/x for integers x and y**"
+      },
+      " | *line through the origin* → **slope** · *avoids every integer point* → **is never y/x for integers x and y** |\n| Math | ",
+      {
+        "me": "A **real number** that is never y/x for integers x and y"
+      },
+      " | *slope* → **real number** |\n| Math | ",
+      {
+        "me": "**An irrational number**"
+      },
+      " | *A real number that is never y/x for integers x and y* → **An irrational number** |\n| Math | ",
+      {
+        "me": "**√2** is irrational"
+      },
+      " |  |\n| Plane | ",
+      {
+        "me": "The line through the origin with **slope √2** **avoids every integer point**"
+      },
+      " | *√2* → **slope √2** · *irrational* → **avoids every integer point** |\n| Forest | ",
+      {
+        "me": "The **line of sight 54.7° north of east** avoids every **tree**"
+      },
+      " | *line through the origin with slope √2* → **line of sight 54.7° north of east** · *integer point* → **tree** |\n\n## 6: Next\n\n### 11: ",
+      {
+        "me": "(Almost)"
+      },
+      " ",
+      {
+        "me": "Every direction"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "11"
+      },
+      " | Random directions | - Forest, 14 units out: the gaze turns through random directions (new ones each time the page loads), resting on each; every one is clear<br>- The readout: never blocked; on the plane, the nearest miss in view; in math, the slope (e.g. 0.656…) is irrational<br>- No \"Looking for\" box, from here on. Every screen from here: a small question answered, then (second beat: →, or scrolling on) bigger ones, under Further, and a link to its own exploration (dashed, \"to come\", until it's written)<br>- Second beat: a wedge on each blocked direction, in the order they're listed, each smaller than the last; they narrow together to slivers while the gaze carries on between them | ",
+      {
+        "me": "(Almost)"
+      },
+      " ",
+      {
+        "me": "Every direction"
+      },
+      "<br><br>",
+      {
+        "me": "Nor would it be hard. Pick a random direction, and with probability 1 you will never see a tree.<br><br>How can this possibly be true, when you can also see infinitely many trees?"
+      },
+      "<br><br>The blocked directions are the rational slopes, and those can be listed: 0, 1, −1, 1/2, 2, … Give each a wedge, each a fraction of the one before: every blocked direction is covered, and all the wedges add up to as little angle as you like. Infinitely many, and no room at all.<br><br>Blocked directions are everywhere, between any two clear ones. How can something everywhere take no room?<br><br>Aim at random: how close will the line pass to a tree within a given distance?<br><br>Almost Every Direction: measure zero, in pictures | - | ![random](tf_random.png) |\n\n### 12: Closer and Closer\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "12"
+      },
+      " | The tour | - Next, on the plane: two beats. The tour plays at once: the √2 line already running off the stage, the camera catching its tip as it's about to pass (5, 7)<br>- The zoom only ever goes in until the end: each near miss takes it further in and it stays there, so the approximations only improve. Between near misses the camera rides the line's tip at that zoom, faster and faster, and the few points near the line rush past, streaking. Only the near misses are labeled<br>- At (5, 7), (12, 17) and (29, 41), time slows as the camera dives deeper (×11, ×27, ×65): the stage's edges darken, the frame turns orange, a ring goes out from the point; finer grids come in a decade at a time, through the points, with their coordinates along the edges. In slow motion the line crawls past the point, 64 px off, its fraction (7/5, 17/12, 41/29) and decimals beside it, and the gap is measured (0.041, 0.017, 0.0070); then it speeds off again, at the new zoom<br>- After the third, the camera comes to rest while the line shoots on off the screen; then it pulls back to the view from you out to (2378, 3363)<br>- A play bar (instead of the readout, meanwhile): ▶/❚❚, \"slow motion\", the zoom, the time, the three bullet-time stretches marked on the track; a click or a drag goes there; ↺ once it's done<br>- Under the first paragraph, the approximations: each near miss joins as it comes onto the canvas, its point beside its fraction and decimals, the digits matching √2's bold<br>- Second beat (once the tour ends, or →): \"Zoom out on the canvas…\", then Further: three questions and the link to Near Misses<br>- Arrived at going back (←), it's as the tour ended: out at the far view, every row in, ↺ on the bar | Closer and Closer<br><br>How close does the √2 line come to a tree? As close as you like, and never all the way. ",
+      {
+        "me": "These are fractional approximations of √2:"
+      },
+      "<br><br>",
+      {
+        "ok": "Zoom out "
+      },
+      {
+        "me": "on the canvas to continue finding better approximations."
+      },
+      "<br><br>",
+      {
+        "me": "How fast do these approximations converge?"
+      },
+      "<br><br>",
+      {
+        "me": "How far is it from one record to the next?"
+      },
+      "<br><br>",
+      {
+        "me": "Which number is hardest to approximate?"
+      },
+      "<br><br>Near Misses: how fast, how often, and which number is slowest | - | ![approx](tf_approx.png) |\n\n### 13: Step off the grid\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "13"
+      },
+      " | Off the grid | - You stand at (½, 0); a tree now stands at the origin. Zone pills hidden; the readout shows the forest only<br>- The gaze turns through (0, 1), (1, 2), (1, 1), (2, 1)…: clear, blocked, clear…<br>- Second beat: which are blocked (a odd, b even), then Further | Step off the grid<br><br>We stood at the origin, where a tree would ",
+      {
+        "me": "have been"
+      },
+      ". Stand",
+      {
+        "me": "ing"
+      },
+      " between trees, at (½, 0)",
+      {
+        "me": " "
+      },
+      "due north is clear.<br><br>From (½, 0), a line along (a, b), in lowest terms, can only meet a tree at (½ + a/2, b/2): it’s blocked when a is odd and b even, and clear otherwise. Due north is clear, and so is (1, 1); (1, 2) is blocked, at (1, 1).<br><br>Stand at (√2, √3): which directions are blocked now?<br><br>Wherever you stand, is almost every direction still clear?<br><br>Off the Grid: where you stand, what you see | Your line of sight is never blocked | ![off](tf_off.png) |\n\n### 14: ",
+      {
+        "ok": "Other forests"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "14"
+      },
+      " | Other patterns | - Trees on a triangular grid; the gaze along √2's direction, sheared: clear<br>- Second beat: the trees shear back to the square grid and out again, over and over, the gaze carried along between them; then Further | ",
+      {
+        "ok": "Other forests"
+      },
+      "<br><br>",
+      {
+        "ok": "Plant the trees in another pattern. This triangular grid is "
+      },
+      {
+        "me": "just a transformation of the square one:"
+      },
+      {
+        "ok": " "
+      },
+      {
+        "me": "shear a solution with the transformation,"
+      },
+      {
+        "ok": " and the "
+      },
+      {
+        "me": "line still misses every point."
+      },
+      "<br><br>",
+      {
+        "ok": "A shear slides each row of trees along itself, the higher the further, and lowers the rows. Lines through you stay lines through you, and every tree stays on its side of them: a line that ran between the square grid’s trees runs between the triangular grid’s. √2’s"
+      },
+      {
+        "me": " line"
+      },
+      {
+        "ok": ", sheared, is clear here."
+      },
+      "<br><br>",
+      {
+        "me": "What"
+      },
+      {
+        "ok": " pattern"
+      },
+      {
+        "me": "s"
+      },
+      {
+        "ok": " of thin trees, symmetric or not,"
+      },
+      {
+        "me": " **do"
+      },
+      {
+        "ok": "** block every direction?"
+      },
+      {
+        "me": " How far can you expect to see in randomly-seeded forests?"
+      },
+      "<br><br>",
+      {
+        "ok": "Other Forests: which patterns block every direction?"
+      },
+      " | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √7 ≈ 2.65 units away"
+      },
+      " | ![pattern](tf_pattern.png) |\n\n### 15: ",
+      {
+        "me": "Thick Trees"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "15"
+      },
+      " | Width | - Trees widen and the gaze, along √2, ends at the first one it touches, zooming out to it, width after width<br>- Second beat: Pólya's question under Further, and the link to The Thick Forest | ",
+      {
+        "me": "Thick Trees"
+      },
+      "<br><br>Give the trees any width at all and every direction is blocked: ",
+      {
+        "me": "since "
+      },
+      "the √2 line comes as close as you like to some ",
+      {
+        "me": "thin "
+      },
+      "tree",
+      {
+        "me": " (ANY irrational can be approximated arbitrarily closely by rationals, as seen by truncating decimal expansions), your gaze would reach that tree at that width."
+      },
+      " The thinner the trees, the further it gets, but never forever.<br><br>So how far can you see, at most, between trees of a given width? ",
+      {
+        "data": "George Pólya asked this in 1918"
+      },
+      ".<br><br>The Thick Forest: how far you can see, by Minkowski | Trees 0.3 units wide: blocked by one √13 ≈ 3.61 units away<br><br>The line through the origin hits no integer point. Nearest in view: (5, 7), missed by 0.041<br><br>√2 is irrational | ![thick](tf_thick.png) |\n\n### 16: New ground\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "16"
+      },
+      " | Last | - Forest, out to 30 units, the gaze along √2<br>- Under the text, every exploration's link: Near Misses and The Thick Forest live, the others to come | New ground<br><br>An answer is somewhere to stand. From √2 we can see questions we couldn't ask before: other viewpoints, other forests, thicker trees.",
+      {
+        "me": " (both of these should eventually be links to my other articles about these things lol)."
+      },
+      "<br><br>Each is something new to look for, and maybe a new name for it. | Your line of sight is never blocked<br><br>The line through the origin hits no integer point. Nearest in view: (29, 41), missed by 0.0070<br><br>√2 is irrational | ![last](tf_last.png) |\n\n## 7: Coda\n\n### 17: ",
+      {
+        "me": "Footnote: Why do Clicks Hit?"
+      },
+      "\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "17"
+      },
+      " | Pixels | - No \"Looking for\" box<br>- Two beats. First only the question shows: forest, 9 units out; a click lands near you and the gaze runs through it, on past every tree in view (the readout: a tree √4045 ≈ 63.6 units off)<br>- The screen's last step (→, or scrolling on) brings in the rest of the text: the camera goes in to the clicked spot, and the pixels show, a square grid, the clicked one filled gold<br>- Back out to see it and yours: dashed, \"61 pixels across\", \"18 up\"<br>- Out to 62 units, the trees specks: the line meets its tree, (61, 18), ringed, its distance written along the gaze. ← (or scrolling back) undoes it<br>- A click on the stage plays it again with the reader's own click: the gaze turns onto it, then their pixel, its count, and the tree it meets<br>- Second beat's end: the page's own √2 is a fraction too (its tree, 7.8 quadrillion units off), then Further | ",
+      {
+        "me": "Footnote: Why do Clicks Hit?"
+      },
+      "<br><br>",
+      {
+        "me": "Earlier, I let you click anywhere on the canvas. How did I know you wouldn't spoil the answer and accidentally click an irrational slope, avoiding every tree?<br><br><br><br>Zoom in:"
+      },
+      " **pixels are ",
+      {
+        "me": "just"
+      },
+      " square grid too**.<br><br>",
+      {
+        "me": "The clicked pixel is "
+      },
+      "a whole number of pixels across and up",
+      {
+        "me": " from the origin---so its slope is rational, and your gaze must (eventually) fall on a tree"
+      },
+      ".<br><br>Even this page’s √2 isn’t √2: a computer stores 1.4142135623730951, which is 6369051672525773/2⁵², a fraction. Its line meets a tree, (4503599627370496, 6369051672525773), about 7.8 quadrillion units off.<br><br>Which tree does a click meet, on average, and how far off?<br><br>Could any screen, or any computer, aim between the trees?<br><br>Footnotes: pixels, floats and the trees they hit | ",
+      {
+        "ok": "Your line of sight is blocked by a tree √4045 ≈ 63.60 units away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "(61, 18)"
+      },
+      "<br><br>",
+      {
+        "ok": "18/61"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![pixels](tf_pixels.png) |\n\n## Readout\n\nBottom left of the stage: the gaze told in all three zones at once, the current zone's line bright. It follows the gaze as it turns (each tree it passes over, each width the trees pass through) and settles when the gaze does. Braces are filled in by the code.\n\n| ",
+      {
+        "data": "#"
+      },
+      " | ",
+      {
+        "data": "Step"
+      },
+      " | ",
+      {
+        "data": "What happens"
+      },
+      " | ",
+      {
+        "data": "Text"
+      },
+      " | ",
+      {
+        "data": "Panel"
+      },
+      " | ",
+      {
+        "data": "Screen"
+      },
+      " |\n|---|---|---|---|---|---|\n| ",
+      {
+        "data": "1"
+      },
+      " | Aimed at a tree | - Aim is a tree's direction |  | ",
+      {
+        "ok": "Your line of sight is blocked by a tree {dist} away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "{pt}"
+      },
+      "<br><br>",
+      {
+        "ok": "{slope}"
+      },
+      {
+        "me": " is"
+      },
+      {
+        "ok": " rational"
+      },
+      " | ![look](tf_look.png) |\n| ",
+      {
+        "data": "2"
+      },
+      " | Due north or south | - Aim has no slope |  | ",
+      {
+        "ok": "Your line of sight is blocked by a tree {dist} away"
+      },
+      "<br><br>",
+      {
+        "ok": "The line through the origin "
+      },
+      {
+        "me": "intercepts "
+      },
+      {
+        "ok": "{pt}"
+      },
+      "<br><br>No slope: due north or south, y/0 is no number. Blocked anyway | ![question](tf_question.png) |\n| ",
+      {
+        "data": "3"
+      },
+      " | Aimed at √2 | - Gaze never blocked |  | Your line of sight is never blocked<br><br>The line through the origin hits no integer point. Nearest in view: {pt}, missed by {miss}<br><br>{slope} is irrational | ![clear](tf_clear.png) |\n| ",
+      {
+        "data": "4"
+      },
+      " | Thick trees | - Trees have width |  | Trees {width} wide: blocked by one {dist} away<br><br>The line through the origin hits no integer point. Nearest in view: {pt}, missed by {miss}<br><br>{slope} is irrational | ![thick](tf_thick.png) |\n| ",
+      {
+        "data": "5"
+      },
+      " | Off the grid, other patterns | - Forest line only |  | ",
+      {
+        "ok": "Your line of sight is blocked by a tree {dist} away"
+      },
+      "<br><br>Your line of sight is never blocked | ![off](tf_off.png) |\n\n## Old dictionary\n\nThe table that ended the last version, with your edits. The chain replaced it on the page; it stays here for reference.\n\n| ",
+      {
+        "data": "Forest"
+      },
+      " | ",
+      {
+        "data": "Plane"
+      },
+      " | ",
+      {
+        "data": "Math"
+      },
+      " |\n|---|---|---|\n| You | The origin, ",
+      {
+        "me": "(0,0)"
+      },
+      " | ",
+      {
+        "me": "N/A"
+      },
+      " |\n| A tree | A Gaussian coordinate *a* + *b*i | A pair of whole numbers |\n| Your line of sight | A line from the origin",
+      {
+        "me": "; it's slope"
+      },
+      " | ",
+      {
+        "me": "A real number"
+      },
+      " |\n| ",
+      {
+        "me": "\"is b"
+      },
+      "locked by a tree",
+      {
+        "me": "\""
+      },
+      " | ",
+      {
+        "me": "\""
+      },
+      "Intercepts *a* + *b*i",
+      {
+        "me": "\""
+      },
+      " | ",
+      {
+        "me": "\"can be represented as a/b for integers a, b\"; \"is rational\""
+      },
+      " |\n| ",
+      {
+        "me": "\"is c"
+      },
+      "lear forever",
+      {
+        "me": "\""
+      },
+      " | ",
+      {
+        "me": "\""
+      },
+      "Intercepts nothing",
+      {
+        "me": "\""
+      },
+      " | ",
+      {
+        "me": "\"cannot be represented as a/b for integers a, b\"; \"is irrational\""
+      },
+      " |"
+    ]
+  }
+}
+</script>
+<script src="slop.js"></script>
+<script>
+  // the note about running it with `slop-editor edit` is for this machine, not a site
+  if (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) document.documentElement.classList.add('here');
+  const copy = document.querySelector('.copy');
+  copy.addEventListener('click', async () => {
+    const label = copy.innerHTML;
+    try { await navigator.clipboard.writeText(Slop.plain(Slop.get('page.body'))); copy.textContent = 'Copied'; } catch { copy.textContent = "Couldn't copy"; }
+    setTimeout(() => { copy.innerHTML = label; }, 1400);
+  });
+  // a click outside the help closes it
+  addEventListener('pointerdown', (e) => { const how = document.querySelector('.how'); if (how.open && !how.contains(e.target)) how.open = false; });
+  Slop.start({ edit: 'local' });
+  // tables: columns by their header, and a # column left empty counts rows by itself
+  (function () {
+    const WIDTH = { '#': 4, 'step': 7, 'what happens': 19, 'text': 22, 'panel': 18, 'screen': 14, 'zone': 6, 'formulation': 24, 'substitution': 24 };
+    const OTHER = 12;
+    const words = (c) => (c.querySelector('[data-slop-cell]') || c).textContent.replace(/ /g, ' ').trim();
+    function tidy() {
+      document.querySelectorAll('.box table').forEach((t) => {
+        const rows = [...t.rows];
+        if (!rows.length) return;
+        const heads = [...rows[0].cells];
+        const names = heads.map(words);
+        let total = 0;
+        heads.forEach((h, i) => {
+          const w = WIDTH[names[i].toLowerCase()] || OTHER;
+          total += w;
+          h.style.width = w + 'rem';
+        });
+        t.style.width = total + 'rem';
+        const auto = names[0] === '#' && rows.length > 1 && rows.slice(1).every((r) => r.cells[0] && words(r.cells[0]) === '');
+        if (auto) t.setAttribute('data-autonum', ''); else t.removeAttribute('data-autonum');
+      });
+    }
+    let queued = false;
+    const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; tidy(); }); };
+    new MutationObserver(later).observe(document.querySelector('.box'), { childList: true, subtree: true, characterData: true });
+    later();
+  })();
+</script>
+</body>
+</html>

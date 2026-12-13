@@ -105,6 +105,13 @@
                     "href": "/slop/play/everything-rhymes.html",
                     "image": "/slop/everything-rhymes.jpg",
                     "imageLight": "/slop/everything-rhymes-light.jpg"
+                },
+                {
+                    "id": "thin-forest",
+                    "links": [],
+                    "href": "/slop/play/thin-forest.html",
+                    "image": "/slop/thin-forest.jpg",
+                    "imageLight": "/slop/thin-forest-light.jpg"
                 }
             ]
         },

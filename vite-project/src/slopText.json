@@ -1,5 +1,5 @@
 {
-    "version": 87,
+    "version": 88,
     "rupture": {
         "title": [
             {
@@ -490,6 +490,32 @@
             "link1": "Rhyme X-ray",
             "open": "Read",
             "imageAlt": "MF DOOM's couplet with its rhymes colored by Rhyme X-ray"
+        },
+        "thin-forest": {
+            "title": [
+                {
+                    "data": "Thin Trees"
+                }
+            ],
+            "when": [
+                {
+                    "data": "{when}"
+                }
+            ],
+            "tagline": "One question, three names: a forest, a plane and √2",
+            "label1": "Math",
+            "label2": "Puzzles",
+            "what": {
+                "p1": "Infinitely thin trees on an infinite grid: can you look forever without seeing one? The question changes names from the forest to the plane to numbers, until one name gives the answer away. After Poincaré: math gives the same name to different things."
+            },
+            "how": {
+                "p1": "One HTML file, one canvas that turns from forest to plane to numbers, and a chain of every name the question took."
+            },
+            "role": {
+                "p1": ""
+            },
+            "open": "Read",
+            "imageAlt": "A line of sight through a grid of trees, blocked by one √58 away"
         }
     },
     "good-first-token": {

@@ -1,33 +1,33 @@
 {
-    "updated": "2026-12-06",
+    "updated": "2026-12-12",
     "since": "2026-10-28",
     "projects": {
         "rhyme-xray": {
-            "commits": 113,
+            "commits": 114,
             "agents": 20,
             "sessions": 7,
             "hours": 7.8,
             "from": "2023-11",
             "to": "2026-12",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "algorhythms": {
-            "commits": 113,
-            "agents": 337,
-            "sessions": 218,
-            "hours": 293.1,
+            "commits": 114,
+            "agents": 392,
+            "sessions": 219,
+            "hours": 379.4,
             "from": "2023-11",
             "to": "2026-12",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "spotify-unwrapped": {
-            "commits": 113,
+            "commits": 114,
             "agents": 206,
             "sessions": 185,
             "hours": 108,
             "from": "2023-11",
             "to": "2026-12",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "paper-othello": {
             "commits": null,
@@ -39,13 +39,13 @@
             "updated": "2026-11-24"
         },
         "comma-pump": {
-            "commits": 113,
+            "commits": 114,
             "agents": 3,
             "sessions": 3,
             "hours": 2.8,
             "from": "2023-11",
             "to": "2026-12",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "single-cycles": {
             "commits": 0,
@@ -54,7 +54,7 @@
             "hours": 25.7,
             "from": "2026-11",
             "to": "2026-11",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "everything-rhymes": {
             "commits": 0,
@@ -63,13 +63,22 @@
             "hours": 2.8,
             "from": "2026-11",
             "to": "2026-11",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
+        },
+        "thin-forest": {
+            "commits": 0,
+            "agents": 14,
+            "sessions": 7,
+            "hours": 19.1,
+            "from": "2026-11",
+            "to": "2026-12",
+            "updated": "2026-12-12"
         },
         "good-first-token": {
-            "commits": 35,
-            "agents": 76,
-            "sessions": 65,
-            "hours": 20.1,
+            "commits": 37,
+            "agents": 77,
+            "sessions": 66,
+            "hours": 20.2,
             "from": "2026-11",
             "to": "2026-12",
             "prs": [
@@ -85,7 +94,7 @@
                     "href": "https://github.com/tonyminibot/Vikey/pull/154",
                     "repo": "Vikey",
                     "title": "Keep typing log key recording off by default",
-                    "state": "open",
+                    "state": "merged",
                     "reviewed": true,
                     "checks": 1
                 },
@@ -133,7 +142,7 @@
                     "href": "https://github.com/meanwhileso/goodfirsttoken/pull/220",
                     "repo": "goodfirsttoken",
                     "title": "Keep two sessions of one donor off the same issue (#217)",
-                    "state": "open",
+                    "state": "merged",
                     "reviewed": true,
                     "checks": 14
                 },
@@ -170,10 +179,10 @@
                     "checks": 14
                 }
             ],
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "slop-editor": {
-            "commits": 113,
+            "commits": 114,
             "agents": 25,
             "sessions": 21,
             "hours": 22.8,
@@ -181,16 +190,16 @@
             "to": "2026-12",
             "version": "0.7.1",
             "released": "2026-11-29",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "slop-zone": {
             "commits": null,
-            "agents": 34,
-            "sessions": 27,
-            "hours": 32.9,
+            "agents": 22,
+            "sessions": 22,
+            "hours": 15,
             "from": "2026-11",
             "to": "2026-12",
-            "updated": "2026-12-06"
+            "updated": "2026-12-12"
         },
         "trivia": {
             "commits": null,
@@ -203,12 +212,12 @@
         },
         "craft-prs": {
             "commits": null,
-            "agents": 16,
-            "sessions": 14,
+            "agents": 17,
+            "sessions": 15,
             "hours": 2.9,
             "from": "2026-11",
             "to": "2026-12",
-            "updated": "2026-12-03"
+            "updated": "2026-12-12"
         }
     }
 }
