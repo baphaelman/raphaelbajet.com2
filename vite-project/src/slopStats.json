@@ -1,33 +1,33 @@
 {
-    "updated": "2026-11-30",
+    "updated": "2026-12-13",
     "since": "2026-10-28",
     "projects": {
         "rhyme-xray": {
             "commits": 16,
-            "agents": 22,
-            "sessions": 7,
-            "hours": 9.9,
+            "agents": 23,
+            "sessions": 8,
+            "hours": 10.5,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-27"
+            "to": "2026-12",
+            "updated": "2026-12-04"
         },
         "algorhythms": {
-            "commits": 966,
-            "agents": 249,
-            "sessions": 130,
-            "hours": 210.8,
+            "commits": 1276,
+            "agents": 392,
+            "sessions": 219,
+            "hours": 379.4,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-27"
+            "to": "2026-12",
+            "updated": "2026-12-12"
         },
         "spotify-unwrapped": {
-            "commits": 664,
-            "agents": 194,
-            "sessions": 178,
-            "hours": 101.4,
+            "commits": 688,
+            "agents": 206,
+            "sessions": 185,
+            "hours": 108,
             "from": "2026-10",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "to": "2026-12",
+            "updated": "2026-12-12"
         },
         "paper-othello": {
             "commits": null,
@@ -67,50 +67,113 @@
         },
         "thin-forest": {
             "commits": 0,
-            "agents": 2,
-            "sessions": 2,
-            "hours": 3,
+            "agents": 15,
+            "sessions": 8,
+            "hours": 19.3,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "to": "2026-12",
+            "updated": "2026-12-12"
         },
         "good-first-token": {
-            "commits": 1,
-            "agents": 9,
-            "sessions": 6,
-            "hours": 2,
+            "commits": 28,
+            "agents": 78,
+            "sessions": 67,
+            "hours": 20.6,
             "from": "2026-11",
-            "to": "2026-11",
+            "to": "2026-12",
             "prs": [
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/234",
+                    "title": "Show a person's projects on /me",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/227",
+                    "title": "Draw the review queue from its data alone",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/223",
+                    "title": "Request a repo from the homepage and /request",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/222",
+                    "title": "Show a person's requests on /me",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/221",
+                    "title": "Show pauses and policy changes on /admin",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/220",
+                    "title": "Keep two sessions of one donor off the same issue (#217)",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/219",
+                    "title": "Rank suggestions down when past claims took longer than the time left",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/218",
+                    "title": "Come back to the page after signing in",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
+                {
+                    "href": "https://github.com/meanwhileso/goodfirsttoken/pull/212",
+                    "title": "Rank the leaderboard by model",
+                    "state": "merged",
+                    "reviewed": true,
+                    "checks": 14
+                },
                 {
                     "href": "https://github.com/meanwhileso/goodfirsttoken/pull/202",
                     "title": "Offer to request a repo in the give skill",
-                    "state": "open",
+                    "state": "merged",
                     "reviewed": true,
                     "checks": 14
                 }
             ],
-            "updated": "2026-11-30"
+            "updated": "2026-12-13"
         },
         "slop-editor": {
-            "commits": 33,
-            "agents": 21,
-            "sessions": 18,
-            "hours": 20.7,
+            "commits": 36,
+            "agents": 27,
+            "sessions": 23,
+            "hours": 26,
             "from": "2026-11",
-            "to": "2026-11",
+            "to": "2026-12",
             "version": "0.7.1",
             "released": "2026-11-29",
-            "updated": "2026-11-30"
+            "updated": "2026-12-13"
         },
         "slop-zone": {
             "commits": null,
-            "agents": 15,
-            "sessions": 15,
-            "hours": 13,
+            "agents": 24,
+            "sessions": 24,
+            "hours": 15.6,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "to": "2026-12",
+            "updated": "2026-12-13"
         },
         "trivia": {
             "commits": null,
@@ -123,12 +186,12 @@
         },
         "craft-prs": {
             "commits": null,
-            "agents": 15,
-            "sessions": 13,
+            "agents": 17,
+            "sessions": 15,
             "hours": 2.9,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-11-30"
+            "to": "2026-12",
+            "updated": "2026-12-12"
         }
     }
 }
