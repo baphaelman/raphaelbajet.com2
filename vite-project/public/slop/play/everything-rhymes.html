@@ -44,7 +44,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scrollbar-width: none; }
+html { overflow: hidden; overscroll-behavior: none; scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -161,7 +161,8 @@ a { color: var(--accent-ink); text-underline-offset: 3px; }
 .status { font-family: var(--f-mono); font-size: 0.78rem; color: var(--ink-2); min-height: 1.2em; }
 
 /* Appendix */
-.after { max-width: 46rem; margin: 0 auto; padding: 10vh 0 140px; }
+.after { max-width: 46rem; margin: 0 auto; height: 100vh; overflow-y: auto; overscroll-behavior: contain; padding: 6vh 0 140px; }
+.after-back { margin-bottom: 18px; }
 .after ul { padding-left: 1.2rem; }
 .after li { margin-bottom: .5rem; }
 
@@ -368,6 +369,7 @@ a { color: var(--accent-ink); text-underline-offset: 3px; }
 </div>
 
 <section class="after" id="after">
+  <button type="button" class="btn after-back" id="after-back">← Back to slides</button>
   <div class="eyebrow" data-slop="after.eyebrow"></div>
   <h2 data-slop="after.title"></h2>
   <h3 data-slop="after.corpus"></h3>
@@ -1083,7 +1085,7 @@ const phoneMQ = matchMedia('(max-width: 900px)'), phone = () => phoneMQ.matches;
 const stageH = () => $('stagecol').offsetHeight;
 const readLine = () => phone() ? stageH() + 44 : innerHeight * 0.5;
 function stopY(st) {
-  if (st.after) return afterEl.getBoundingClientRect().top + scrollY - 16;
+  if (st.after) return afterEl.getBoundingClientRect().top + scrollY;
   const el = stepEls[st.i], r = el.getBoundingClientRect();
   if (phone()) {
     if (st.b === 0) return el.querySelector('.card').getBoundingClientRect().top + scrollY - stageH() - 4;
@@ -1092,19 +1094,32 @@ function stopY(st) {
   if (st.i === 0) return 0;
   return r.top + scrollY + ((st.b + 0.5) / nOf(el)) * r.height - readLine();
 }
-let glide = null, activeIdx = 0, activeBuild = 0, backRun = false;
-function goStop(k) {
+let glide = null, stopIdx = 0, activeIdx = 0, activeBuild = 0, backRun = false;
+function goStop(k, instant = false) {
   k = clamp(k, 0, stops.length - 1);
-  const target = clamp(stopY(stops[k]), 0, document.documentElement.scrollHeight - innerHeight), start = scrollY, dist = Math.abs(target - start);
-  if (dist < 2) { glide = null; return; }
-  const dur = reduce ? 0.01 : clamp(0.6 + dist / innerHeight * 0.55, 0.85, 1.5);
+  stopIdx = k;
+  const st = stops[k];
+  activeIdx = st.i; activeBuild = st.b;
+  if (st.after) afterEl.scrollTop = 0;
+  const target = clamp(stopY(st), 0, Math.max(0, document.documentElement.scrollHeight - innerHeight)), start = scrollY, dist = Math.abs(target - start);
+  if (instant || reduce || dist < 2) { glide = null; scrollTo(0, target); return; }
+  const dur = clamp(0.6 + dist / innerHeight * 0.55, 0.85, 1.5);
   glide = {start, target, t0: performance.now() / 1000, dur, k};
 }
-const inAfter = () => afterEl.getBoundingClientRect().top < innerHeight * 0.5;
-const curStop = () => glide ? glide.k : inAfter() ? stops.length - 1 : Math.max(0, stops.findIndex(x => !x.after && x.i === activeIdx && x.b === activeBuild));
-const cancelGlide = () => { glide = null; backRun = false; };
-addEventListener('wheel', cancelGlide, {passive: true});
-addEventListener('touchstart', e => { if (!e.target.closest('button, input, svg, label')) cancelGlide(); }, {passive: true});
+const curStop = () => stopIdx;
+function scrollable(el, dy) {
+  for (let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 1) {
+      if (!dy || (dy < 0 ? p.scrollTop > 0 : p.scrollTop + p.clientHeight < p.scrollHeight - 1)) return true;
+    }
+    if (!dy && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) return true;
+  }
+  return false;
+}
+addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !scrollable(e.target, e.deltaY)) e.preventDefault(); }, {passive: false});
+addEventListener('touchmove', e => { if (!e.target.closest?.('input[type=range], .slop-panel') && !scrollable(e.target, 0)) e.preventDefault(); }, {passive: false});
+addEventListener('resize', () => { if (!glide) scrollTo(0, clamp(stopY(stops[stopIdx]), 0, Math.max(0, document.documentElement.scrollHeight - innerHeight))); });
 const next = () => { backRun = false; goStop(curStop() + 1); };
 const prev = () => {
   const c = curStop(), s = stops[c];
@@ -1112,13 +1127,30 @@ const prev = () => {
 };
 const pressKey = id => { const k = $(id); k.classList.add('press'); setTimeout(() => k.classList.remove('press'), 140); };
 $('k-next').addEventListener('click', next); $('k-prev').addEventListener('click', prev);
+$('after-back').addEventListener('click', () => { backRun = false; goStop(stops.length - 2); });
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select') || e.target.isContentEditable) return;
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button, [role=button]')) return;
   const k = e.key.toLowerCase();
+  if (stops[stopIdx].after) {
+    if (k === 'arrowleft') { e.preventDefault(); backRun = false; goStop(stops.length - 2); }
+    return;
+  }
   if (['arrowright', 'arrowdown', 'pagedown', ' '].includes(k)) { e.preventDefault(); next(); pressKey('k-next'); }
   else if (['arrowleft', 'arrowup', 'pageup'].includes(k)) { e.preventDefault(); prev(); pressKey('k-prev'); }
+  else if (k === 'home' || k === 'end') { e.preventDefault(); }
 });
+new MutationObserver(muts => {
+  for (const m of muts) {
+    if (!m.target.classList?.contains('slop-focus')) continue;
+    if (m.target.closest?.('#after')) { if (!stops[stopIdx].after) goStop(stops.length - 1); continue; }
+    const st = m.target.closest?.('.step'), i = st ? stepEls.indexOf(st) : -1;
+    if (i < 0) continue;
+    const bEl = m.target.closest?.('[data-b]'), b = bEl ? +bEl.dataset.b : 0;
+    const idx = stops.findIndex(x => !x.after && x.i === i && x.b === b);
+    if (idx >= 0 && idx !== stopIdx) goStop(idx);
+  }
+}).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class']});
 // The editor (slop-editor edit) shows a stage text that's on screen only at one slide and build: it glides
 // there, and back to where the reader was when it's done with it.
 const showAt = (scene, b) => () => {
@@ -1147,27 +1179,14 @@ function segTitles() {
 segTitles();
 Slop.onChange(() => { segTitles(); redraw(); });
 
-function detect() {
-  const line = readLine();
-  for (let i = stepEls.length - 1; i >= 0; i--) {
-    const r = stepEls[i].getBoundingClientRect();
-    if (r.top <= line || i === 0) {
-      activeIdx = i;
-      if (phone()) { let b = 0; paras[i].forEach(p => { if (p.getBoundingClientRect().top <= line) b = Math.max(b, +p.dataset.b); }); activeBuild = b; }
-      else activeBuild = clamp(Math.floor((line - r.top) / r.height * nOf(stepEls[i])), 0, nOf(stepEls[i]) - 1);
-      return;
-    }
-  }
-}
 let curKey = '';
 function frame(ms) {
   const now = ms / 1000;
   /* @render-hook */ if (glide) {
     const u = clamp((now - glide.t0) / glide.dur);
     scrollTo(0, lerp(glide.start, glide.target, (1 - Math.cos(Math.PI * u)) / 2));
-    const st = stops[glide.k]; activeIdx = st.i; activeBuild = st.b;
     if (u >= 1) glide = null;
-  } else detect();
+  }
   const scene = stepEls[activeIdx].dataset.scene, key = activeIdx + '/' + activeBuild;
   if (key !== curKey) {
     curKey = key;

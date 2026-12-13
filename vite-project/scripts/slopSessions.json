@@ -8075,11 +8075,11 @@
     "753ef3ef-d59a-4248-a06f-341e2e2e4298": {
         "project": "slop-zone",
         "started": "2026-12-12",
-        "bytes": 1152821,
+        "bytes": 1511222,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 0.72
+                "hours": 1.323
             }
         ]
     },
@@ -8953,6 +8953,39 @@
             {
                 "project": "unknown",
                 "hours": 0.463
+            }
+        ]
+    },
+    "23e64b8b-29ca-4fc9-ae5a-f4b7d9c75322": {
+        "project": "thin-forest",
+        "started": "2026-12-12",
+        "bytes": 2773355,
+        "agents": [
+            {
+                "project": "thin-forest",
+                "hours": 0.226
+            }
+        ]
+    },
+    "0f25fe72-208a-4bb6-802a-1c5e0d9501b3": {
+        "project": "unknown",
+        "started": "2026-12-12",
+        "bytes": 1589941,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.283
+            }
+        ]
+    },
+    "52f1bce0-97e1-4bef-8c81-ffcf0e416037": {
+        "project": "unknown",
+        "started": "2026-12-12",
+        "bytes": 584306,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.019
             }
         ]
     }

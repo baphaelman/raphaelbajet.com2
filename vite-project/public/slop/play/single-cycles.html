@@ -42,8 +42,8 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-/* No page scroll bar: the stage's progress bar and chapters do that job (scrolling still works) */
-html { scrollbar-width: none; }
+/* No page scrolling: the stage's progress bar, chapters and arrow keys step between slides */
+html { overflow: hidden; overscroll-behavior: none; scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body {
   background: var(--bg); color: var(--ink);
@@ -77,7 +77,7 @@ kbd { font-family: var(--f-mono); font-size: 0.78rem; font-weight: 600; color: v
 .steps { grid-column: 1; grid-row: 1; padding-bottom: 30vh; min-width: 0; }
 .stage-col { grid-column: 2; grid-row: 1; position: relative; min-width: 0; }
 .stage { position: sticky; top: 0; height: 100vh; padding-block: 20px; }
-.stage-inner { position: relative; height: 100%; border-radius: 22px; overflow: hidden; border: 1px solid var(--rule); background: radial-gradient(120% 90% at 50% 42%, var(--stage-hi), var(--stage)); touch-action: pan-y; cursor: grab; }
+.stage-inner { position: relative; height: 100%; border-radius: 22px; overflow: hidden; border: 1px solid var(--rule); background: radial-gradient(120% 90% at 50% 42%, var(--stage-hi), var(--stage)); touch-action: none; cursor: grab; }
 .stage-inner:active { cursor: grabbing; }
 .step { min-height: 92vh; display: flex; align-items: center; }
 .step.tall { min-height: calc(var(--n, 2) * 85vh); align-items: flex-start; }
@@ -216,8 +216,9 @@ kbd { font-family: var(--f-mono); font-size: 0.78rem; font-weight: 600; color: v
 #L-cancel .histstrip svg { max-height: 112px; }
 .tablebox { overflow-x: auto; }
 
-/* After the scrolly */
-.after { max-width: 66ch; margin: 0 auto; padding-top: 24px; }
+/* After the slides */
+.after { max-width: 66ch; margin: 0 auto; height: 100vh; overflow-y: auto; overscroll-behavior: contain; padding: 36px 0 80px; }
+.after-back { margin-bottom: 18px; }
 .tablewrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
 table.plain { border-collapse: collapse; width: 100%; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 table.plain th, table.plain td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
@@ -508,6 +509,7 @@ tr.grp td { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.09
 
 
 <section class="after" id="after">
+  <button type="button" class="mini after-back" id="after-back">← Back to slides</button>
   <h2 data-slop="after.title"></h2>
   <div class="tablewrap">
     <table class="plain">
@@ -535,7 +537,7 @@ tr.grp td { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.09
 <!-- Every word a reader sees, and who wrote it (see CLAUDE.md, "Text and authorship"). `slop-editor edit` (~/Desktop/Coding/slopometer/cli.mjs) saves the editor into it. -->
 <script type="application/json" id="slop-text">
 {
-  "version": 37,
+  "version": 38,
   "hero": {
     "eyebrow": [
       {
@@ -583,7 +585,7 @@ tr.grp td { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.09
     ],
     "hint": [
       {
-        "ok": "Press [[→]] to step through like slides, or scroll"
+        "ok": "Press [[→]] to step through like slides"
       }
     ],
     "caption": [
@@ -2710,25 +2712,38 @@ tr.grp td { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.09
   const slideNo = document.getElementById('slideno'), pipBar = document.getElementById('pipbar');
   const readLine = () => innerWidth <= 900 ? innerHeight * 0.76 : innerHeight * 0.5;
   function stopY(st) {
-    if (st.i >= stepEls.length) return afterEl.getBoundingClientRect().top + scrollY - 24;
+    if (st.i >= stepEls.length) return afterEl.getBoundingClientRect().top + scrollY;
     const el = stepEls[st.i], r = el.getBoundingClientRect(), n = nOf(el);
     return r.top + scrollY + ((st.b + 0.5) / n) * r.height - readLine();
   }
-  let glide = null, activeIdx = 0, activeBuild = 0;
+  let glide = null, stopIdx = 0, activeIdx = 0, activeBuild = 0;
   // A press moves the stage to the target stop at once while the text glides there (gentle sine ease).
-  function goStop(k) {
+  function goStop(k, instant = false) {
     k = clamp(k, 0, stops.length - 1);
-    const target = Math.max(0, stopY(stops[k])), start = scrollY, dist = Math.abs(target - start);
-    if (dist < 2) { glide = null; return; }
-    const dur = reduce ? 0.01 : clamp(0.6 + dist / innerHeight * 0.6, 0.9, 1.6);
+    stopIdx = k;
+    const st = stops[k];
+    if (st.i >= stepEls.length) afterEl.scrollTop = 0;
+    const target = Math.max(0, stopY(st)), start = scrollY, dist = Math.abs(target - start);
+    if (instant || reduce || dist < 2) { glide = null; window.scrollTo(0, target); return; }
+    const dur = clamp(0.6 + dist / innerHeight * 0.6, 0.9, 1.6);
     glide = {start, target, t0: performance.now() / 1000, dur, k};
   }
-  const curStop = () => glide ? glide.k : Math.max(0, stops.findIndex(x => x.i === activeIdx && x.b === activeBuild));
+  const curStop = () => stopIdx;
   // After one ←, further ← presses skip builds: each lands on the previous slide's last build.
   let backRun = false;
-  const cancelGlide = () => { glide = null; backRun = false; };
-  window.addEventListener('wheel', cancelGlide, {passive: true});
-  window.addEventListener('touchstart', e => { if (!e.target.closest('button')) cancelGlide(); }, {passive: true});
+  function scrollable(el, dy) {
+    for (let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 1) {
+        if (!dy || (dy < 0 ? p.scrollTop > 0 : p.scrollTop + p.clientHeight < p.scrollHeight - 1)) return true;
+      }
+      if (!dy && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) return true;
+    }
+    return false;
+  }
+  window.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !scrollable(e.target, e.deltaY)) e.preventDefault(); }, {passive: false});
+  window.addEventListener('touchmove', e => { if (!e.target.closest?.('input[type=range], .slop-panel') && !scrollable(e.target, 0)) e.preventDefault(); }, {passive: false});
+  window.addEventListener('resize', () => { if (!glide) window.scrollTo(0, Math.max(0, stopY(stops[stopIdx]))); });
   const pressKey = id => { const k = document.getElementById(id); k.classList.add('press'); setTimeout(() => k.classList.remove('press'), 140); };
   const hideHint = () => {};
   // Chapters: jump to the start of each part from anywhere.
@@ -2748,11 +2763,28 @@ tr.grp td { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.09
   };
   document.getElementById('k-next').addEventListener('click', next);
   document.getElementById('k-prev').addEventListener('click', prev);
+  document.getElementById('after-back').addEventListener('click', () => { backRun = false; goStop(stops.length - 2); });
   window.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select') || e.target.isContentEditable) return;
+    if (stops[stopIdx].i >= stepEls.length) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); backRun = false; goStop(stops.length - 2); }
+      return;
+    }
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); pressKey('k-next'); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); pressKey('k-prev'); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); }
   });
+  new MutationObserver(muts => {
+    for (const m of muts) {
+      if (!m.target.classList?.contains('slop-focus')) continue;
+      if (m.target.closest?.('#after')) { if (stops[stopIdx].i < stepEls.length) goStop(stops.length - 1); continue; }
+      const st = m.target.closest?.('.step'), i = st ? stepEls.indexOf(st) : -1;
+      if (i < 0) continue;
+      const fEl = m.target.closest?.('[data-from]'), b = fEl ? +fEl.dataset.from : 0;
+      const idx = stops.findIndex(x => x.i === i && x.b === b);
+      if (idx >= 0 && idx !== stopIdx) goStop(idx);
+    }
+  }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class']});
 
   // The editor (slop-editor edit) shows a caption that's on screen only at one slide and build: it glides there, and
   // back to where the reader was when it's done with it. Captions shown only mid-move (swaps.swapping,
@@ -2800,21 +2832,13 @@ tr.grp td { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.09
     if (glide) {
       const u = clamp((now - glide.t0) / glide.dur);
       window.scrollTo(0, lerp(glide.start, glide.target, (1 - Math.cos(Math.PI * u)) / 2));
+      if (u >= 1) glide = null;
     }
-    const line = readLine(), gs = glide && stops[glide.k];
-    if (glide && clamp((now - glide.t0) / glide.dur) >= 1) glide = null;
-    if (gs && gs.i < stepEls.length) { // gliding: the stage is already at the target stop
-      const sc = stepEls[gs.i].dataset.scene;
+    const cs = stops[stopIdx];
+    if (cs && cs.i < stepEls.length) {
+      const sc = stepEls[cs.i].dataset.scene;
       if (sc !== active) { active = sc; enterT = now; }
-      activeIdx = gs.i; activeBuild = gs.b;
-    } else for (let i = 0; i < stepEls.length; i++) {
-      const s = stepEls[i], r = s.getBoundingClientRect();
-      if (r.top <= line && r.bottom > line) {
-        if (s.dataset.scene !== active) { active = s.dataset.scene; enterT = now; }
-        const n = nOf(s);
-        activeIdx = i; activeBuild = clamp(Math.floor((line - r.top) / r.height * n), 0, n - 1);
-        break;
-      }
+      activeIdx = cs.i; activeBuild = cs.b;
     }
     const nAct = S[active].n, sk = activeIdx + '/' + activeBuild;
     if (sk !== curSlide) {

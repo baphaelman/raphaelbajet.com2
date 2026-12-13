@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>
-/* Layout: scrollytelling, like the other AI-rticles. Text steps on the left, a sticky stage on the right (on top on phones). Arrow keys step between screens. The stage is one canvas that is the forest, the plane or the numbers, blended as you move between them. One wide step, the chain, hides the stage and spans the page. */
+/* Layout: slide-by-slide explainer, like the other AI-rticles. Text steps on the left, a pinned stage on the right (on top on phones). Arrow keys and nav buttons step between screens (scrolling is disabled). The stage is one canvas that is the forest, the plane or the numbers, blended as you move between them. One wide step, the chain, hides the stage and spans the page. */
 :root {
   --bg: #f4f5f8;
   --panel: #ffffff;
@@ -42,7 +42,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scrollbar-width: none; }
+html { overflow: hidden; overscroll-behavior: none; scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -532,7 +532,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
 <!-- Every word a reader sees, and who wrote it (see ../../../articles/CLAUDE.md). `npx slop-editor edit public/slop/play/thin-forest.html` saves the editor into it. -->
 <script type="application/json" id="slop-text">
 {
-  "version": 222,
+  "version": 223,
   "_show": "nothing",
   "hero": {
     "title": [
@@ -550,11 +550,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
         "data": "Henri Poincaré, *Science and Method*, 1908"
       }
     ],
-    "hint": [
-      {
-        "ok": "Scroll or press → to step through"
-      }
-    ]
+    "hint": "Press → to step through"
   },
   "question": {
     "title": [
@@ -2340,7 +2336,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
     return 0;
   }
   function setStep(i, below) {
-    if (i === cur) return; cur = i; clearTimeout(trTimer);
+    if (i === cur) return; cur = i;
     steps.forEach((st, j) => st.classList.toggle('cur', j === i));
     [...segs.children].forEach((b, j) => { b.classList.toggle('cur', j === i); b.classList.toggle('done', j < i); });
     const S = STEPS[steps[i].dataset.step];
@@ -2756,87 +2752,70 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
     else { sbState = {at: SB_AT[st.dataset.step], tr: true}; sbLayout(); }
     return true;
   }
-  let scrollLock = false, scrollLockT = 0;
-  function lockScroll(ms = 1200) {
-    scrollLock = true; clearTimeout(scrollLockT); scrollLockT = setTimeout(() => { scrollLock = false; }, ms);
-  }
   function stepOn(on) {
     const st = steps[cur], list = subsOf(st.dataset.step), k = on ? sub : sub - 1;
     if (k < 0 || k >= list.length) return false;
     sub += on ? 1 : -1;
     ({rename: sbTr, beat: on => isCoda() ? coda(on) : beatStep(on), beat2: beat2Step, answer: answerStep})[list[k]](on);
     if (on && sub === list.length) {
-      const t = fitTop(cur, scrollY, 0.8);
-      if (t > scrollY + 1) { lockScroll(list[k] === 'beat2' ? 1500 : 1200); scrollTo({top: t, behavior: still.matches ? 'auto' : 'smooth'}); }   // only if it didn't land there (scrolled to by hand)
+      const t = targetTop(cur, true);
+      if (Math.abs(t - scrollY) > 1) scrollTo({top: t, behavior: still.matches ? 'auto' : 'smooth'});
     } else if (!on && list[k] === 'beat2') {
       const r = st.getBoundingClientRect(), b3h = [...st.querySelectorAll('.b3-wrap')].reduce((a, el) => a + el.clientHeight, 0);
       const baseH = Math.max(innerHeight * 0.92, r.height - b3h);
-      const t = scrollY + r.top + baseH * 0.4 - mid();
-      if (scrollY - t > 1) { lockScroll(1200); scrollTo({top: t, behavior: still.matches ? 'auto' : 'smooth'}); }
+      const t = Math.max(0, scrollY + r.top + baseH / 2 - mid());
+      if (scrollY - t > 1) scrollTo({top: t, behavior: still.matches ? 'auto' : 'smooth'});
     }
     return true;
   }
-  // a card taller than the window (the coda's Further panel ran off the foot, 2026-12-03): at scroll position top, how much further down
-  // its foot is in view (what the last step brings in is at the foot), keeping the screen current. Landing on a screen uses it too, so
-  // its Further panel comes in where it will stay (the user's call, 2026-12-03: the text moving up for it looked bad)
-  // fmax: how far down the screen the window's middle may go (past 64% its steps play; landing at its start, it stays under 60%)
-  function fitTop(i, top, fmax) {
-    if (innerWidth <= 900) return top;
-    const st = steps[i], c = st.querySelector('.card').getBoundingClientRect(), sr = st.getBoundingClientRect(), dy = top - scrollY;
-    const extra = fmax > 0.65 ? [...st.querySelectorAll('.b3-wrap')].reduce((a, el) => a + Math.max(0, el.firstElementChild.scrollHeight - el.clientHeight), 0) : 0;
-    const sh = Math.max(sr.height, c.height + extra), sb = sr.top + sh;
-    const over = c.bottom + extra - dy - (innerHeight - 20), room = (fmax - (mid() - (sr.top - dy)) / sh) * sh;
-    if (over > 0) return top + Math.max(0, Math.min(over, room, sb - dy - mid() - 12));
-    const cTop = c.top - dy, margin = Math.min(56, Math.max(20, (innerHeight - (c.height + extra)) / 2));
-    if (cTop < margin) {
-      const up = Math.min(margin - cTop, -over, Math.max(0, mid() - (sr.top - dy) - 0.38 * sh));
-      if (up > 0) return top - up;
-    }
-    return top;
+  // Where screen i sits in the viewport: centered on desktop, with tall cards nudged so their foot stays in view; right under the stage on phones.
+  function targetTop(i, full) {
+    const st = steps[i], r = st.getBoundingClientRect(), c = st.querySelector('.card').getBoundingClientRect();
+    if (innerWidth <= 900) return Math.max(0, scrollY + c.top - innerHeight * 0.58);
+    let top = scrollY + r.top + r.height / 2 - mid();
+    const extra = full ? [...st.querySelectorAll('.b3-wrap')].reduce((a, el) => a + Math.max(0, el.firstElementChild.scrollHeight - el.clientHeight), 0) : 0;
+    const over = c.bottom + extra - (top - scrollY) - (innerHeight - 20);
+    if (over > 0) top += over;
+    const cTop = c.top - (top - scrollY);
+    if (cTop < 20) top -= 20 - cTop;
+    return Math.max(0, top);
   }
   const mid = () => innerWidth <= 900 ? innerHeight * 0.79 : innerHeight / 2;
-  // A screen that renames what we look for does so as its last step (the coda: its second beat): scrolled past its middle (or →); scrolled back (or ←), it undoes it.
-  // A short wait first, so scrolling straight through doesn't start one.
-  let trTimer = 0;
-  function onScroll() {
-    if (scrollLock) return;
-    const m = mid(); let best = 0, bd = Infinity;
-    steps.forEach((st, i) => { const r = st.getBoundingClientRect(), d = r.top <= m && r.bottom >= m ? 0 : Math.min(Math.abs(r.top - m), Math.abs(r.bottom - m)); if (d < bd) { bd = d; best = i; } });
-    const r = steps[best].getBoundingClientRect(), f = (m - r.top) / r.height;
-    if (best !== cur) return setStep(best, navTo && navTo.i === best ? navTo.end : cur < 0 ? f > 0.5 : best < cur);   // scrolled to: done if arrived at from below
-    if (navTo) return;
-    const n = subsOf(steps[cur].dataset.step).length; if (!n) return;
-    const want = f < 0.36 ? 0 : f > 0.82 ? n : (n > 1 && f < 0.52 && sub > 1) || (f > 0.64 && sub < 1) ? 1 : null;   // past the middle, the first; further on, the second; scrolling back steps down cleanly
-    clearTimeout(trTimer);
-    if (want !== null && want !== sub) trTimer = setTimeout(function tick() { stepOn(want > sub); if (want !== sub) trTimer = setTimeout(tick, 1400); }, 350);
-  }
-  // go to screen i, at its start (its steps undone) or its end (end: every step done). Its steps sit between 36% and 64% of the way down it
-  // (onScroll), so it lands at 40% or 60%. navTo: where a move under way is going, so presses count from there
-  let navTo = null, navT = 0;
-  function go(i, end = false) {
-    scrollLock = false; clearTimeout(scrollLockT);
+  // Go to screen i, at its start (its steps undone) or its end (end: every step done). Page scrolling is disabled: navigation is strictly step-driven.
+  function go(i, end = false, instant = false) {
     i = Math.max(0, Math.min(steps.length - 1, i));
-    const r = steps[i].getBoundingClientRect(), n = subsOf(steps[i].dataset.step).length, at = n ? (end ? 0.6 : 0.4) : 0.5;
-    navTo = {i, end: end && !!n}; clearTimeout(navT); navT = setTimeout(() => { navTo = null; }, 1600);
-    if (i === cur && !n) return;
-    let top = scrollY + r.top + r.height * at - mid(); if (n) top = fitTop(i, top, end ? 0.8 : 0.6);   // already where its last step will want it
-    scrollTo({top, behavior: still.matches ? 'auto' : 'smooth'});
+    const n = subsOf(steps[i].dataset.step).length;
+    if (i === cur) return;
+    setStep(i, end && !!n);
+    scrollTo({top: targetTop(i, end && !!n), behavior: instant || still.matches ? 'auto' : 'smooth'});
   }
-  addEventListener('scrollend', () => { clearTimeout(navT); navT = setTimeout(() => { navTo = null; }, 80); });
   let backRun = false;                        // once ← leaves a screen, each ← is a screen
-  for (const ev of ['wheel', 'touchstart']) addEventListener(ev, () => { backRun = false; scrollLock = false; clearTimeout(scrollLockT); }, {passive: true});
-  addEventListener('scroll', () => { onScroll(); kickBands(); }, {passive: true});
+  function scrollable(el, dy) {
+    for (let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 1) {
+        if (!dy || (dy < 0 ? p.scrollTop > 0 : p.scrollTop + p.clientHeight < p.scrollHeight - 1)) return true;
+      }
+      if (!dy && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) return true;
+    }
+    return false;
+  }
+  addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !scrollable(e.target, e.deltaY)) e.preventDefault(); }, {passive: false});
+  addEventListener('touchmove', e => { if (!e.target.closest?.('input[type=range], .slop-panel') && !scrollable(e.target, 0)) e.preventDefault(); }, {passive: false});
+  addEventListener('scroll', kickBands, {passive: true});
   let lastW = innerWidth;
-  addEventListener('resize', () => {           // on phones the window's height changes as you scroll: then the box only keeps to its foot
+  addEventListener('resize', () => {
     kickBands();
+    if (cur >= 0) scrollTo({top: targetTop(cur, sub === subsOf(steps[cur].dataset.step).length), behavior: 'auto'});
     if (innerWidth !== lastW) { lastW = innerWidth; sbState && sbLayout('instant'); eqLayout(); }
     else if (sbState && !box.classList.contains('exp')) box.style.top = innerHeight - sbFoot().bottom - box.offsetHeight + (sbState.at < 0 ? 16 : 0) + 'px';
   });
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); onward(); }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); backward(); }
-    if (e.key === ' ' && tour && !/BUTTON|^A$/.test(e.target.tagName)) { e.preventDefault(); tourPlay(tour.out || !tour.playing); }   // on the tour, space plays and pauses (a focused button takes it itself)
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); onward(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); backward(); }
+    else if (e.key === ' ' && !/BUTTON|^A$/.test(e.target.tagName)) { e.preventDefault(); if (tour) tourPlay(tour.out || !tour.playing); }
+    else if (e.key === 'Home' || e.key === 'End') e.preventDefault();
   });
   document.getElementById('k-prev').onclick = () => backward();
   document.getElementById('k-next').onclick = () => onward();
@@ -2845,15 +2824,20 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   const GOOD = [8, 3];                       // past the near trees, to one √73 ≈ 8.54 units off
   function onward() {
     if (steps[cur]?.dataset.step === 'look' && !told) { const [x, y] = P(...GOOD); return lookAt(GOOD, {x, y}); }
-    backRun = false; clearTimeout(trTimer);
-    const c = navTo ? navTo.i : cur;
-    if (c !== cur || !stepOn(true)) go(c + 1);
+    backRun = false;
+    if (!stepOn(true)) go(cur + 1);
   }
   function backward() {
-    clearTimeout(trTimer);
-    const c = navTo ? navTo.i : cur;
-    if (backRun || c !== cur || !stepOn(false)) { go(c - 1, true); backRun = true; }
+    if (backRun || !stepOn(false)) { go(cur - 1, true); backRun = true; }
   }
+  // When the slop editor focuses a card on another screen, move to that screen.
+  new MutationObserver(muts => {
+    for (const m of muts) {
+      if (!m.target.classList?.contains('slop-focus')) continue;
+      const st = m.target.closest?.('.step'), i = st ? steps.indexOf(st) : -1;
+      if (i >= 0 && i !== cur) go(i);
+    }
+  }).observe(document.querySelector('.steps'), {subtree: true, attributes: true, attributeFilter: ['class']});
 
   // ---------------- the reader's hand: click to aim, zoom with + and − or a pinch ----------------
   // In every zone a click aims through the very pixel clicked (onto a tree, if one is within SNAP px of it). Rounded to the pixel, the
@@ -3387,8 +3371,10 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   new MutationObserver(() => { readColors(); kick(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
   resize();
   const hashed = steps.findIndex(st => st.dataset.step === location.hash.slice(1));   // thin-forest.html#approx: back from Near Misses
-  if (hashed > 0) { const r = steps[hashed].getBoundingClientRect(), top = scrollY + r.top + r.height * 0.4 - mid(); scrollTo({top: subsOf(steps[hashed].dataset.step).length ? fitTop(hashed, top, 0.6) : top, behavior: 'auto'}); }
-  onScroll(); sbBooted = true;
+  const startIdx = hashed > 0 ? hashed : 0;
+  setStep(startIdx, false);
+  scrollTo({top: targetTop(startIdx, false), behavior: 'auto'});
+  sbBooted = true; kickBands();
   for (const m of tweens.values()) m.t0 = -Infinity;   // the first screen starts in place
 })();
 </script>
