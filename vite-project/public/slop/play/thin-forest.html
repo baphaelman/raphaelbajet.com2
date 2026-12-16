@@ -345,7 +345,10 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
 <!-- Math in the text ($…$ inline, $$…$$ on its own line) is typeset with KaTeX; raw while a text is being typed into -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
-<style>.katex-display { margin: 0.6em 0; } .math-d { display: block; } .math-d + br, br:has(+ .math-d) { display: none; } .katex { font-size: 1.08em; }</style>
+<style>.katex-display { margin: 0.6em 0; } .math-d { display: block; overflow-x: auto; }
+.math-d .katex-display > .katex { width: max-content; min-width: 100%; }
+@media (max-width: 520px) { .math-d .katex-display > .katex { font-size: clamp(14px, 3.9vw, 1.08em); } }
+ .math-d + br, br:has(+ .math-d) { display: none; } .katex { font-size: 1.08em; }</style>
 
 <canvas id="bands" aria-hidden="true"></canvas>
 <aside class="seekbox off" id="seekbox" aria-live="polite"><div class="sb-head"><span id="sb-l"></span></div><p class="sb-back" data-slop="chain.back"></p></aside>
