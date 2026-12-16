@@ -9025,11 +9025,11 @@
     "8ef5dcf5-1639-4553-ae41-df1ee172ed7e": {
         "project": "slop-editor",
         "started": "2026-12-13",
-        "bytes": 25468199,
+        "bytes": 30800454,
         "agents": [
             {
                 "project": "slop-editor",
-                "hours": 1.843
+                "hours": 2.054
             }
         ]
     },
@@ -9056,13 +9056,13 @@
         ]
     },
     "1b0959c5-c722-404c-8538-f9b8cd435b4d": {
-        "project": "slop-zone",
+        "project": "single-cycles",
         "started": "2026-12-13",
-        "bytes": 425673,
+        "bytes": 556208,
         "agents": [
             {
-                "project": "slop-zone",
-                "hours": 0.044
+                "project": "single-cycles",
+                "hours": 0.132
             }
         ]
     },
@@ -9080,11 +9080,652 @@
     "dc5083e4-0ce2-4337-b47f-7de2c0e75e7f": {
         "project": "unknown",
         "started": "2026-12-13",
-        "bytes": 827451,
+        "bytes": 970098,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.085
+            }
+        ]
+    },
+    "78e293eb-2d24-4851-afb2-abf858167d8a": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 1345056,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.102
+            },
+            {
+                "project": "unknown",
+                "hours": 0.004
+            },
+            {
+                "project": "unknown",
+                "hours": 0.018
+            }
+        ]
+    },
+    "de3b85bd-a051-4011-aa0a-4e89df437fc7": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-15",
+        "bytes": 554303,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.027
+            }
+        ]
+    },
+    "054074b7-d368-4634-a853-11d434d980ee": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1015463,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.058
+            },
+            {
+                "project": "unknown",
+                "hours": 0.007
+            },
+            {
+                "project": "unknown",
+                "hours": 0.005
+            }
+        ]
+    },
+    "9fc116fc-8f89-428f-b396-53bb1b752f87": {
+        "project": "algorhythms",
+        "started": "2026-12-15",
+        "bytes": 2483815,
+        "agents": [
+            {
+                "project": "algorhythms",
+                "hours": 0.44
+            },
+            {
+                "project": "algorhythms",
+                "hours": 0.026
+            },
+            {
+                "project": "algorhythms",
+                "hours": 0
+            },
+            {
+                "project": "algorhythms",
+                "hours": 0.037
+            }
+        ]
+    },
+    "7802b49e-e36c-4449-b2f1-1e2bc070d023": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 23659052,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 4.36
+            },
+            {
+                "project": "unknown",
+                "hours": 0.031
+            }
+        ]
+    },
+    "3e458b45-ec97-4ffc-93df-31b39d3a28ac": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 17805190,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.397
+            },
+            {
+                "project": "unknown",
+                "hours": 0.006
+            },
+            {
+                "project": "unknown",
+                "hours": 0.268
+            },
+            {
+                "project": "unknown",
+                "hours": 0.384
+            },
+            {
+                "project": "unknown",
+                "hours": 0.198
+            },
+            {
+                "project": "unknown",
+                "hours": 0.31
+            },
+            {
+                "project": "unknown",
+                "hours": 0.231
+            }
+        ]
+    },
+    "f04c7e15-af8e-4e76-9f1d-2ed4fa6d4b8d": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 436786,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.01
+            }
+        ]
+    },
+    "0baa5072-c114-4577-aa89-ce570a9f4f67": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 502549,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.109
+            }
+        ]
+    },
+    "135debef-1019-40d4-804d-d6452febf192": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-13",
+        "bytes": 10475517,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 2.147
+            }
+        ]
+    },
+    "c1bcf1c5-2b58-4de3-9d49-34176893aaf5": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-13",
+        "bytes": 13585107,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 1.653
+            }
+        ]
+    },
+    "9cda2f65-a52f-4169-b0ab-44e4d119f41f": {
+        "project": "slop-zone",
+        "started": "2026-12-13",
+        "bytes": 462897,
+        "agents": [
+            {
+                "project": "slop-zone",
+                "hours": 0.012
+            }
+        ]
+    },
+    "78b4fa8c-e517-4346-8329-9b62f50c9f0a": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-13",
+        "bytes": 9437534,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.862
+            }
+        ]
+    },
+    "98d1766d-7422-4b12-a6c1-20db015c445a": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-13",
+        "bytes": 13524978,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 1.263
+            }
+        ]
+    },
+    "b49987ea-b40f-4e10-90f6-6a3a7691598c": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-13",
+        "bytes": 835294,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.105
+            }
+        ]
+    },
+    "bdd6cca2-9049-4823-b83f-219298b1ffaf": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-13",
+        "bytes": 905396,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.363
+            }
+        ]
+    },
+    "0c797404-bda7-45fe-8b58-fcfa5285677c": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 6249541,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.642
+            }
+        ]
+    },
+    "13975f61-2cf5-40de-8117-56ed53e5d4df": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1885255,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.18
+            }
+        ]
+    },
+    "1e4e31a7-3b78-4478-b8f5-5946be2b26bf": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 600602,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.086
+            }
+        ]
+    },
+    "1f88ff11-bda9-4694-8913-e390e274dc6d": {
+        "project": "unknown",
+        "started": "2026-12-13",
+        "bytes": 1351138,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.356
+            }
+        ]
+    },
+    "25bd2037-4bb9-47fb-ae3b-385b089f1883": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1155461,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.108
+            }
+        ]
+    },
+    "28a78228-bf27-4957-9ca4-174be7adde60": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 10601423,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.335
+            }
+        ]
+    },
+    "3ec05f54-5173-42e9-8250-3de21b428724": {
+        "project": "algorhythms",
+        "started": "2026-12-15",
+        "bytes": 2359638,
+        "agents": [
+            {
+                "project": "algorhythms",
+                "hours": 0.486
+            },
+            {
+                "project": "algorhythms",
+                "hours": 0.011
+            }
+        ]
+    },
+    "532f85c4-783b-4cc3-a059-f00a38586e53": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 7963673,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.781
+            },
+            {
+                "project": "unknown",
+                "hours": 0.126
+            },
+            {
+                "project": "unknown",
+                "hours": 0.015
+            },
+            {
+                "project": "unknown",
+                "hours": 0.007
+            }
+        ]
+    },
+    "5a912eb6-9461-4961-986e-a60f913e4f0e": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1490752,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.051
+            }
+        ]
+    },
+    "608d87d9-cd16-4ea6-a45b-93012c79da2b": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 2513364,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.209
+            }
+        ]
+    },
+    "6723f06e-8983-4463-bf7a-2db8847bcda9": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 3108591,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.133
+            }
+        ]
+    },
+    "7616eba7-790a-4ac5-8211-ebf32e9d88e9": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 12744304,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.133
+            },
+            {
+                "project": "unknown",
+                "hours": 0.039
+            }
+        ]
+    },
+    "7b6954b5-7dd0-4467-b103-a0c7c48cb6a0": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 744133,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.101
+            }
+        ]
+    },
+    "86f83e02-5df2-4211-9b13-dd0f9c65a003": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 660709,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.247
+            }
+        ]
+    },
+    "8d1295f6-053c-4c24-b71b-11112b641556": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1482427,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.017
+            }
+        ]
+    },
+    "90150c68-f628-49bf-b74c-a9069f214f06": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1640238,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.838
+            }
+        ]
+    },
+    "912cb88a-ab18-400f-82e2-28acdd3663ef": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 770075,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.034
+            }
+        ]
+    },
+    "95f2a635-123e-4bfe-bba0-e4a3afdeb58b": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 9199701,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.351
+            }
+        ]
+    },
+    "97665867-a73c-4e2c-9b60-7b96841660f1": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 630764,
         "agents": [
             {
                 "project": "unknown",
                 "hours": 0.018
+            }
+        ]
+    },
+    "9ad9dffd-e03f-4300-836f-6c12240720ab": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 1156098,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.194
+            }
+        ]
+    },
+    "9b2e630d-1991-4914-81e4-e757a7be76cb": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 5956424,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.105
+            }
+        ]
+    },
+    "af7ac3ea-ad02-4d27-92f2-e7a8f88accee": {
+        "project": "algorhythms",
+        "started": "2026-12-15",
+        "bytes": 1457830,
+        "agents": [
+            {
+                "project": "algorhythms",
+                "hours": 0.275
+            }
+        ]
+    },
+    "b0b0743c-3b50-444b-8b98-126b19413df0": {
+        "project": "unknown",
+        "started": "2026-12-15",
+        "bytes": 524282,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.004
+            }
+        ]
+    },
+    "b173f476-b79e-434e-ab08-38ae072fdff3": {
+        "project": "unknown",
+        "started": "2026-12-13",
+        "bytes": 3844563,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.294
+            }
+        ]
+    },
+    "bac95447-ba22-407f-8ffd-add284a9d9ef": {
+        "project": "algorhythms",
+        "started": "2026-12-15",
+        "bytes": 1922428,
+        "agents": [
+            {
+                "project": "algorhythms",
+                "hours": 1.192
+            }
+        ]
+    },
+    "bcb036ae-d1bc-41bf-827e-bd15d8d030d7": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 4618581,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.306
+            }
+        ]
+    },
+    "bfb22603-9388-46fa-9af6-08ac5e69acea": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1334978,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.247
+            }
+        ]
+    },
+    "c2d97586-b05b-4956-b68f-3a63a75a615d": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 628990,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.012
+            }
+        ]
+    },
+    "ceebb5cc-6f66-453f-a23b-4bb578b49269": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 1207804,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.188
+            }
+        ]
+    },
+    "d9f1a3cf-8f50-4b41-be18-bb23e8fe9302": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 2762652,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.267
+            }
+        ]
+    },
+    "dbdc55b7-3ba6-4700-aab9-6f58b61fa47a": {
+        "project": "unknown",
+        "started": "2026-12-13",
+        "bytes": 16873055,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.098
+            }
+        ]
+    },
+    "dd84c214-f253-45a7-bdda-b4d2c64c0b15": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 60188553,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.351
+            }
+        ]
+    },
+    "eec753c6-8ac2-4ec0-bae8-11982ae4e3ff": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 700615,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.041
+            }
+        ]
+    },
+    "ef3a5f79-a14c-4477-8504-1d20146bd0ff": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 31316251,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 1.83
+            },
+            {
+                "project": "unknown",
+                "hours": 0.003
+            }
+        ]
+    },
+    "f645dfd9-3e44-457c-b9c9-d9bdca4e56d4": {
+        "project": "unknown",
+        "started": "2026-12-14",
+        "bytes": 476151,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.003
+            }
+        ]
+    },
+    "0bbfa371-3e28-4287-a9e3-885d02573b86": {
+        "project": "slop-editor",
+        "started": "2026-12-13",
+        "bytes": 4439185,
+        "agents": [
+            {
+                "project": "slop-editor",
+                "hours": 0.362
             }
         ]
     }

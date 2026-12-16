@@ -214,11 +214,11 @@ body[data-zone="plane"] { --zone: var(--plane); } body[data-zone="math"] { --zon
 .step.beats.beat .card .theta-ctrl.b2 { transition-delay: 0.45s; }
 /* Second sub-step on Random (why not the irrationals + countability Further): collapsed until beat2, pushing the equivalence box up */
 .b3-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(12px); pointer-events: none;
-  transition: grid-template-rows 0.9s var(--sbe), opacity 0.6s ease, transform 0.9s var(--sbe); }
+  transition: opacity 0.6s ease, transform 0.9s var(--sbe); }
 .b3-in { overflow: hidden; min-height: 0; }
 .b3-in > p:first-child { margin-top: 0.95rem; }
 .step.beat2 .b3-wrap { grid-template-rows: 1fr; opacity: 1; transform: none; pointer-events: auto;
-  transition: grid-template-rows 1.3s var(--sbe), opacity 1.1s ease 0.25s, transform 1.3s var(--sbe); }
+  transition: opacity 1.1s ease 0.25s, transform 1.3s var(--sbe); }
 /* Initial wedge angle slider on Random */
 .theta-ctrl { display: flex; align-items: center; gap: 10px; margin: 0.25rem 0 0.95rem; padding: 8px 12px; border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--hit) 32%, var(--rule)); background: color-mix(in srgb, var(--hit) 7%, var(--panel));
@@ -2373,6 +2373,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
         codaLater(600 + 5200 * t, () => { marked.add(a + ',' + b); to('g:' + a + ',' + b, 1, T.grow); });
       }
     } else to('lineTo', 1e15, 0);
+    revealPage = 0;
     sub = below ? subsOf(steps[i].dataset.step).length : 0; steps[i].classList.toggle('named', !!below);
     if (S.beats && !S.coda) { steps[i].classList.toggle('beat', !!below); steps[i].classList.toggle('beat2', !!(below && S.beats === 2)); S.onBeat?.(!!below, !!below); }
     // Other forests, arrived at from the screen before (the user's call, 2026-12-03): the plane gives way to the forest first, and once the
@@ -2743,7 +2744,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   // the coda's second beat. sub: how many are done
   const isCoda = () => !!STEPS[steps[cur]?.dataset.step]?.coda;
   const subsOf = name => [...(renames(SB_AT[name]) ? ['rename'] : []), ...(STEPS[name]?.answer ? ['answer'] : []), ...(STEPS[name]?.coda || STEPS[name]?.beats ? ['beat'] : []), ...(STEPS[name]?.beats === 2 ? ['beat2'] : [])];
-  let sub = 0;
+  let sub = 0, revealPage = 0;
   // A name we already had, its second step: its last paragraph (.later) comes in, then the box gives the answer ("√2 is irrational"), which
   // the next screen starts from, so moving on leaves the box as it is
   function answerStep(on) {
@@ -2755,26 +2756,36 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   function stepOn(on) {
     const st = steps[cur], list = subsOf(st.dataset.step), k = on ? sub : sub - 1;
     if (k < 0 || k >= list.length) return false;
+    revealPage = 0;
     sub += on ? 1 : -1;
     ({rename: sbTr, beat: on => isCoda() ? coda(on) : beatStep(on), beat2: beat2Step, answer: answerStep})[list[k]](on);
-    if (on && sub === list.length) {
-      const t = targetTop(cur, true);
+    if (st.dataset.step === 'random' || (on && sub === list.length)) {
+      const t = targetTop(cur);
       if (Math.abs(t - scrollY) > 1) scrollTo({top: t, behavior: still.matches ? 'auto' : 'smooth'});
-    } else if (!on && list[k] === 'beat2') {
-      const r = st.getBoundingClientRect(), b3h = [...st.querySelectorAll('.b3-wrap')].reduce((a, el) => a + el.clientHeight, 0);
-      const baseH = Math.max(innerHeight * 0.92, r.height - b3h);
-      const t = Math.max(0, scrollY + r.top + baseH / 2 - mid());
-      if (scrollY - t > 1) scrollTo({top: t, behavior: still.matches ? 'auto' : 'smooth'});
     }
     return true;
   }
   // Where screen i sits in the viewport: centered on desktop, with tall cards nudged so their foot stays in view; right under the stage on phones.
-  function targetTop(i, full) {
+  function targetTop(i, page = revealPage) {
     const st = steps[i], r = st.getBoundingClientRect(), c = st.querySelector('.card').getBoundingClientRect();
+    // Random has three reading positions. Keep the start of a long reveal in view,
+    // and fit its end whenever possible. Layout changes immediately, while text fades in.
+    if (st.dataset.step === 'random') {
+      const inset = innerWidth <= 900 ? innerHeight * 0.58 : 20;
+      const start = scrollY + c.top - inset;
+      if (!st.classList.contains('beat')) return start;
+      const first = st.querySelector(st.classList.contains('beat2') ? '.b3-wrap' : '.b2');
+      const reveal = start + first.offsetTop - st.querySelector('.card').offsetTop;
+      const pageHeight = Math.max(1, innerHeight - inset - 60);
+      const bottom = scrollY + c.bottom - innerHeight + 20;
+      const firstPage = Math.max(start, Math.min(reveal - 12, bottom));
+      const distance = Math.max(0, bottom - firstPage);
+      const turns = Math.max(1, Math.ceil(distance / pageHeight));
+      return firstPage + distance * Math.min(1, page / turns);
+    }
     if (innerWidth <= 900) return Math.max(0, scrollY + c.top - innerHeight * 0.58);
     let top = scrollY + r.top + r.height / 2 - mid();
-    const extra = full ? [...st.querySelectorAll('.b3-wrap')].reduce((a, el) => a + Math.max(0, el.firstElementChild.scrollHeight - el.clientHeight), 0) : 0;
-    const over = c.bottom + extra - (top - scrollY) - (innerHeight - 20);
+    const over = c.bottom - (top - scrollY) - (innerHeight - 20);
     if (over > 0) top += over;
     const cTop = c.top - (top - scrollY);
     if (cTop < 20) top -= 20 - cTop;
@@ -2787,7 +2798,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
     const n = subsOf(steps[i].dataset.step).length;
     if (i === cur) return;
     setStep(i, end && !!n);
-    scrollTo({top: targetTop(i, end && !!n), behavior: instant || still.matches ? 'auto' : 'smooth'});
+    scrollTo({top: targetTop(i), behavior: instant || still.matches ? 'auto' : 'smooth'});
   }
   let backRun = false;                        // once ← leaves a screen, each ← is a screen
   function scrollable(el, dy) {
@@ -2806,7 +2817,8 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   let lastW = innerWidth;
   addEventListener('resize', () => {
     kickBands();
-    if (cur >= 0) scrollTo({top: targetTop(cur, sub === subsOf(steps[cur].dataset.step).length), behavior: 'auto'});
+    revealPage = 0;
+    if (cur >= 0) scrollTo({top: targetTop(cur), behavior: 'auto'});
     if (innerWidth !== lastW) { lastW = innerWidth; sbState && sbLayout('instant'); eqLayout(); }
     else if (sbState && !box.classList.contains('exp')) box.style.top = innerHeight - sbFoot().bottom - box.offsetHeight + (sbState.at < 0 ? 16 : 0) + 'px';
   });
@@ -2822,12 +2834,25 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   // Onward, except on Looking Around before the reader has looked anywhere: then the page picks a good direction for them, first.
   // On a screen that renames what we look for (or the coda), its last step comes first, and going back undoes it first.
   const GOOD = [8, 3];                       // past the near trees, to one √73 ≈ 8.54 units off
+  // On short screens, finish reading the current reveal before advancing.
+  function pageReveal(forward) {
+    const st = steps[cur];
+    if (st.dataset.step !== 'random' || !sub) return false;
+    const next = revealPage + (forward ? 1 : -1);
+    if (next < 0) return false;
+    const top = targetTop(cur, next);
+    if (forward && top - targetTop(cur) <= 2) return false;
+    revealPage = next;
+    scrollTo({top, behavior: still.matches ? 'auto' : 'smooth'});
+    return true;
+  }
   function onward() {
     if (steps[cur]?.dataset.step === 'look' && !told) { const [x, y] = P(...GOOD); return lookAt(GOOD, {x, y}); }
     backRun = false;
-    if (!stepOn(true)) go(cur + 1);
+    if (!pageReveal(true) && !stepOn(true)) go(cur + 1);
   }
   function backward() {
+    if (!backRun && pageReveal(false)) return;
     if (backRun || !stepOn(false)) { go(cur - 1, true); backRun = true; }
   }
   // When the slop editor focuses a card on another screen, move to that screen.
@@ -3373,7 +3398,7 @@ body.wide-on .stage-col { opacity: 0; visibility: hidden; transition: opacity 1s
   const hashed = steps.findIndex(st => st.dataset.step === location.hash.slice(1));   // thin-forest.html#approx: back from Near Misses
   const startIdx = hashed > 0 ? hashed : 0;
   setStep(startIdx, false);
-  scrollTo({top: targetTop(startIdx, false), behavior: 'auto'});
+  scrollTo({top: targetTop(startIdx), behavior: 'auto'});
   sbBooted = true; kickBands();
   for (const m of tweens.values()) m.t0 = -Infinity;   // the first screen starts in place
 })();
