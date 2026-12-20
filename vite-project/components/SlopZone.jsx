@@ -1,20 +1,67 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import ExternalLink from '/components/ExternalLink.jsx';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Words from '/components/SlopWords.jsx';
-import Slop, { textAt, readable, keysOf, useSlop, SlopMeter, slopList } from '/components/slop.js';
+import Sketch, { SketchFilters } from '/components/SlopSketch.jsx';
+import Slop, { textAt, readable, keysOf, SlopMeter, slopList } from '/components/slop.js';
 import slopStats from '/src/slopStats.json';
 
 // `npm run edit` (vite --mode edit): the slop editor, how much of the text is mine, and the parts still to write
 const EDITING = import.meta.env.MODE === 'edit';
 
-// Each project, game and article's words are in src/slopText.json under its id (a game or article's under its
-// section's, then its own), and the rest (its color, addresses, pictures) in src/slopProjects.json. Its labels are
-// label1, label2…; its links' labels link1, link2… and its pull requests' titles pr1, pr2…, in the order of `links`
-// and `prs`; each part of its story is paragraphs p1, p2…
+// Rooms (approved 2026-12-20): the zone's front is the Wall, every room's drawing on a shelf by kind, and each project,
+// game and article is a room with its own address, /slop/<slug> (its id, or `slug` in src/slopProjects.json). Its page
+// plays inside the zone at /slop/<slug>/play. The address is the state: links, reloads, Back and Forward all work.
+//
+// Each room's words are in src/slopText.json under its id (a game's or an article's under its section's, then its
+// own), and the rest (its color, addresses, pictures) in src/slopProjects.json. Its labels are label1, label2…; its
+// links' labels link1, link2…, in the order of `links`; each part of its story is paragraphs p1, p2…; its drawing's
+// labels sketch.l1, l2… The zone's own words (buttons, counts) are under `ui`.
+export const ZONE = '/slop';
+export const inZone = (pathname) => pathname === ZONE || pathname.startsWith(`${ZONE}/`);
+const roomPath = (room) => `${ZONE}/${room.slug}`;
+const playPath = (room) => `${roomPath(room)}/play`;
+const ADDRESS = 'raphaelbajet.com';
+
 const LABEL = /^label\d+$/;
 const PARAGRAPH = /^p\d+$/;
 const labelPaths = (base) => keysOf(base, LABEL).map((key) => `${base}.${key}`);
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sameOrigin = (href) => new URL(href, window.location.href).origin === window.location.origin;
+
+// Every room, in the Wall's order, on its shelf: a project's shelf is its category (the first project of a category
+// names it), and a section of games or articles is a shelf of its own, named by its title
+export function roomsOf(projects) {
+    const shelves = [];
+    projects.forEach((project) => {
+        const list = project.items
+            ? project.items.map((item) => ({ entry: item, base: `${project.id}.${item.id}`, color: item.color ?? project.color, collection: project }))
+            : [{ entry: project, base: project.id, color: project.color }];
+        list.forEach((room) => {
+            const key = room.collection ? `collection:${room.collection.id}` : `kind:${readable(`${room.base}.category`).trim().toLowerCase()}`;
+            let shelf = shelves.find((s) => s.key === key);
+            if (!shelf) {
+                shelf = { key, label: room.collection ? `${room.collection.id}.title` : `${room.base}.category`, rooms: [] };
+                shelves.push(shelf);
+            }
+            shelf.rooms.push(Object.assign(room, {
+                id: room.entry.id,
+                slug: room.entry.slug ?? room.entry.id,
+                // what plays inside the zone: an item's page, or a project's site
+                play: room.entry.href ?? room.entry.links?.find((link) => link.icon === 'web')?.href,
+                kind: room.collection ? `${room.collection.id}.title` : `${room.base}.category`,
+            }));
+        });
+    });
+    return { shelves, rooms: shelves.flatMap((shelf) => shelf.rooms) };
+}
+
+// where the address is: the Wall, a room, or a room's page playing
+function where(pathname, rooms) {
+    const [slug, play] = pathname.slice(ZONE.length).split('/').filter(Boolean);
+    const room = slug ? rooms.find((r) => r.slug === slug) : undefined;
+    return { room, play: Boolean(room?.play && play === 'play'), lost: Boolean(slug && !room) };
+}
 
 // the clip's controls, drawn in currentColor
 const CLIP_ICONS = {
@@ -42,7 +89,7 @@ const CLIP_ICONS = {
 function Clip({ entry, base }) {
     const ref = useRef(null);
     const fillRef = useRef(null);
-    const held = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const held = useRef(reducedMotion());
     const audio = useRef(null); // { context, buffer, heard } once the viewer first turns the sound on
     const [playing, setPlaying] = useState(false);
     const [sound, setSound] = useState(false);
@@ -180,147 +227,134 @@ function Clip({ entry, base }) {
 }
 
 // A screenshot in the viewer's color scheme: dark unless their system asks for light
-function Shot({ entry, base, className }) {
+function Shot({ entry, base }) {
     return (
         <picture>
             {entry.imageLight && <source srcSet={entry.imageLight} media="(prefers-color-scheme: light)" />}
-            <img className={className} src={entry.image} alt={Slop.words(`${base}.imageAlt`)} loading="lazy" />
+            <img src={entry.image} alt={Slop.words(`${base}.imageAlt`)} />
         </picture>
     );
 }
 
-function Visual({ project }) {
-    switch (project.visual) {
-        case 'image':
-            return <Shot entry={project} base={project.id} className="slop-shot" />;
-        case 'video':
-            return <Clip entry={project} base={project.id} />;
-        case 'prs': // as GitHub last showed them (scripts/slop-stats.mjs): each repo and title a fact, its state in prStates
-            return (
-                <ul className="slop-prs">
-                    {(slopStats.projects[project.id]?.prs ?? []).map((pr) => (
-                        <li key={pr.href}>
-                            <span className="slop-pr-state"><Words path={`${project.id}.prStates.${pr.state}`} /></span>
-                            <ExternalLink href={pr.href}><Words path={`${project.id}.pr`} vars={{ repo: pr.repo, title: pr.title }} /></ExternalLink>
-                        </li>
-                    ))}
-                </ul>
-            );
-        default:
-            return null;
-    }
-}
+// The page itself, running in the hero as soon as the room opens (`"hero": "live"` in src/slopProjects.json): drawn
+// at the size its screenshot was taken at and scaled to fit, over the screenshot, which shows until the page has
+// loaded, so nothing jumps. Not to use: a click (or P) plays it. Viewers who turn motion off get the screenshot
+const PAGE = { width: 1440, height: 810 };
 
-// Each tile's thumbnail, a little drawing of the project (picked by `thumb` in slopProjects.json)
-const SKETCHES = {
-    // three lines of a verse, the rhyme at the end of each one picked out
-    rhymes: (
-        <>
-            <rect x="8" y="13" width="24" height="8" rx="1.5" className="slop-thumb-faint" />
-            <rect x="35" y="13" width="17" height="8" rx="1.5" className="slop-thumb-fill" />
-            <rect x="8" y="26" width="18" height="8" rx="1.5" className="slop-thumb-faint" />
-            <rect x="29" y="26" width="17" height="8" rx="1.5" className="slop-thumb-fill" />
-            <rect x="8" y="39" width="21" height="8" rx="1.5" className="slop-thumb-faint" />
-            <rect x="32" y="39" width="17" height="8" rx="1.5" className="slop-thumb-fill" />
-        </>
-    ),
-    // three artists' shares of your listening, stacked over time
-    streams: (
-        <>
-            <path d="M6 28 C16 24 22 32 32 26 C42 20 46 18 54 22 V10 C46 8 42 8 32 13 C22 18 16 12 6 14 Z" className="slop-thumb-stack slop-thumb-faint" />
-            <path d="M6 40 C16 34 22 44 32 38 C42 32 46 30 54 34 V22 C46 18 42 20 32 26 C22 32 16 24 6 28 Z" className="slop-thumb-stack slop-thumb-fill-alt" />
-            <path d="M6 50 V40 C16 34 22 44 32 38 C42 32 46 30 54 34 V50 Z" className="slop-thumb-stack slop-thumb-fill" />
-        </>
-    ),
-    pitchlines: (
-        <>
-            <path d="M6 32 H18 C24 32 24 14 30 14 H54" />
-            <path d="M6 32 H18 C24 32 24 24 30 24 H54" className="slop-thumb-faint" />
-            <path d="M6 32 H18 C24 32 24 40 30 40 H54" className="slop-thumb-faint" />
-            <path d="M6 32 H18 C24 32 24 50 30 50 H54" />
-        </>
-    ),
-    comma: (
-        <>
-            <path d="M6 12 H54" className="slop-thumb-faint" />
-            <rect x="9" y="13" width="7" height="8" rx="1.5" className="slop-thumb-fill" />
-            <rect x="21" y="13" width="7" height="16" rx="1.5" className="slop-thumb-fill" />
-            <rect x="33" y="13" width="7" height="24" rx="1.5" className="slop-thumb-fill" />
-            <rect x="45" y="13" width="7" height="32" rx="1.5" className="slop-thumb-fill" />
-        </>
-    ),
-    board: (
-        <>
-            <path d="M10 10 V50 M20 10 V50 M30 10 V50 M40 10 V50 M50 10 V50 M10 10 H50 M10 20 H50 M10 30 H50 M10 40 H50 M10 50 H50" className="slop-thumb-faint" />
-            <path d="M22.5 22.5 l5 5 m0 -5 l-5 5 M32.5 32.5 l5 5 m0 -5 l-5 5 M22.5 42.5 l5 5 m0 -5 l-5 5" />
-            <circle cx="35" cy="25" r="3" className="slop-thumb-ink" />
-            <circle cx="25" cy="35" r="3" className="slop-thumb-ink" />
-        </>
-    ),
-    // a pie of who wrote what
-    pie: (
-        <>
-            <circle cx="30" cy="30" r="20" className="slop-thumb-faint" />
-            <path d="M30 30 V10 A20 20 0 1 1 13.8 41.8 Z" className="slop-thumb-fill" />
-        </>
-    ),
-    pr: (
-        <>
-            <circle cx="18" cy="16" r="4" />
-            <circle cx="18" cy="44" r="4" />
-            <circle cx="42" cy="44" r="4" />
-            <path d="M18 20 V40 M42 40 V26 C42 20 38 16 32 16 H26 M30 12 l-4 4 l4 4" />
-        </>
-    ),
-};
+function LiveHero({ room }) {
+    const box = useRef(null);
+    const frame = useRef(null);
+    const [scale, setScale] = useState(0);
+    const [src, setSrc] = useState(null);
+    const [loaded, setLoaded] = useState(false);
 
-function Thumb({ project }) {
-    const sketch = SKETCHES[project.thumb];
+    // the page starts once this one is loaded and its frame laid out: started any earlier (a room opened by its
+    // address), it can find itself with no size yet, and a page that draws with WebGL fails to set up
+    useEffect(() => {
+        if (!scale) return undefined;
+        let frame;
+        const start = () => {
+            frame = requestAnimationFrame(() => {
+                frame = requestAnimationFrame(() => setSrc(room.play));
+            });
+        };
+        if (document.readyState === 'complete') start();
+        else window.addEventListener('load', start, { once: true });
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('load', start);
+        };
+    }, [room.play, scale > 0]);
+
+    useLayoutEffect(() => {
+        const el = box.current;
+        const fit = () => setScale(el.clientWidth / PAGE.width);
+        fit();
+        const observer = new ResizeObserver(fit);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (frame.current) frame.current.inert = true; // nothing in it takes focus or a click
+    }, [scale > 0]);
+
+    useEffect(() => {
+        if (!loaded) return;
+        const timer = setTimeout(() => frame.current?.classList.add('slop-live-on'), 300); // its first frames drawn
+        return () => clearTimeout(timer);
+    }, [loaded]);
+
     return (
-        <span className="slop-thumb" aria-hidden="true">
-            {sketch ? <svg viewBox="0 0 60 60">{sketch}</svg> : <span className="slop-thumb-letter">{readable(`${project.id}.title`).charAt(0)}</span>}
-        </span>
+        <div className="slop-live" ref={box}>
+            <Shot entry={room.entry} base={room.base} />
+            {scale > 0 && <iframe
+                ref={frame}
+                src={src ?? undefined}
+                title={Slop.words(`${room.base}.title`)}
+                tabIndex={-1}
+                aria-hidden="true"
+                allow="autoplay 'none'"
+                style={{ width: PAGE.width, height: PAGE.height, transform: `scale(${scale})` }}
+                onLoad={() => src && setLoaded(true)}
+            />}
+        </div>
     );
 }
 
-function Labels({ base, picked }) {
-    const labels = labelPaths(base);
-    if (!labels.length) return null;
+// the PRs' caption ("Not merged, and no CI has run yet.") holds only while every PR is open, with no review from a
+// person and no checks run
+const captioned = (entry) => entry.visual !== 'prs'
+    || (slopStats.projects[entry.id]?.prs ?? []).every((pr) => pr.state === 'open' && !pr.reviewed && !pr.checks);
+
+// as GitHub last showed them (scripts/slop-stats.mjs): each repo and title a fact, its state in prStates
+function PullRequests({ id }) {
     return (
-        <ul className="slop-labels" aria-label="Labels">
-            {labels.map((label) => (
-                <li key={label} className={picked?.has(labelKey(label)) ? 'slop-label-on' : undefined}><Words path={label} /></li>
+        <ul className="slop-prs">
+            {(slopStats.projects[id]?.prs ?? []).map((pr) => (
+                <li key={pr.href}>
+                    <span className={`slop-pr-state slop-pr-${pr.state}`}><Words path={`${id}.prStates.${pr.state}`} /></span>
+                    <a href={pr.href} target="_blank" rel="noopener noreferrer"><Words path={`${id}.pr`} vars={{ repo: pr.repo, title: pr.title }} /></a>
+                </li>
             ))}
         </ul>
     );
 }
 
-// a label (by its path) by its words, case aside, so "Math" on one card and "math" on another are one label
-const labelKey = (label) => readable(label).trim().toLowerCase();
-
-// where an entry's words are: a project's under its id, a game or article's under its section's, then its own
-const entries = (projects) => projects.flatMap((project) => (project.items
-    ? project.items.map((item) => ({ entry: item, base: `${project.id}.${item.id}` }))
-    : [{ entry: project, base: project.id }]));
-
-// every label in the zone, in the order they first appear, with how many projects, games and articles carry it
-function allLabels(projects) {
-    const found = new Map();
-    entries(projects).forEach(({ base }) => {
-        const own = new Map(labelPaths(base).map((label) => [labelKey(label), readable(label).trim()]));
-        own.forEach((name, key) => {
-            if (!key) return;
-            if (found.has(key)) found.get(key).count++;
-            else found.set(key, { key, name, count: 1 });
-        });
-    });
-    return [...found.values()];
+// A room's big picture: its clip, its pull requests, or its screenshot (or its page, live). A picture of a page that
+// plays opens it with a click
+function Hero({ room, playing, onPlay }) {
+    const { entry, base } = room;
+    let visual;
+    if (entry.visual === 'video') {
+        visual = <div className="slop-hero-video"><Clip entry={entry} base={base} /></div>;
+    } else if (entry.visual === 'prs') {
+        visual = <PullRequests id={entry.id} />;
+    } else {
+        const live = entry.hero === 'live' && room.play && !playing && !reducedMotion();
+        visual = (
+            <div className={`slop-hero-box${room.play ? ' slop-playable' : ''}`} onClick={room.play ? onPlay : undefined}>
+                {live ? <LiveHero room={room} key={room.slug} /> : <Shot entry={entry} base={base} />}
+            </div>
+        );
+    }
+    return (
+        <figure className="slop-hero">
+            {visual}
+            {Slop.plain(textAt(`${base}.caption`) ?? '') && captioned(entry) && <figcaption><Words path={`${base}.caption`} links /></figcaption>}
+        </figure>
+    );
 }
 
-// whether a project, game or article (by where its words are) carries a picked label
-const carriesAt = (base, picked) => labelPaths(base).some((label) => picked.has(labelKey(label)));
-// the same for a project, or a section of games or articles: any of them
-const carries = (project, picked) => entries([project]).some(({ base }) => carriesAt(base, picked));
+function Labels({ base }) {
+    const labels = labelPaths(base);
+    if (!labels.length) return null;
+    return (
+        <ul className="slop-labels" aria-label="Labels">
+            {labels.map((label) => <li key={label}><Words path={label} /></li>)}
+        </ul>
+    );
+}
 
 // "What is it?", "How did it do it?" (the agents' part) and "What did I do?" (mine). A part with nothing in it
 // is left out of the site. While running `npm run edit`, an empty paragraph shows as still to write, to fill in
@@ -333,7 +367,7 @@ function Story({ base }) {
         const written = (path) => Slop.plain(Slop.get(path)).trim();
         const shown = EDITING ? paragraphs : paragraphs.filter(written);
         if (!shown.length && !(EDITING && textAt(group))) return null;
-        // a heading is an agent's until you write anything in its section: then it's yours, in that card alone
+        // a heading is an agent's until you write anything in its section: then it's yours, in that room alone
         const yours = Slop.share(paragraphs.map((path) => Slop.get(path))).fraction > 0;
         return (
             <section className="slop-story" key={part} {...slopList(group)}>
@@ -346,19 +380,14 @@ function Story({ base }) {
     });
 }
 
-// [key, label, label for one]
-const STATS = [['commits', 'commits', 'commit'], ['agents', 'agents', 'agent'], ['sessions', 'sessions', 'session'], ['hours', 'agent hours', 'agent hours']];
-
 // 2026-11-23 → Nov 23, 2026; 2026-11 → Nov 2026
 const asDay = (date) => date && new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const asMonth = (month) => new Date(`${month}-01`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-// the day the numbers last changed, written by scripts/slop-stats.mjs
-const STATS_SINCE = asDay(slopStats.updated);
-// a fact, so it shows as data in "Data since {since}" (headings.statsSince); each card fills in its own (facts)
-Slop.vars.since = STATS_SINCE;
+// a fact, so it shows as data in "Data since {since}" (headings.statsSince); each room fills in its own (facts)
+Slop.vars.since = asDay(slopStats.updated);
 
-// A card's {name}s, all facts from scripts/slop-stats.mjs: {when} (Nov 2026, or Oct – Nov 2026), {since} (the day
+// A room's {name}s, all facts from scripts/slop-stats.mjs: {when} (Nov 2026, or Oct – Nov 2026), {since} (the day
 // its numbers last changed), and the slop editor's {version} and {released}, and the Good First Token PRs: {prs} (12 PRs)
 // and how many are {merged}
 function facts(id) {
@@ -376,70 +405,97 @@ function facts(id) {
     }).filter(([, value]) => value != null));
 }
 
+const hoursOf = (room) => slopStats.projects[room.id]?.hours ?? 0;
+
+// the Monday of a day's week, 2026-11-26 → 2026-11-23 (scripts/slop-stats.mjs counts `weeks` the same way)
+function monday(date) {
+    const at = new Date(`${date}T00:00:00Z`);
+    at.setUTCDate(at.getUTCDate() - ((at.getUTCDay() + 6) % 7));
+    return at.toISOString().slice(0, 10);
+}
+
+// every week since the oldest session counted, each with this project's agent hours
+function weeksOf(counts) {
+    const out = [];
+    const last = monday(slopStats.updated);
+    for (let at = new Date(`${monday(slopStats.since ?? slopStats.updated)}T00:00:00Z`); at.toISOString().slice(0, 10) <= last; at.setUTCDate(at.getUTCDate() + 7)) {
+        const key = at.toISOString().slice(0, 10);
+        out.push({ key, hours: counts.weeks?.[key] ?? 0 });
+    }
+    return out;
+}
+
+const weekLabel = (key) => new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+// a date under the first week, the first week of each month, and the last week, each over its own bar
+function Ticks({ weeks }) {
+    const at = (i) => `${((i + 0.5) * 100) / weeks.length}%`;
+    const marks = [{ key: weeks[0].key, left: '0', text: weekLabel(weeks[0].key) }];
+    weeks.forEach((week, i) => {
+        if (i > 1 && i < weeks.length - 2 && week.key.slice(5, 7) !== weeks[i - 1].key.slice(5, 7)) marks.push({ key: week.key, left: at(i), text: weekLabel(week.key).split(' ')[0] });
+    });
+    if (weeks.length > 1) marks.push({ key: weeks.at(-1).key, left: '100%', text: weekLabel(weeks.at(-1).key) });
+    return <div className="slop-ticks" aria-hidden="true">{marks.map((mark) => <span key={mark.key} style={{ left: mark.left }}>{mark.text}</span>)}</div>;
+}
+
+// [count, its label, for one]
+const STATS = [['hours', 'hours', 'hour'], ['agents', 'agents', 'agent'], ['sessions', 'sessions', 'session'], ['commits', 'commits', 'commit']];
+const asNumber = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 });
+
 // What went into a project, counted from git and Claude Code's transcripts by scripts/slop-stats.mjs (which runs
-// before `npm run dev`): numbers, so nobody's words. Commits are all of git's; the rest only go back to STATS_SINCE
-function Stats({ id }) {
+// before every commit and `npm run dev`): numbers, so nobody's words, and its agent hours week by week. Commits are all
+// of git's; the rest only go back to the oldest transcript counted
+function Work({ id }) {
     const counts = slopStats.projects[id];
     if (!counts) return null;
+    const weeks = weeksOf(counts);
+    const most = Math.max(...weeks.map((week) => week.hours), 0.01);
     return (
-        <>
-            <dl className="slop-card-stats">
-                {STATS.map(([key, label, one]) => (
+        <aside className="slop-work">
+            <h4><Words path="ui.agentWork" /></h4>
+            <div className="slop-nums">
+                {STATS.map(([key, many, one]) => (
                     <div key={key}>
-                        <dt>{counts[key] === null ? `${label} (not in git)` : counts[key] === 1 ? one : label}</dt>
-                        <dd>{key === 'hours' && counts.hours < 10 ? counts.hours.toFixed(1) : Math.round(counts[key] ?? 0).toLocaleString('en-US')}</dd>
+                        <b>{counts[key] === null ? '–' : asNumber(counts[key] ?? 0)}</b>
+                        <span>
+                            <Words path={`ui.stats.${counts[key] === 1 ? one : many}`} />
+                            {counts[key] === null && <> <Words path="ui.stats.notInGit" /></>}
+                        </span>
                     </div>
                 ))}
-            </dl>
-            {STATS_SINCE && <p className="slop-card-stats-since"><Words path="headings.statsSince" vars={facts(id)} /></p>}
-        </>
+            </div>
+            {weeks.some((week) => week.hours > 0) ? (
+                <>
+                    <div className="slop-bars" role="img" aria-label={Slop.words('ui.perWeek')}>
+                        {weeks.map((week) => (
+                            <div
+                                key={week.key}
+                                className={week.hours ? undefined : 'slop-bar-zero'}
+                                style={{ height: week.hours ? `${Math.max(4, (100 * week.hours) / most)}%` : 0 }}
+                                title={`${weekLabel(week.key)}: ${week.hours.toFixed(1)} h`}
+                            />
+                        ))}
+                    </div>
+                    <Ticks weeks={weeks} />
+                </>
+            ) : <p className="slop-work-note"><Words path="ui.noSessions" /></p>}
+            <p className="slop-work-since"><Words path="headings.statsSince" vars={facts(id)} /></p>
+        </aside>
     );
 }
 
-// the icons that stand in for "Try it" and "Code"
-const ICONS = {
-    web: (
-        <svg viewBox="0 0 24 24" className="slop-icon-stroke">
-            <circle cx="12" cy="12" r="9" />
-            <ellipse cx="12" cy="12" rx="3.8" ry="9" />
-            <path d="M3 12h18M4.6 7h14.8M4.6 17h14.8" />
-        </svg>
-    ),
-    github: (
-        <svg viewBox="0 0 24 24" className="slop-icon-fill">
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-        </svg>
-    ),
-};
-
-// A link out of a card: an icon where it has one (its label is then read aloud and shown on hover), else its label
-function CardLink({ link, path }) {
-    if (link.icon) {
-        const label = Slop.words(path);
-        return (
-            <a href={link.href} target="_blank" rel="noopener noreferrer" className="slop-icon-link" aria-label={label} title={label}>
-                {ICONS[link.icon]}
-            </a>
-        );
-    }
+// A link out of a room, as a button: its label, and ↗ when it opens a tab of its own
+function RoomLink({ link, path }) {
     return link.internal ? (
-        <Link to={link.href} className="external-link"><Words path={path} /></Link>
+        <Link to={link.href} className="slop-btn"><Words path={path} /></Link>
     ) : (
-        <ExternalLink href={link.href}><Words path={path} /> ↗</ExternalLink>
+        <a href={link.href} target="_blank" rel="noopener noreferrer" className="slop-btn"><Words path={path} /> ↗</a>
     );
 }
 
-function CardLinks({ links, base }) {
-    return (
-        <div className="slop-card-links">
-            {links.map((link, i) => <CardLink key={link.href} link={link} path={`${base}.link${i + 1}`} />)}
-        </div>
-    );
-}
-
-// The slop editor's premise, in one card (`demo` in slopProjects.json): the package's Slop-o-meter for this card
-// alone, with a pie of who wrote the card's words and a tag for each author. Its switch follows the page's until it's
-// flipped here, and pointing at a tag dims everyone else's words in the card
+// The slop editor's premise, in its room (`demo` in slopProjects.json): the package's Slop-o-meter for this room
+// alone, with a pie of who wrote the room's words and a tag for each author. Its switch follows the page's until it's
+// flipped here, and pointing at a tag dims everyone else's words in the room
 function SlopDemo({ base }) {
     return (
         <div className="slop-demo">
@@ -449,331 +505,349 @@ function SlopDemo({ base }) {
     );
 }
 
-// the PRs' caption ("Not merged, and no CI has run yet.") holds only while every PR is open, with no review from a
-// person and no checks run
-const captioned = (project) => project.visual !== 'prs'
-    || (slopStats.projects[project.id]?.prs ?? []).every((pr) => pr.state === 'open' && !pr.reviewed && !pr.checks);
-
-function ProjectCard({ project, lit, picked }) {
-    const base = project.id;
+// one tile on the Wall: the room's drawing, its name, its tagline (two lines at most) and when and how much
+function Tile({ room, on, onOpen, onSelect }) {
+    const hours = hoursOf(room);
+    const f = facts(room.id);
     return (
-        <article
-            className={`slop-card${lit ? ' slop-card-lit' : ''}${picked.size && carries(project, picked) ? ' slop-picked' : ''}`}
-            data-slop-section // where a card's own Slop-o-meter (SlopDemo) colors and dims words
-            id={`slop-${project.id}`}
-            style={{ '--c': project.color }}
+        <button
+            className={`slop-tile${on ? ' slop-tile-on' : ''}`}
+            data-slug={room.slug}
+            style={{ '--c': room.color }}
+            onClick={() => onOpen(room)}
+            onFocus={() => onSelect(room.slug)}
         >
-            <header className="slop-card-head">
-                <div>
-                    <h3><span className="slop-card-tab" aria-hidden="true" /><Words path={`${base}.title`} /></h3>
-                    <p className="slop-card-sub"><Words path={`${base}.when`} vars={facts(project.id)} /> · <Words path={`${base}.status`} vars={facts(project.id)} /></p>
-                    <Labels base={base} picked={picked} />
-                </div>
-                {project.links.length > 0 && <CardLinks links={project.links} base={base} />}
-            </header>
-            <div className="slop-card-body">
-                <div className="slop-card-text">
-                    <p className="slop-card-lede"><Words path={`${base}.tagline`} links /></p>
-                    {project.demo && <SlopDemo base={base} />}
-                    <Story base={base} />
-                    <Stats id={project.id} />
-                </div>
-                <figure className={`slop-card-visual slop-visual-${project.visual}`}>
-                    <Visual project={project} />
-                    {Slop.plain(textAt(`${base}.caption`) ?? '') && captioned(project) && <figcaption><Words path={`${base}.caption`} links /></figcaption>}
-                </figure>
-            </div>
-        </article>
+            <span className="slop-tile-pic">
+                <Sketch id={room.id} base={room.base} />
+                {Slop.plain(textAt(`${room.base}.badge`) ?? '') && <span className="slop-badge"><Words path={`${room.base}.badge`} /></span>}
+            </span>
+            <span className="slop-tile-name"><span className="slop-tab" aria-hidden="true" /><Words path={`${room.base}.title`} /></span>
+            <span className="slop-tile-line"><Words path={`${room.base}.tagline`} vars={f} /></span>
+            <span className="slop-tile-meta">
+                <Words path={`${room.base}.when`} vars={f} />
+                {hours >= 1 && <> · <Words path="ui.agentHrs" vars={{ hours: Math.round(hours) }} /></>}
+            </span>
+        </button>
     );
 }
 
-// A game or an article, in its section's grid: a preview, its name and its short description, which open on a click
-// into the same story as a project's, and the button to the page itself
-function EntryCard({ item, base, color, lit, picked }) {
-    const [open, setOpen] = useState(false);
-    const openRef = useRef(open);
-    openRef.current = open;
-    const more = `slop-${item.id}-more`;
-    const opens = { href: item.href, target: '_blank', rel: 'noopener noreferrer' };
-
-    // what's inside is only on the page while the card's open, so the editor opens it to show a text in there
-    useEffect(() => {
-        const inside = [
-            ...['what', 'how', 'role'].flatMap((part) => keysOf(`${base}.${part}`, PARAGRAPH).map((key) => `${base}.${part}.${key}`)),
-            ...item.links.map((_, i) => `${base}.link${i + 1}`),
-        ];
-        inside.forEach((path) => Slop.reveal(path, () => {
-            const was = openRef.current;
-            setOpen(true);
-            return () => setOpen(was);
-        }));
-    }, [base, item]);
-
+// The front: my words, the color key and the Slop-o-meter, then every room's tile, shelved by kind
+function Wall({ shelves, selected, onOpen, onSelect }) {
     return (
-        <article
-            className={`slop-card slop-entry${open ? ' slop-entry-open' : ''}${lit ? ' slop-card-lit' : ''}${picked.size && carriesAt(base, picked) ? ' slop-picked' : ''}`}
-            id={`slop-${item.id}`}
-            style={{ '--c': item.color ?? color }}
-        >
-            {/* the whole face is the button's to click (see .slop-entry-toggle::after), except the way in: that's
-                there from the start, no opening or scrolling needed */}
-            <div className="slop-entry-face">
-                <div className="slop-entry-preview"><Shot entry={item} base={base} /></div>
-                <div className="slop-entry-text">
-                    <header>
-                        <h3>
-                            <span className="slop-card-tab" aria-hidden="true" />
-                            <button className="slop-entry-toggle" aria-expanded={open} aria-controls={more} onClick={() => setOpen(!open)}>
-                                <Words path={`${base}.title`} />
-                            </button>
-                            <span className="slop-entry-chevron" aria-hidden="true" />
-                        </h3>
-                        <p className="slop-card-sub"><Words path={`${base}.when`} vars={facts(item.id)} /></p>
-                        <Labels base={base} picked={picked} />
-                    </header>
-                    <p className="slop-card-lede"><Words path={`${base}.tagline`} /></p>
-                    <a className="slop-button slop-button-primary slop-entry-go" {...opens}><Words path={`${base}.open`} /> ↗</a>
-                </div>
+        <div className="slop-wall">
+            <div className="slop-intro">
+                <p className="slop-disclaimer"><Words path="intro.disclaimer" links /></p>
+                <p className="slop-color-key"><Words path="intro.colorKey" links /></p>
+                <div className="slop-reader-meter"><SlopMeter /></div>
             </div>
-            <div className="slop-entry-text slop-entry-more" id={more} hidden={!open}>
-                {open && (
-                    <>
-                        <Story base={base} />
-                        <Stats id={item.id} />
-                        {item.links.length > 0 && (
-                            <div className="slop-entry-actions">
-                                <CardLinks links={item.links} base={base} />
-                            </div>
-                        )}
-                    </>
-                )}
+            <div className="slop-wall-head">
+                <h2><Words path="intro.overviewTitle" /></h2>
+                <span><Words path="intro.overviewNote" /></span>
             </div>
-        </article>
-    );
-}
-
-// The page's sections, in order: one per category of projects (one category per project, for now; labels are
-// on top of that), the categories in the order they first appear, and one per section of games or articles
-function sections(projects) {
-    const out = [];
-    projects.forEach((project) => {
-        if (project.items) {
-            out.push({ key: `collection-${project.id}`, collection: project, projects: [project] });
-            return;
-        }
-        const name = readable(`${project.id}.category`);
-        const section = out.find((s) => !s.collection && s.name === name);
-        if (section) section.projects.push(project);
-        else out.push({ key: `category-${name}`, name, label: `${project.id}.category`, projects: [project] });
-    });
-    return out;
-}
-
-// the labels you can pick: what carries any of them lights up, in the bar, the dock and the cards below
-function LabelPicker({ labels, picked, onPick, onClear }) {
-    return (
-        <div className="slop-label-bar" role="group" aria-label="Labels">
-            <span className="slop-label-bar-title">Labels</span>
-            {labels.map((label) => (
-                <button key={label.key} className="slop-label-pick" aria-pressed={picked.has(label.key)} onClick={() => onPick(label.key)}>
-                    {label.name}<span className="slop-label-count">{label.count}</span>
-                </button>
-            ))}
-            {picked.size > 0 && <button className="slop-label-clear" onClick={onClear}>Clear</button>}
+            <div className="slop-shelves">
+                {shelves.map((shelf) => (
+                    <section className="slop-shelf" key={shelf.key} data-n={Math.min(shelf.rooms.length, 4)} aria-label={readable(shelf.label)}>
+                        <div className="slop-shelf-head">
+                            <h2><Words path={shelf.label} /></h2>
+                            <span><Words path={shelf.rooms.length === 1 ? 'ui.oneRoom' : 'ui.rooms'} vars={{ n: shelf.rooms.length }} /></span>
+                        </div>
+                        {shelf.rooms.map((room) => <Tile key={room.slug} room={room} on={room.slug === selected} onOpen={onOpen} onSelect={onSelect} />)}
+                    </section>
+                ))}
+            </div>
         </div>
     );
 }
 
-function SlopZone({ projects, onLeave, leaveRef }) {
-    const [lit, setLit] = useState(null); // the card a tile just jumped to
-    const [picked, setPicked] = useState(() => new Set()); // labels picked in the bar: their projects light up
-    const [pastBar, setPastBar] = useState(false); // scrolled below the bar, so the top row needs its own edge
-    const barRef = useRef(null);
-    const topbarRef = useRef(null);
-    const dockRef = useRef(null);
-    const innerRef = useRef(null);
-    const groups = sections(projects);
-    const labels = allLabels(projects);
-    const pick = (key) => setPicked((now) => {
-        const next = new Set(now);
-        if (!next.delete(key)) next.add(key);
-        return next;
-    });
+// A room: its kind, name and tagline, when and how it stands, its buttons, its big picture, its story beside the
+// agents' work, and the next room
+function Room({ room, next, playing, onPlay, onOpen, roomRef }) {
+    const { entry, base } = room;
+    const f = facts(room.id);
+    return (
+        <article className="slop-room" data-slop-section style={{ '--c': room.color }} ref={roomRef} tabIndex={-1} aria-label={Slop.words(`${base}.title`)}>
+            <div className="slop-eyebrow">
+                <span><Words path={room.kind} /></span>
+                {room.collection && Slop.plain(textAt(`${room.collection.id}.tagline`) ?? '') && <span className="slop-eyebrow-note"><Words path={`${room.collection.id}.tagline`} /></span>}
+            </div>
+            <h1><Words path={`${base}.title`} /></h1>
+            <p className="slop-lede"><Words path={`${base}.tagline`} links vars={f} /></p>
+            <div className="slop-sub">
+                <span>
+                    <Words path={`${base}.when`} vars={f} />
+                    {textAt(`${base}.status`) != null && <> · <Words path={`${base}.status`} vars={f} /></>}
+                </span>
+                <Labels base={base} />
+            </div>
+            <div className="slop-actions">
+                {room.play && (
+                    <button className="slop-btn slop-btn-primary" onClick={onPlay}>
+                        <span aria-hidden="true">▶</span> <Words path="ui.play" /> <kbd>P</kbd>
+                    </button>
+                )}
+                {entry.href && textAt(`${base}.open`) != null && (
+                    <a className="slop-btn" href={entry.href} target="_blank" rel="noopener noreferrer"><Words path={`${base}.open`} /> ↗</a>
+                )}
+                {entry.links.map((link, i) => <RoomLink key={link.href} link={link} path={`${base}.link${i + 1}`} />)}
+            </div>
+            <Hero room={room} playing={playing} onPlay={onPlay} />
+            <div className="slop-body">
+                <div>
+                    {entry.demo && <SlopDemo base={base} />}
+                    <Story base={base} />
+                </div>
+                <Work id={room.id} />
+            </div>
+            <button className="slop-next-room" style={{ '--c': next.color }} onClick={() => onOpen(next)}>
+                <Sketch id={next.id} base={next.base} className="slop-mini" />
+                <span className="slop-next-text">
+                    <small><Words path="ui.nextRoom" /></small>
+                    <b><Words path={`${next.base}.title`} /></b>
+                    <span className="slop-next-line"><Words path={`${next.base}.tagline`} /></span>
+                </span>
+                <kbd>→</kbd>
+            </button>
+        </article>
+    );
+}
 
-    useEffect(() => { // Esc closes the slop editor first (unless it's for something in there), then leaves
+// the step to the room before or after, with its drawing and its color
+function Step({ room, dir, onOpen }) {
+    const title = <span className="slop-step-title"><Words path={`${room.base}.title`} /></span>;
+    const mini = <Sketch id={room.id} base={room.base} className="slop-mini" />;
+    return (
+        <button className={`slop-step slop-step-${dir}`} style={{ '--c': room.color }} onClick={() => onOpen(room)}>
+            {dir === 'prev' ? <><kbd>←</kbd>{mini}{title}</> : <>{title}{mini}<kbd>→</kbd></>}
+        </button>
+    );
+}
+
+// every text under a group, by its path
+function textPaths(path) {
+    const node = textAt(path);
+    if (node == null) return [];
+    if (typeof node === 'string' || Array.isArray(node)) return [path];
+    return Object.keys(node).filter((key) => !key.startsWith('_')).flatMap((key) => textPaths(`${path}.${key}`));
+}
+
+function SlopZone({ projects, onLeave, leaveRef }) {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { shelves, rooms } = roomsOf(projects);
+    const here = where(location.pathname, rooms);
+    const { room, play } = here;
+    const view = play ? 'play' : room ? 'room' : 'wall';
+    const index = room ? rooms.indexOf(room) : -1;
+    const prev = room && rooms[(index - 1 + rooms.length) % rooms.length];
+    const next = room && rooms[(index + 1) % rooms.length];
+
+    const [selected, setSelected] = useState(() => room?.slug ?? rooms[0].slug); // the tile the arrows move from
+    const innerRef = useRef(null);
+    const roomRef = useRef(null);
+    const wallScroll = useRef(0);
+    const shown = useRef(null); // { view, slug } last drawn
+    const latest = useRef(null); // this render's handlers, for listeners set up once
+    const scroller = () => innerRef.current?.closest('.slop-zone');
+
+    // Every move inside the zone is a step in the browser's history, which remembers the address it came from: going
+    // back up (Esc, the button top right) to where you just were is Back, so history doesn't fill up with repeats
+    const go = (to) => navigate(to, { state: { from: location.pathname } });
+    const open = (r) => go(roomPath(r));
+    const startPlay = () => room?.play && go(playPath(room));
+    function toWall() {
+        if (!room) return;
+        if (location.state?.from === ZONE) navigate(-1);
+        else go(ZONE);
+    }
+    function up() {
+        if (!room) return onLeave();
+        const to = play ? roomPath(room) : ZONE;
+        if (location.state?.from === to) navigate(-1);
+        else go(to);
+    }
+
+    useEffect(() => { // an address with no room behind it is the Wall's
+        if (here.lost) navigate(ZONE, { replace: true, state: location.state });
+    }, [here.lost]);
+
+    useEffect(() => { // back on the Wall, the room you were in is the one picked
+        if (room) setSelected(room.slug);
+    }, [room?.slug]);
+
+    const tile = (slug) => innerRef.current?.querySelector(`.slop-tile[data-slug="${slug}"]`);
+
+    // where you are on the page: the Wall keeps its place while you're in a room, a new room starts at its top, and
+    // focus goes where the keys work
+    useLayoutEffect(() => {
+        const el = scroller();
+        const was = shown.current;
+        const slug = room?.slug ?? null;
+        // (not while you're typing in the slop editor, which may have brought you here to show you a text)
+        const typing = document.activeElement?.closest?.('.slop-panel');
+        if (view === 'wall') {
+            if (was && was.view !== 'wall') el.scrollTop = wallScroll.current;
+            if (!typing) tile(selected)?.focus({ preventScroll: true });
+        } else if (view === 'room') {
+            if (!was || was.slug !== slug) el.scrollTop = 0;
+            if (!typing) roomRef.current?.focus({ preventScroll: true });
+        } else if (!typing && !sameOrigin(room.play)) {
+            leaveRef.current?.focus({ preventScroll: true }); // Esc works out here; a click goes into the page
+        }
+        shown.current = { view, slug };
+    }, [view, room?.slug]);
+
+    useEffect(() => { // the Wall's place, as you scroll it
+        const el = scroller();
+        const keep = () => {
+            if (shown.current?.view === 'wall') wallScroll.current = el.scrollTop;
+        };
+        el.addEventListener('scroll', keep, { passive: true });
+        return () => el.removeEventListener('scroll', keep);
+    }, []);
+
+    // The arrows move to the nearest tile on screen in their direction, whatever the shelves' layout
+    function move(dir) {
+        const tiles = [...innerRef.current.querySelectorAll('.slop-tile')];
+        const cur = tile(selected) ?? tiles[0];
+        const c = cur.getBoundingClientRect();
+        const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+        let best = null, bestScore = Infinity;
+        for (const t of tiles) {
+            if (t === cur) continue;
+            const b = t.getBoundingClientRect();
+            const dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+            const along = { left: -dx, right: dx, up: -dy, down: dy }[dir];
+            const across = dir === 'left' || dir === 'right' ? Math.abs(dy) : Math.abs(dx);
+            if (along <= 4) continue;
+            const score = along + across * 2.5;
+            if (score < bestScore) {
+                bestScore = score;
+                best = t;
+            }
+        }
+        if (!best) return;
+        setSelected(best.dataset.slug);
+        best.focus({ preventScroll: true });
+        best.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+
+    latest.current = { up, move, open, startPlay, view, room, prev, next, rooms, selected };
+
+    useEffect(() => { // the keys: letters and arrows only (an AZERTY keyboard has no easy [ ] or /)
         const handleKey = (e) => {
-            if (e.key !== 'Escape') return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const now = latest.current;
             const editor = document.querySelector('.slop-panel:not([hidden])');
-            if (!editor) onLeave();
-            else if (!editor.contains(e.target)) editor.querySelector('.sp-close')?.click();
+            if (e.key === 'Escape') { // closes the slop editor first (unless it's for something in there), then goes up
+                if (editor) {
+                    if (!editor.contains(e.target)) editor.querySelector('.sp-close')?.click();
+                    return;
+                }
+                e.preventDefault();
+                now.up();
+                return;
+            }
+            if (editor?.contains(e.target) || e.target.isContentEditable || e.target.closest?.('input, textarea, select')) return;
+            if (now.view === 'play') return;
+            if (now.view === 'room') {
+                if (e.key === 'ArrowRight') now.open(now.next);
+                else if (e.key === 'ArrowLeft') now.open(now.prev);
+                else if (e.key === 'p' || e.key === 'P') now.startPlay();
+                else return;
+                e.preventDefault();
+                return;
+            }
+            const dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+            if (dir) {
+                e.preventDefault();
+                now.move(dir);
+            } else if (e.key === 'Enter') {
+                const active = document.activeElement;
+                if (active?.closest('a, button, [tabindex]') && !active.classList.contains('slop-tile')) return; // its own Enter
+                e.preventDefault();
+                now.open(now.rooms.find((r) => r.slug === now.selected));
+            }
         };
         document.addEventListener('keydown', handleKey);
         return () => document.removeEventListener('keydown', handleKey);
-    });
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => setPastBar(!entry.isIntersecting),
-            { rootMargin: '-72px 0px 0px 0px' }
-        );
-        observer.observe(barRef.current);
-        return () => observer.disconnect();
     }, []);
 
-    useEffect(() => { // where the top row and the dock end, for jumps to land below: they change with the window
-        let frame;
-        const measure = () => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                const bottom = topbarRef.current.offsetHeight + dockRef.current.offsetHeight;
-                innerRef.current.style.setProperty('--dock-bottom', `${bottom}px`);
+    // the page playing: in this site, Esc in it comes back to the room too (unless the page has its own use for Esc),
+    // and the keys go straight to it
+    function hookPlay(e) {
+        if (!room || !sameOrigin(room.play)) return;
+        let page;
+        try {
+            page = e.currentTarget.contentWindow;
+            if (!page.document) return;
+        } catch {
+            return;
+        }
+        if (!room.entry.keepsEscape) {
+            page.addEventListener('keydown', (k) => {
+                if (k.key === 'Escape' && !k.defaultPrevented) latest.current.up();
             });
-        };
-        const observer = new ResizeObserver(measure);
-        observer.observe(topbarRef.current);
-        observer.observe(dockRef.current);
-        return () => {
-            observer.disconnect();
-            cancelAnimationFrame(frame);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (lit === null) return;
-        const timer = setTimeout(() => setLit(null), 1800);
-        return () => clearTimeout(timer);
-    }, [lit]);
-
-    function jumpTo(id) {
-        document.getElementById(`slop-${id}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setLit(id);
+        }
+        page.focus();
     }
 
+    // In `npm run edit`, the slop editor can show a text that's in another room (or on the Wall, or only while a page
+    // plays) by going there while it's being edited, and back after
+    const at = useRef(location);
+    at.current = location;
+    useEffect(() => {
+        const visit = (path) => () => {
+            const { pathname, state } = at.current;
+            if (pathname === path) return undefined;
+            navigate(path, { replace: true, state });
+            return () => {
+                if (at.current.pathname === path) navigate(pathname, { replace: true, state });
+            };
+        };
+        const show = (paths, path) => paths.forEach((p) => Slop.reveal(p, visit(path)));
+        rooms.forEach((r) => show(textPaths(r.base), roomPath(r)));
+        projects.filter((p) => p.items?.length).forEach((p) => show([`${p.id}.title`, `${p.id}.tagline`], `${ZONE}/${roomsOf([p]).rooms[0].slug}`));
+        const first = rooms[0];
+        const playable = rooms.find((r) => r.play);
+        show([...textPaths('intro'), 'ui.leave', 'ui.rooms', 'ui.oneRoom', 'ui.agentHrs'], ZONE);
+        show([...textPaths('headings'), ...textPaths('ui')].filter((p) => !p.startsWith('intro.') && !['ui.leave', 'ui.rooms', 'ui.oneRoom', 'ui.agentHrs', 'ui.backToRoom', 'ui.openAlone', 'ui.noSessions', 'ui.stats.notInGit'].includes(p)), roomPath(first));
+        show(['ui.backToRoom', 'ui.openAlone'], playPath(playable));
+        const unseen = rooms.find((r) => !(slopStats.projects[r.id]?.hours > 0));
+        if (unseen) show(['ui.noSessions'], roomPath(unseen));
+        const unversioned = rooms.find((r) => slopStats.projects[r.id]?.commits === null);
+        if (unversioned) show(['ui.stats.notInGit'], roomPath(unversioned));
+    }, []);
+
+    const backLabel = play ? <Words path="ui.backToRoom" /> : room ? <Words path="ui.allSlop" />
+        : <><span aria-hidden="true">←</span> <Words path="ui.leave" /> <Words path="intro.title" /></>;
+
     return (
-        <div className={`slop-inner${picked.size ? ' slop-picking' : ''}`} ref={innerRef}>
-            <div className={`slop-topbar${pastBar ? ' slop-topbar-edge' : ''}`} ref={topbarRef}>
-                <div className="slop-topbar-row">
-                    <span className="slop-wordmark"><Words path="intro.title" /></span>
-                    <div className="slop-topbar-actions">
-                        <button ref={leaveRef} className="slop-button slop-leave" onClick={onLeave}>
-                            <span aria-hidden="true">←</span> Leave <Words path="intro.title" /> <kbd>Esc</kbd>
-                        </button>
-                    </div>
+        <div className={`slop-inner slop-${view === 'wall' ? 'on-wall' : 'in-room'}`} ref={innerRef}>
+            <SketchFilters />
+            <header className="slop-topbar">
+                <div className="slop-brand">
+                    <button className="slop-wordmark" onClick={toWall}><Words path="intro.title" /></button>
+                    <span className="slop-address">
+                        {play
+                            ? <a href={room.play} target="_blank" rel="noopener noreferrer"><Words path="ui.openAlone" /> ↗</a>
+                            : <>{ADDRESS}<b>{room ? roomPath(room) : ZONE}</b></>}
+                    </span>
                 </div>
-                {/* once the bar is scrolled past, a slim copy of it hangs under the top row: every project to jump
-                    to, and the labels. It floats over the page, so nothing moves when it shows */}
-                <div className={`slop-dock${pastBar ? ' slop-dock-on' : ''}`} ref={dockRef} aria-hidden={!pastBar}>
-                    <div className="slop-dock-inner">
-                        <div className="slop-dock-row">
-                            <span className="slop-dock-title"><Words path="intro.overviewTitle" /></span>
-                            <ol className="slop-dock-tiles">
-                                {groups.flatMap((group) => group.projects).map((project) => (
-                                    <li
-                                        key={project.id}
-                                        style={{ '--c': project.color }}
-                                        className={picked.size && carries(project, picked) ? 'slop-picked' : undefined}
-                                    >
-                                        <button className="slop-dock-tile" onClick={() => jumpTo(project.id)} tabIndex={pastBar ? 0 : -1}>
-                                            <Thumb project={project} />
-                                            <Words path={`${project.id}.title`} />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
-                        <LabelPicker labels={labels} picked={picked} onPick={pick} onClear={() => setPicked(new Set())} />
-                    </div>
-                </div>
-            </div>
-
-            {/* the bar: part of the top band, every project at a glance, by category */}
-            <nav className="slop-bar" ref={barRef} aria-label={Slop.words('intro.overviewTitle')}>
-                <div className="slop-bar-inner">
-                    {/* what the zone is and which color is whose, set apart from the jump-to tiles below by a rule */}
-                    <div className="slop-intro">
-                        <p className="slop-disclaimer"><Words path="intro.disclaimer" links /></p>
-                        <p className="slop-color-key"><Words path="intro.colorKey" links /></p>
-                        <div className="slop-reader-meter"><SlopMeter /></div>
-                    </div>
-                    <div className="slop-bar-head">
-                        <h2><Words path="intro.overviewTitle" /></h2>
-                        <span><Words path="intro.overviewNote" /></span>
-                    </div>
-                    <LabelPicker labels={labels} picked={picked} onPick={pick} onClear={() => setPicked(new Set())} />
-                    <div className="slop-bar-groups">
-                        {groups.map((group) => (
-                            <div
-                                className="slop-bar-group"
-                                key={group.key}
-                                style={{ flexGrow: group.projects.length, flexBasis: `${group.projects.length * 170}px`, '--n': group.projects.length }}
-                            >
-                                {/* a section of games or articles is a tile of its own, named on the tile */}
-                                <span className="slop-bar-label">{group.label ? <Words path={group.label} /> : '\u00a0'}</span>
-                                <ol className="slop-tiles">
-                                    {group.projects.map((project) => (
-                                        <li
-                                            key={project.id}
-                                            style={{ '--c': project.color }}
-                                            className={picked.size && carries(project, picked) ? 'slop-picked' : undefined}
-                                        >
-                                            <button className="slop-tile" onClick={() => jumpTo(project.id)}>
-                                                <Thumb project={project} />
-                                                <span className="slop-tile-who">
-                                                    <span className="slop-tile-name"><Words path={`${project.id}.title`} /></span>
-                                                    <span className="slop-tile-by"><Words path={`${project.id}.tagline`} /></span>
-                                                </span>
-                                            </button>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </nav>
-
+                <nav className="slop-steps" aria-label="Rooms either side">
+                    {room && <><Step room={prev} dir="prev" onOpen={open} /><Step room={next} dir="next" onOpen={open} /></>}
+                </nav>
+                <button ref={leaveRef} className="slop-back" onClick={up}>{backLabel} <kbd>Esc</kbd></button>
+            </header>
             <main className="slop-main">
-                {groups.map((group) => group.collection ? (
-                    <section
-                        className="slop-category slop-collection"
-                        key={group.key}
-                        id={`slop-${group.collection.id}`}
-                        aria-label={Slop.words(`${group.collection.id}.title`)}
-                    >
-                        <h2 className="slop-category-title"><Words path={`${group.collection.id}.title`} /></h2>
-                        <p className="slop-collection-lede"><Words path={`${group.collection.id}.tagline`} links /></p>
-                        <div className="slop-grid">
-                            {group.collection.items.map((item) => (
-                                <EntryCard
-                                    key={item.id}
-                                    item={item}
-                                    base={`${group.collection.id}.${item.id}`}
-                                    color={group.collection.color}
-                                    lit={lit === item.id}
-                                    picked={picked}
-                                />
-                            ))}
-                        </div>
-                    </section>
-                ) : (
-                    <section className="slop-category" key={group.key} aria-label={group.name}>
-                        <h2 className="slop-category-title">
-                            <Words path={group.label} />
-                            <span className="slop-category-count">{group.projects.length === 1 ? '1 project' : `${group.projects.length} projects`}</span>
-                        </h2>
-                        {group.projects.map((project) => (
-                            <ProjectCard key={project.id} project={project} lit={lit === project.id} picked={picked} />
-                        ))}
-                    </section>
-                ))}
-
-                <footer className="slop-footer">
-                    <p>That’s everything in the rupture, for now.</p>
-                    <button className="slop-button slop-leave" onClick={onLeave}>
-                        <span aria-hidden="true">←</span> Leave <Words path="intro.title" />
-                    </button>
-                </footer>
+                {room
+                    ? <Room room={room} next={next} playing={play} onPlay={startPlay} onOpen={open} roomRef={roomRef} />
+                    : <Wall shelves={shelves} selected={selected} onOpen={open} onSelect={setSelected} />}
             </main>
+            {play && (
+                <div className="slop-play">
+                    <iframe src={room.play} title={Slop.words(`${room.base}.title`)} allow="autoplay; fullscreen; clipboard-write" onLoad={hookPlay} />
+                </div>
+            )}
         </div>
     );
 }

@@ -417,13 +417,7 @@ html.slop-on :is(.rupture, .slop-zone) .slop-data {
 }
 
 /* quieter text keeps the colors, a step down */
-.rupture-disclaimer,
-.slop-card-sub,
-.slop-card-stats dt,
-.slop-card-visual figcaption,
-.slop-tile-by,
-.slop-bar-label,
-.slop-labels {
+.rupture-disclaimer {
   --mine: var(--zone-text-secondary);
   --ai: color-mix(in srgb, var(--slop) 72%, var(--zone-text-muted));
   --data: var(--slop-data);
@@ -584,7 +578,7 @@ html.slop-on :is(.rupture, .slop-zone) .slop-data {
   to { transform: translateX(-50%); }
 }
 
-/* the zone itself, laid out like Spotify (Un)Wrapped: a top band, then cards */
+/* the zone itself, in the look of Spotify (Un)Wrapped's dashboard */
 .slop-zone {
   position: fixed;
   inset: 0;
@@ -648,547 +642,755 @@ html.slop-on :is(.rupture, .slop-zone) .slop-data {
   margin: 0;
 }
 
-.slop-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--zone-border);
-  border-radius: 6px;
-  background: var(--zone-surface);
-  color: var(--zone-text);
-  font: 13px/1.5 var(--zone-sans);
-  cursor: pointer;
+.slop-zone h1,
+.slop-zone h4 {
+  margin: 0;
 }
 
-.slop-button:hover:not(:disabled) {
-  background: var(--zone-surface-2);
-  border-color: rgba(255, 255, 255, 0.16);
+/* Rooms (2026-12-20): a fixed top bar, the Wall of every room by kind, and a page per room (/slop/<name>). The look is
+   the Rooms mockup's, which Raphael approved */
+.slop-zone {
+  scrollbar-gutter: stable;
 }
 
-.slop-button:focus-visible {
-  outline: 2px solid var(--slop);
-  outline-offset: 2px;
+/* while a page plays inside the zone, the room under it holds still */
+.slop-zone:has(.slop-play) {
+  overflow: hidden;
 }
 
-.slop-button:disabled {
-  opacity: 0.4;
-  cursor: default;
+.slop-inner {
+  --top: 64px;
+  min-height: 100%;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--zone-text-body);
 }
 
-.slop-button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--zone-text) 13%, transparent);
+/* buttons in the zone's own type (:where keeps this as easy to override as a class) */
+.slop-zone :where(button) {
+  font: inherit;
 }
 
-.slop-button-primary:not(:disabled) {
-  background: var(--slop);
-  border-color: var(--slop);
-  color: #0a0c0e;
-  font-weight: 600;
-}
-
-.slop-button-primary:hover:not(:disabled) {
-  background: #cba6ff;
-  border-color: #cba6ff;
-}
-
-.slop-leave {
-  border-color: color-mix(in srgb, var(--slop) 55%, transparent);
-}
-
-.slop-leave kbd {
-  padding: 0 5px;
-  border: 1px solid var(--zone-border);
-  border-radius: 4px;
-  font-family: var(--mono);
-  font-size: 11px;
+.slop-zone kbd {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--zone-axis);
+  border-radius: 5px;
+  font: 11px var(--mono);
   color: var(--zone-text-muted);
 }
 
-/* the top band: the sticky top row, then the bar of every project. Together they read as one band;
-   the row gets its own edge once the bar has scrolled away under it */
+/* quieter text keeps the colors, a step down */
+.slop-sub,
+.slop-tile-meta,
+.slop-shelf-head span,
+.slop-eyebrow-note,
+.slop-hero figcaption,
+.slop-work-since,
+.slop-work-note,
+.slop-nums span,
+.slop-next-room small,
+.slop-wall-head span,
+.slop-labels {
+  --mine: var(--zone-text-secondary);
+  --ai: color-mix(in srgb, var(--slop) 72%, var(--zone-text-muted));
+  --data: var(--slop-data);
+}
+
+/* the zone colors every word, unless readers get the Slop-o-meter and turn it off (the same in a room, which has no
+   meter of its own) */
+html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
+  color: inherit;
+}
+
+/* the top bar: nothing in it moves between the Wall, a room and playing */
 .slop-topbar {
   position: sticky;
   top: 0;
-  z-index: 3;
-  background: var(--zone-surface-2);
-  border-bottom: 1px solid transparent;
-}
-
-.slop-topbar-edge {
-  border-bottom-color: var(--zone-axis);
-}
-
-/* the bar, slim, under the top row once the bar itself is scrolled past */
-.slop-dock {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: var(--zone-surface-2);
-  border-bottom: 1px solid var(--zone-axis);
-  box-shadow: 0 18px 32px -18px rgba(0, 0, 0, 0.8);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-6px);
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
-}
-
-.slop-dock-on {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.slop-dock-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 8px 16px 10px;
-}
-
-.slop-dock-row {
-  display: flex;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px) 1fr;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 16px;
+  height: var(--top);
+  padding: 0 28px;
+  border-bottom: 1px solid var(--zone-border);
+  background: color-mix(in srgb, var(--zone-page) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.slop-dock-title {
-  flex: none;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* every project in one row, scrolling sideways when there isn't room */
-.slop-dock-tiles {
+.slop-brand {
   display: flex;
-  gap: 6px;
+  align-items: baseline;
+  gap: 14px;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
 }
 
-.slop-dock-tile {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 10px 3px 3px;
-  border: 1px solid var(--zone-border);
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--c) 10%, transparent);
-  color: color-mix(in srgb, var(--zone-text) 80%, var(--c));
-  font: 600 12px/1.3 var(--zone-sans);
+.slop-wordmark {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--zone-text);
+  text-shadow: 0 0 18px rgba(186, 137, 255, 0.35);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.slop-dock-tile:hover {
-  background: color-mix(in srgb, var(--c) 22%, transparent);
+.slop-wordmark:focus-visible,
+.slop-step:focus-visible,
+.slop-back:focus-visible,
+.slop-btn:focus-visible,
+.slop-next-room:focus-visible {
+  outline: 2px solid var(--c, var(--slop));
+  outline-offset: 2px;
 }
 
-.slop-dock-tile .slop-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-}
-
-.slop-dock .slop-label-bar {
-  flex-wrap: nowrap;
-  margin: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.slop-dock .slop-label-pick,
-.slop-dock .slop-label-bar-title {
-  flex: none;
-}
-
-.slop-topbar-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-.slop-wordmark {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-shadow: -2px 0 rgba(186, 137, 255, 0.6), 2px 0 rgba(111, 214, 200, 0.35);
-}
-
-.slop-topbar-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.slop-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 8px 16px 48px;
-}
-
-/* the intro, then a rule: what's below it is for getting around */
-.slop-intro {
-  margin-bottom: 18px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--zone-axis);
-}
-
-.slop-intro p {
-  max-width: 46em;
-}
-
-.slop-disclaimer {
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--zone-text-body);
-}
-
-/* its own line, a step smaller, in the full colors it describes */
-.slop-zone .slop-color-key {
-  margin-top: 14px;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-/* what readers see, picked in the slop editor: nothing, a pie of who wrote what, or that and the Slop-o-meter */
-.slop-reader-meter .slop-meter {
-  margin: 14px 0 0;
-  font-size: 13px;
-}
-
-/* the zone colors every word, unless readers get the Slop-o-meter and turn it off */
-html:has(.slop-meter[data-show="colors"]):not(.slop-on) :is(.rupture, .slop-zone) :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
-  color: inherit;
-}
-
-.slop-bar {
-  position: relative;
-  background: var(--zone-surface-2);
-  border-bottom: 1px solid var(--zone-axis);
-  box-shadow: 0 18px 32px -18px rgba(0, 0, 0, 0.8);
-}
-
-.slop-bar-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 16px 20px;
-}
-
-.slop-bar-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-bottom: 12px;
-}
-
-.slop-bar-head h2 {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.slop-bar-head > span {
-  font-size: 13px;
+.slop-address {
+  overflow: hidden;
+  font: 12px var(--mono);
   color: var(--zone-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-/* the labels you can pick, under the bar's heading */
-.slop-label-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: -2px 0 14px;
-}
-
-.slop-label-bar-title {
-  margin-right: 4px;
-  font-size: 12px;
-  color: var(--zone-text-muted);
-}
-
-.slop-label-pick,
-.slop-label-clear {
-  padding: 2px 10px;
-  border: 1px solid var(--zone-axis);
-  border-radius: 999px;
-  background: none;
+.slop-address b {
+  font-weight: 500;
   color: var(--zone-text-secondary);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.5;
-  cursor: pointer;
 }
 
-.slop-label-pick:hover {
-  border-color: var(--zone-text-muted);
-  color: var(--zone-text);
-}
-
-.slop-label-pick[aria-pressed="true"] {
-  border-color: var(--zone-text);
-  background: var(--zone-text);
-  color: var(--zone-page);
-}
-
-.slop-label-count {
-  margin-left: 6px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.6;
-}
-
-.slop-label-clear {
-  border-color: transparent;
-  color: var(--zone-text-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.slop-label-clear:hover {
-  color: var(--zone-text);
-}
-
-/* while labels are picked: what carries them is outlined in its color, the rest steps back. A card stays solid
-   and only its contents fade, so the drifting phrases behind it don't show through */
-.slop-tiles li,
-.slop-card > * {
-  transition: opacity 0.2s ease;
-}
-
-.slop-dock-tiles li {
-  transition: opacity 0.2s ease;
-}
-
-.slop-picking .slop-dock-tiles li:not(.slop-picked) {
-  opacity: 0.32;
-}
-
-.slop-picking .slop-dock-tiles li.slop-picked .slop-dock-tile {
-  border-color: color-mix(in srgb, var(--c) 70%, transparent);
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-}
-
-.slop-picking .slop-tiles li:not(.slop-picked),
-.slop-picking .slop-card:not(.slop-picked) > * {
-  opacity: 0.32;
-}
-
-.slop-picking .slop-tiles li.slop-picked .slop-tile {
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent);
-}
-
-.slop-picking .slop-card.slop-picked::after {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent);
-}
-
-.slop-labels li.slop-label-on {
-  border-color: var(--zone-text);
-  color: var(--zone-text);
-}
-
-.slop-bar-groups {
-  display: flex;
-  flex-wrap: wrap;
-  row-gap: 16px;
-}
-
-.slop-bar-group {
-  min-width: 0;
-  padding: 0 16px;
-  border-left: 1px solid var(--zone-axis);
-}
-
-.slop-bar-group:first-child {
-  padding-left: 0;
-  border-left: none;
-}
-
-.slop-bar-group:last-child {
-  padding-right: 0;
-}
-
-.slop-bar-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--zone-text-muted);
-}
-
-/* the projects below, under a heading per category */
-.slop-category-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 28px 0 12px !important;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.slop-category-title .slop-category-count {
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--zone-text-muted);
-}
-
-/* cards */
-.slop-card {
-  position: relative;
-  min-width: 0;
-  margin-bottom: 16px;
-  padding: 20px;
-  border: 1px solid var(--zone-border);
-  border-radius: 8px;
-  background: var(--zone-surface);
-  scroll-margin-top: calc(var(--dock-bottom, 72px) + 14px);
-}
-
-.slop-card::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 0 transparent;
-  transition: box-shadow 0.6s ease;
-}
-
-.slop-card-lit::after {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent);
-  transition: box-shadow 0.2s ease;
-}
-
-.slop-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.slop-card-head h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.slop-card-tab {
-  width: 8px;
-  height: 20px;
-  border-radius: 4px;
-  background: var(--c);
-}
-
-.slop-card-sub {
-  margin-top: 2px !important;
-  font-size: 13px;
-  color: var(--zone-text-muted);
-}
-
-.slop-card-head h3 + .slop-card-sub {
-  padding-left: 18px;
-}
-
-.slop-card-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.slop-card-links a {
-  padding: 4px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--zone-text) 5%, transparent);
+.slop-address a {
   color: var(--zone-text-secondary);
-  font-size: 13px;
   text-decoration: none;
 }
 
-/* "Try it" and "Code" as icons: the globe and GitHub's mark */
-.slop-card-links .slop-icon-link {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 30px;
-  padding: 0;
-}
-
-.slop-icon-link svg {
-  width: 17px;
-  height: 17px;
-}
-
-.slop-icon-link .slop-icon-stroke {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.slop-icon-link .slop-icon-fill {
-  fill: currentColor;
-}
-
-.slop-card-links a:hover,
-.slop-card-links a:focus-visible {
-  background: color-mix(in srgb, var(--zone-text) 13%, transparent);
+.slop-address a:hover {
   color: var(--zone-text);
+}
+
+.slop-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  visibility: hidden;
+}
+
+.slop-in-room .slop-steps {
+  visibility: visible;
+}
+
+.slop-step {
+  --c: var(--zone-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 6%, var(--zone-surface));
+  font-size: 13px;
+  color: var(--zone-text-secondary);
+  cursor: pointer;
+}
+
+.slop-step:hover {
+  border-color: var(--c);
+  color: var(--zone-text);
+}
+
+.slop-step-next {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.slop-step-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.slop-step-title::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.slop-step-next .slop-step-title {
+  flex-direction: row-reverse;
+}
+
+.slop-step-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slop-back {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 230px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--slop) 55%, transparent);
+  border-radius: 10px;
+  background: var(--zone-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slop) 14%, transparent);
+  font-size: 13px;
+  color: var(--zone-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.slop-back:hover {
+  background: var(--zone-surface-2);
+}
+
+.slop-main {
+  position: relative;
+  padding: 40px 28px 120px;
+}
+
+.slop-wall {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* the intro: my own words, the color key, and what readers see of the slop editor */
+.slop-intro {
+  max-width: 780px;
+  margin-bottom: 44px;
+}
+
+.slop-disclaimer {
+  margin-bottom: 12px !important;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.slop-zone .slop-color-key {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.slop-reader-meter .slop-meter {
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+
+.slop-wall-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 28px;
+}
+
+.slop-wall-head h2 {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--zone-text);
+}
+
+.slop-wall-head span {
+  font-size: 14px;
+  color: var(--zone-text-muted);
+}
+
+/* the Wall: a shelf per kind, as wide as its rooms (up to a row), so small shelves share a row */
+.slop-shelves {
+  --cols: 4;
+  --gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: 44px;
+}
+
+.slop-shelf {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 1;
+  align-content: start;
+  row-gap: 24px;
+}
+
+.slop-shelf[data-n="2"] { grid-column: span 2; }
+.slop-shelf[data-n="3"] { grid-column: span 3; }
+.slop-shelf[data-n="4"] { grid-column: 1 / -1; }
+
+.slop-shelf-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: -10px;
+  white-space: nowrap;
+}
+
+.slop-shelf-head h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--zone-text-secondary);
+}
+
+.slop-shelf-head span {
+  font-size: 13px;
+  color: var(--zone-text-muted);
+}
+
+.slop-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  scroll-margin: calc(var(--top) + 24px) 0 24px;
+}
+
+.slop-tile-pic {
+  position: relative;
+  display: block;
+}
+
+.slop-tile .slop-sketch {
+  transition: box-shadow 0.15s;
+}
+
+.slop-tile-on .slop-sketch,
+.slop-tile:hover .slop-sketch {
+  box-shadow: 0 0 0 2px var(--c), 0 18px 40px -18px var(--c);
+}
+
+.slop-tile-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 11px 2px 3px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--zone-text);
+}
+
+.slop-tab {
+  flex: none;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.slop-tile-line {
+  display: -webkit-box;
+  margin: 0 2px;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.slop-tile-meta {
+  display: block;
+  margin: 6px 2px 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--zone-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.slop-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  padding: 2px 8px;
+  border: 1px dashed color-mix(in srgb, var(--c) 70%, #6b7278);
+  border-radius: 999px;
+  background: rgba(10, 12, 14, 0.82);
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--zone-text);
+}
+
+/* a room's drawing (SlopSketch.jsx): one rough pen, its color for what matters, pencil grey for the rest */
+.slop-sketch {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--zone-border);
+  border-radius: 10px;
+  background: radial-gradient(130% 120% at 15% 0%, color-mix(in srgb, var(--c) 8%, #15181b), #0f1214 75%);
+}
+
+.slop-sketch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-image: var(--grain);
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.slop-sketch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slop-sketch .pen { --pencil: #cfc8b8; fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.slop-sketch .pen.ghost { opacity: 0.3; }
+.slop-sketch .pen .thick { stroke-width: 2.4; }
+.slop-sketch .pen .n { stroke: var(--pencil); stroke-width: 1.1; opacity: 0.8; }
+.slop-sketch .pen .ok { stroke: #5ccf9c; }
+.slop-sketch .pen .faint { stroke: #4a5259; stroke-width: 0.8; }
+.slop-sketch .pen .faint-strong { stroke: #6b737a; stroke-width: 1.1; }
+.slop-sketch .pen .fill { fill: var(--c); stroke: none; }
+.slop-sketch .pen .nfill { fill: var(--pencil); stroke: none; opacity: 0.75; }
+.slop-sketch .pen .nfill-dim { fill: #59626a; stroke: none; }
+.slop-sketch .pen .ring { fill: none; stroke: var(--c); stroke-width: 1; }
+.slop-sketch .pen .ring-strong { fill: #0f1214; stroke: var(--c); stroke-width: 1.6; }
+.slop-sketch .pen .wash { fill: color-mix(in srgb, var(--c) 42%, transparent); stroke: none; }
+.slop-sketch .pen .wash-2 { fill: color-mix(in srgb, var(--c) 24%, transparent); stroke: none; }
+.slop-sketch .pen .wash-3 { fill: color-mix(in srgb, var(--c) 12%, transparent); stroke: none; }
+.slop-sketch .pen .n.wash,
+.slop-sketch .pen .n.wash-2,
+.slop-sketch .pen .n.wash-3 { stroke: var(--pencil); }
+.slop-sketch .pen .ok-wash { fill: color-mix(in srgb, #5ccf9c 40%, transparent); stroke: none; }
+.slop-sketch .pen .ghost-box { fill: none; stroke: #6b737a; stroke-width: 0.9; stroke-dasharray: 1.5 1.5; }
+.slop-sketch .pen .pill-on { fill: color-mix(in srgb, var(--c) 45%, transparent); stroke: var(--c); stroke-width: 1; }
+.slop-sketch .labels text { font: 500 5.4px var(--mono); letter-spacing: 0.02em; fill: #9aa1a6; }
+.slop-sketch .labels .hot { font-weight: 700; fill: var(--c); }
+.slop-sketch .labels .tag { fill: var(--c); }
+.slop-sketch .labels .pill { fill: #0f1214; stroke: var(--c); stroke-width: 0.8; }
+
+/* a drawing, small: on the steps to the rooms either side, and on the next room's card */
+.slop-mini {
+  flex: none;
+  width: 60px;
+  border-radius: 6px;
+}
+
+.slop-mini .labels {
+  display: none;
+}
+
+/* a room */
+.slop-room {
+  max-width: 1120px;
+  margin: 0 auto;
   outline: none;
 }
 
-.slop-card-body {
+.slop-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.slop-eyebrow > span:first-child {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+/* in the project's color, whoever wrote it */
+.slop-zone .slop-eyebrow > span:first-child :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
+  color: inherit;
+}
+
+.slop-eyebrow-note {
+  font-size: 13px;
+  color: var(--zone-text-muted);
+}
+
+.slop-room h1 {
+  margin: 8px 0 10px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--zone-text);
+}
+
+.slop-zone .slop-lede {
+  max-width: 820px;
+  margin: 0 0 14px;
+  font-size: 21px;
+  line-height: 1.45;
+}
+
+.slop-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 22px;
+  font-size: 14px;
+  color: var(--zone-text-muted);
+}
+
+.slop-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slop-labels li {
+  padding: 0 9px;
+  border: 1px solid var(--zone-axis);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.slop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 40px;
+  margin-bottom: 26px;
+}
+
+.slop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--zone-border);
+  border-radius: 10px;
+  background: var(--zone-surface);
+  font-size: 14px;
+  color: var(--zone-text);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.slop-btn:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--zone-surface-2);
+}
+
+.slop-btn-primary,
+.slop-btn-primary:hover {
+  border-color: var(--c);
+  background: var(--c);
+  font-weight: 650;
+  color: #0a0c0e;
+}
+
+.slop-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.slop-zone .slop-btn-primary kbd {
+  border-color: currentColor;
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* words on a filled button take the button's own text color, whoever wrote them, so they stay readable */
+.slop-zone .slop-btn-primary :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
+  color: inherit !important;
+}
+
+/* the hero: the page itself, live, its screenshot, its clip, or its pull requests */
+.slop-hero {
+  margin: 0 0 40px;
+}
+
+.slop-hero figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--zone-text-muted);
+}
+
+.slop-hero-box {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--zone-border);
+  border-radius: 14px;
+  background: var(--zone-surface-2);
+}
+
+.slop-hero-box picture {
+  display: block;
+  height: 100%;
+}
+
+.slop-hero-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.slop-playable {
+  cursor: pointer;
+}
+
+.slop-playable:hover {
+  box-shadow: 0 0 0 2px var(--c);
+}
+
+/* a page running in the hero, drawn at 1440×810 and scaled to fit, over its screenshot until it's loaded */
+.slop-live iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  background: transparent;
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.slop-live iframe.slop-live-on {
+  opacity: 1;
+}
+
+.slop-hero-video {
+  overflow: hidden;
+  border: 1px solid var(--zone-border);
+  border-radius: 14px;
+}
+
+.slop-prs {
+  margin: 0;
+  padding: 8px 0;
+  border: 1px solid var(--zone-border);
+  border-radius: 14px;
+  background: var(--zone-surface);
+  list-style: none;
+}
+
+.slop-prs li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28px;
-  margin-top: 18px;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--zone-border);
+  font-size: 14px;
+}
+
+.slop-prs li:first-child {
+  border-top: 0;
+}
+
+/* its state's words keep their author's color (green is for approved words here), and a mark in the project's
+   color tells them apart: filled once merged, a ring while open, faint once closed */
+.slop-pr-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 12px/1.9 var(--mono);
+  color: var(--zone-text-secondary);
+}
+
+.slop-pr-state::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.slop-pr-open::before {
+  background: none;
+}
+
+.slop-pr-closed::before {
+  border-color: var(--zone-text-muted);
+  background: none;
+  opacity: 0.6;
+}
+
+.slop-prs a {
+  color: var(--zone-text-body);
+  text-decoration: none;
+}
+
+.slop-prs a:hover {
+  color: var(--zone-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-underline-offset: 3px;
+}
+
+/* the story beside the agents' work */
+.slop-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 56px;
   align-items: start;
 }
 
-.slop-card-text p {
-  margin-bottom: 12px;
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--zone-text-body);
+.slop-story {
+  margin-bottom: 30px;
 }
 
-/* "What is it?" and "How did I do it?" */
-/* the three questions: headers, with the card's color beside them */
 .slop-story h4 {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin: 28px 0 10px;
-  font-size: 17px;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 15px;
   font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
 }
 
 .slop-story h4::before {
-  content: "";
+  content: '';
   flex: none;
-  width: 4px;
-  height: 1.1em;
+  width: 3px;
+  height: 16px;
   border-radius: 2px;
   background: var(--c);
+}
+
+.slop-zone .slop-story p {
+  margin: 0 0 12px;
+  font-size: 16.5px;
+  line-height: 1.65;
 }
 
 /* a paragraph still to write (only while running `npm run edit`) */
@@ -1211,417 +1413,165 @@ html:has(.slop-meter[data-show="colors"]):not(.slop-on) :is(.rupture, .slop-zone
   content: "Not written yet";
 }
 
-.slop-labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+/* the agents' work: four numbers, counted, and their hours week by week */
+.slop-work {
+  position: sticky;
+  top: calc(var(--top) + 24px);
+  padding: 22px;
+  border: 1px solid var(--zone-border);
+  border-radius: 14px;
+  background: var(--zone-surface);
 }
 
-.slop-labels li {
-  padding: 1px 9px;
-  border: 1px solid var(--zone-axis);
-  border-radius: 999px;
+.slop-work h4 {
+  margin: 0 0 16px;
   font-size: 12px;
-  line-height: 1.5;
-}
-
-.slop-card-head h3 ~ .slop-labels {
-  padding-left: 18px;
-}
-
-.slop-card-text .slop-card-lede {
-  margin-bottom: 14px;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--zone-text) 85%, var(--c));
-}
-
-/* commits, agents, sessions and agent hours, in one row: counted, so nobody's words */
-.slop-card-stats {
-  color: var(--data);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 20px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--zone-border);
-}
-
-.slop-card-stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 2px;
-}
-
-.slop-card-stats dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.slop-card-stats dt {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--data);
-}
-
-/* how far back the transcript counts go (.slop-zone: over .slop-card-text p) */
-.slop-zone .slop-card-stats-since {
-  margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--zone-text-secondary);
 }
 
-.slop-card-visual {
-  margin: 0;
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--zone-page);
-}
-
-.slop-visual-image {
-  padding: 0;
-  overflow: hidden;
-}
-
-.slop-visual-image figcaption {
-  padding: 0 16px 14px;
-}
-
-.slop-card-visual figcaption {
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--zone-text-muted);
-}
-
-.slop-card-visual picture {
-  display: block;
-}
-
-.slop-shot {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 520px;
-  object-fit: cover;
-  object-position: top center;
-}
-
-/* a section of games or articles: a grid of cards that open them */
-.slop-collection {
-  scroll-margin-top: calc(var(--dock-bottom, 72px) + 14px);
-}
-
-.slop-collection-lede {
-  max-width: 46em;
-  margin: -4px 0 14px !important;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.slop-grid {
+.slop-nums {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 16px;
-  align-items: start;
-  margin-bottom: 16px;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+  margin-bottom: 20px;
 }
 
-.slop-entry {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-.slop-entry-preview {
+.slop-nums b {
   display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-bottom: 1px solid var(--zone-border);
-  background: var(--zone-page);
+  font: 600 26px/1.1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--slop-data);
 }
 
-.slop-entry-preview picture {
-  display: block;
-  height: 100%;
-}
-
-.slop-entry-preview img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
-  opacity: 0.88;
-  transition: opacity 0.2s ease, transform 0.4s ease;
-}
-
-.slop-entry-face {
-  position: relative;
-}
-
-.slop-entry-face:hover .slop-entry-preview img {
-  opacity: 1;
-  transform: scale(1.02);
-}
-
-/* the title's button covers the whole face, so a click anywhere on it opens the card */
-.slop-entry-toggle {
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.slop-entry-toggle::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 8px 8px 0 0;
-}
-
-.slop-entry-toggle:focus-visible {
-  outline: none;
-}
-
-.slop-entry-toggle:focus-visible::after {
-  box-shadow: inset 0 0 0 2px var(--c);
-}
-
-.slop-entry-chevron {
-  width: 8px;
-  height: 8px;
-  margin: -4px 4px 0 auto;
-  border-right: 2px solid var(--zone-text-muted);
-  border-bottom: 2px solid var(--zone-text-muted);
-  transform: rotate(45deg);
-}
-
-.slop-entry-open .slop-entry-chevron {
-  margin-top: 4px;
-  transform: rotate(-135deg);
-}
-
-.slop-entry-face:hover .slop-entry-chevron {
-  border-color: var(--zone-text);
-}
-
-.slop-entry-more {
-  padding-top: 0;
-}
-
-/* Read / Play, on the face: above the title button's cover, so it opens the page, not the card */
-.slop-entry-go {
-  position: relative;
-  z-index: 1;
-  margin-top: 14px;
-}
-
-.slop-entry-more > .slop-story:first-child h4 {
-  margin-top: 0;
-}
-
-.slop-entry-text {
-  padding: 16px 18px 18px;
-}
-
-.slop-entry h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.slop-entry h3 ~ .slop-card-sub,
-.slop-entry h3 ~ .slop-labels {
-  padding-left: 18px;
-}
-
-.slop-entry .slop-card-lede {
-  margin: 14px 0 0 !important;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.45;
-}
-
-.slop-entry .slop-story p {
-  margin-bottom: 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--zone-text-body);
-}
-
-.slop-entry-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.slop-entry-go,
-.slop-entry-actions .slop-button-primary {
-  text-decoration: none;
-}
-
-/* in the button's own color, over the authorship colors (.slop-zone .slop-ai and the like) */
-.slop-entry .slop-entry-go span,
-.slop-entry-actions .slop-button-primary span {
-  color: inherit;
-}
-
-/* the bar's tiles: a thumbnail, the name and the short description, like the listening mix's */
-.slop-tiles {
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.slop-tile {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  grid-template-areas: "thumb name" "by by";
-  align-items: center;
-  align-content: start;
-  gap: 8px 10px;
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--c) 9%, transparent);
-  color: var(--zone-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.slop-tile:hover {
-  background: color-mix(in srgb, var(--c) 20%, transparent);
-}
-
-.slop-tile:focus-visible {
-  outline: 2px solid var(--c);
-  outline-offset: -2px;
-}
-
-.slop-tile-who {
-  display: contents;
-}
-
-.slop-tile-name {
-  grid-area: name;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 1.3;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--zone-text) 80%, var(--c));
-}
-
-.slop-tile-by {
-  grid-area: by;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.slop-nums span {
   font-size: 12px;
-  line-height: 1.4;
   color: var(--zone-text-muted);
 }
 
-.slop-thumb {
-  --thumb-bg: color-mix(in srgb, var(--c) 18%, var(--zone-surface));
-  grid-area: thumb;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--thumb-bg);
+.slop-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 70px;
+  border-bottom: 1px solid var(--zone-axis);
 }
 
-.slop-thumb svg {
+.slop-bars div {
+  flex: 1;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--c);
+  opacity: 0.85;
+}
+
+.slop-bars div.slop-bar-zero {
+  min-height: 2px;
+  background: var(--zone-axis);
+}
+
+.slop-ticks {
+  position: relative;
+  height: 16px;
+  margin-top: 6px;
+  font: 11px var(--mono);
+  color: var(--zone-text-muted);
+}
+
+.slop-ticks span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.slop-ticks span:first-child {
+  transform: none;
+}
+
+.slop-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.slop-zone .slop-work-since {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--zone-text-muted);
+}
+
+.slop-work-note {
+  font-size: 13px;
+  color: var(--zone-text-muted);
+}
+
+/* the next room, with its drawing */
+.slop-next-room {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  margin-top: 40px;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  border-radius: 14px;
+  background: var(--zone-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.slop-next-room:hover {
+  border-color: var(--c);
+}
+
+.slop-next-room .slop-mini {
+  width: 150px;
+}
+
+.slop-next-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.slop-next-room small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--zone-text-muted);
+}
+
+.slop-next-room b {
+  display: block;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--zone-text);
+}
+
+.slop-next-line {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+/* a room's page, playing inside the zone under the top bar */
+.slop-play {
+  position: fixed;
+  inset: var(--top) 0 0;
+  z-index: 15;
+  background: #000;
+}
+
+.slop-play iframe {
   display: block;
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: var(--c);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.slop-thumb svg .slop-thumb-faint {
-  stroke: color-mix(in srgb, var(--zone-text) 30%, transparent);
-  stroke-width: 1;
-}
-
-.slop-thumb svg rect.slop-thumb-faint,
-.slop-thumb svg path.slop-thumb-stack.slop-thumb-faint {
-  fill: color-mix(in srgb, var(--zone-text) 14%, transparent);
-}
-
-.slop-thumb svg rect.slop-thumb-faint {
-  stroke: none;
-}
-
-.slop-thumb svg .slop-thumb-fill {
-  fill: var(--c);
-  stroke: none;
-}
-
-.slop-thumb svg .slop-thumb-fill-alt {
-  fill: color-mix(in srgb, var(--c) 45%, var(--zone-text));
-  stroke: none;
-}
-
-/* stacked bands keep a sliver of the background between them */
-.slop-thumb svg .slop-thumb-stack {
-  stroke: var(--thumb-bg);
-  stroke-width: 1.5;
-}
-
-.slop-thumb svg .slop-thumb-ink {
-  stroke: var(--zone-text);
-  stroke-width: 2;
-}
-
-.slop-thumb-letter {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--c);
+  border: 0;
+  background: #fff;
 }
 
 /* AlgoRhythms: a clip of Kite Day */
-.slop-visual-video {
-  padding: 0;
-  overflow: hidden;
-}
-
-.slop-visual-video figcaption {
-  padding: 0 16px 14px;
-}
-
 .slop-clip {
   position: relative;
 }
@@ -1631,9 +1581,6 @@ html:has(.slop-meter[data-show="colors"]):not(.slop-on) :is(.rupture, .slop-zone
   width: 100%;
   aspect-ratio: 16 / 9;
   background: var(--zone-page);
-}
-
-.slop-clip video {
   cursor: pointer;
 }
 
@@ -1721,113 +1668,15 @@ html:has(.slop-meter[data-show="colors"]):not(.slop-on) :is(.rupture, .slop-zone
   transform-origin: left;
 }
 
-/* Craft pull requests */
-.slop-prs {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.slop-prs li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.slop-pr-state {
-  flex: none;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--c) 18%, transparent);
-  font-size: 12px;
-  color: var(--zone-text-body);
-}
-
-.slop-prs a {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--zone-text-body);
-  text-decoration: underline;
-  text-decoration-color: var(--zone-axis);
-  text-underline-offset: 3px;
-}
-
-.slop-prs a:hover {
-  color: var(--zone-text);
-  text-decoration-color: var(--c);
-}
-
-.slop-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 32px 0 16px;
-  color: var(--zone-text-muted);
-}
-
-@media (max-width: 640px) {
-  .slop-card-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .slop-bar-group {
-    flex-basis: 100% !important;
-    padding: 0;
-    border-left: none;
-  }
-
-  .slop-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 800px) {
-  .slop-card-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .slop-card-head {
-    flex-direction: column;
-  }
-
-  .slop-card-links {
-    justify-content: flex-start;
-  }
-
-  .slop-leave kbd {
-    display: none;
-  }
-
-  .slop-wordmark {
-    font-size: 20px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slop-backdrop-row {
-    animation: none;
-  }
-}
-
-/* words on a filled button take the button's own text color, whoever wrote them, so they stay readable */
-.slop-zone .slop-button-primary :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
-  color: inherit !important;
-}
-
-/* the slop editor's premise in its own card (SlopDemo): the package's Slop-o-meter for that card alone (switch, pie,
-   tags), laid out around the card's note: the meter's parts join the card's grid */
+/* the slop editor's premise in its room (SlopDemo): the package's Slop-o-meter for that room alone (switch, pie,
+   tags), laid out around the room's note: the meter's parts join the box's grid */
 .slop-demo {
   display: grid;
   grid-template-columns: auto auto 1fr;
   grid-template-areas: "pie note note" "pie switch tags";
   align-items: center;
   gap: 8px 14px;
-  margin: 0 0 22px;
+  margin: 0 0 30px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--zone-text) 12%, transparent);
   border-radius: 12px;
@@ -1846,14 +1695,14 @@ html:has(.slop-meter[data-show="colors"]):not(.slop-on) :is(.rupture, .slop-zone
   width: 58px;
   height: 58px;
   margin-right: 2px;
-  transition: filter .2s;
+  transition: filter 0.2s;
 }
 
 .slop-demo:has(.slop-meter-btn[aria-pressed="false"]) .slop-pie {
-  filter: grayscale(1) brightness(.8);
+  filter: grayscale(1) brightness(0.8);
 }
 
-.slop-demo .slop-demo-note {
+.slop-zone .slop-demo .slop-demo-note {
   grid-area: note;
   margin: 0;
   font-size: 14px;
@@ -1876,30 +1725,100 @@ html:has(.slop-meter[data-show="colors"]):not(.slop-on) :is(.rupture, .slop-zone
 }
 
 .slop-demo .slop-key {
-  transition: color .2s;
+  transition: color 0.2s;
 }
 
-/* the card's own switch (slop-on or slop-off on the card, once flipped) wins over the page's, either way */
-.slop-card.slop-on .slop-ai { color: var(--ai) !important; }
-.slop-card.slop-on .slop-me { color: var(--mine) !important; }
-.slop-card.slop-on .slop-ok { color: var(--slop-ok) !important; }
-.slop-card.slop-on .slop-data { color: var(--data) !important; }
+/* the room's own switch (slop-on or slop-off on the room, once flipped) wins over the page's, either way */
+.slop-room.slop-on .slop-ai { color: var(--ai) !important; }
+.slop-room.slop-on .slop-me { color: var(--mine) !important; }
+.slop-room.slop-on .slop-ok { color: var(--slop-ok) !important; }
+.slop-room.slop-on .slop-data { color: var(--data) !important; }
 
-.slop-card.slop-off :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
+.slop-room.slop-off :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
   color: inherit !important;
 }
 
-/* a pointed-at tag (data-slop-only on the card): the package dims the other authors' words, but not the note's */
-.slop-card :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
-  transition: opacity .2s;
+/* a pointed-at tag (data-slop-only on the room): the package dims the other authors' words, but not the note's */
+.slop-room :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
+  transition: opacity 0.2s;
 }
 
-.slop-card[data-slop-only] .slop-demo :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
+.slop-room[data-slop-only] .slop-demo :is(.slop-ai, .slop-me, .slop-ok, .slop-data) {
   opacity: 1;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1000px) {
+  .slop-shelves {
+    --cols: 3;
+  }
+
+  .slop-shelf[data-n="3"] {
+    grid-column: 1 / -1;
+  }
+
+  .slop-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slop-work {
+    position: static;
+  }
+
+  .slop-topbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .slop-steps {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .slop-main {
+    padding: 24px 16px 120px;
+  }
+
+  .slop-topbar {
+    padding: 0 16px;
+  }
+
+  .slop-address {
+    display: none;
+  }
+
+  .slop-back {
+    width: auto;
+    padding: 0 12px;
+  }
+
+  .slop-shelves {
+    --cols: 2;
+    --gap: 12px;
+  }
+
+  .slop-shelf[data-n="2"] {
+    grid-column: 1 / -1;
+  }
+
+  .slop-room h1 {
+    font-size: 34px;
+  }
+
+  .slop-zone .slop-lede {
+    font-size: 18px;
+  }
+
+  .slop-next-room .slop-mini {
+    width: 96px;
+  }
+
   .slop-demo {
     align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slop-backdrop-row {
+    animation: none;
   }
 }

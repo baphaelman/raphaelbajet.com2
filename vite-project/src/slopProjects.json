@@ -19,8 +19,7 @@
             "visual": "video",
             "video": "/slop/kite-day.mp4",
             "poster": "/slop/kite-day-poster.jpg",
-            "audio": "/slop/kite-day.flac",
-            "thumb": "pitchlines"
+            "audio": "/slop/kite-day.flac"
         },
         {
             "id": "spotify-unwrapped",
@@ -40,8 +39,7 @@
             "imageLight": "/slop/spotify-unwrapped-light.jpg",
             "shot": {
                 "manual": "it shows Raphael's own listening history, which the live site only has once he loads his data"
-            },
-            "thumb": "streams"
+            }
         },
         {
             "id": "rhyme-xray",
@@ -60,13 +58,11 @@
             "image": "/slop/rhyme-xray.jpg",
             "shot": {
                 "manual": "a close-up of an eight-line verse in the X-ray, cropped by hand; the live app opens on a two-line example with the whole interface around it, and has no light theme to follow"
-            },
-            "thumb": "rhymes"
+            }
         },
         {
             "id": "games",
             "color": "#c9a227",
-            "thumb": "board",
             "items": [
                 {
                     "id": "paper-othello",
@@ -76,14 +72,14 @@
                     "imageLight": "/slop/othello-light.jpg",
                     "shot": {
                         "url": "/slop/play/othello/index.html"
-                    }
+                    },
+                    "keepsEscape": true
                 }
             ]
         },
         {
             "id": "airticles",
             "color": "#2f9e6b",
-            "thumb": "comma",
             "items": [
                 {
                     "id": "comma-pump",
@@ -112,7 +108,8 @@
                         "slop": true,
                         "still": true,
                         "ready": "[...document.querySelectorAll(\"*\")].some((e) => !e.children.length && /^Scramble \\d+: /.test(e.textContent))"
-                    }
+                    },
+                    "hero": "live"
                 },
                 {
                     "id": "everything-rhymes",
@@ -138,9 +135,65 @@
                     "shot": {
                         "url": "/slop/play/thin-forest.html",
                         "still": true
+                    },
+                    "slug": "thin-trees",
+                    "hero": "live"
+                },
+                {
+                    "id": "thick-forest",
+                    "slug": "thick-trees",
+                    "links": [],
+                    "href": "/slop/play/thick-forest.html",
+                    "image": "/slop/thick-forest.jpg",
+                    "imageLight": "/slop/thick-forest-light.jpg",
+                    "hero": "live",
+                    "shot": {
+                        "url": "/slop/play/thick-forest.html",
+                        "still": true
                     }
                 }
             ]
+        },
+        {
+            "id": "apex",
+            "color": "#6f9bea",
+            "links": [
+                {
+                    "href": "https://baphaelman.github.io/apex/",
+                    "icon": "web"
+                },
+                {
+                    "href": "https://github.com/baphaelman/apex",
+                    "icon": "github"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/apex.jpg",
+            "hero": "live",
+            "shot": {
+                "url": "https://baphaelman.github.io/apex/",
+                "ready": "document.readyState === \"complete\"",
+                "after": 4000
+            }
+        },
+        {
+            "id": "before-the-download",
+            "color": "#d0573c",
+            "links": [
+                {
+                    "href": "https://beforethedownload.org",
+                    "icon": "web"
+                },
+                {
+                    "href": "https://github.com/baphaelman/before-the-download",
+                    "icon": "github"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/before-the-download.jpg",
+            "shot": {
+                "url": "https://beforethedownload.org"
+            }
         },
         {
             "id": "good-first-token",
@@ -151,8 +204,7 @@
                     "icon": "github"
                 }
             ],
-            "visual": "prs",
-            "thumb": "pr"
+            "visual": "prs"
         },
         {
             "id": "slop-editor",
@@ -179,8 +231,22 @@
             "shot": {
                 "manual": "the slop editor's site with its Edit text panel open and a field being edited, which loading the page doesn't show"
             },
-            "thumb": "pie",
             "demo": true
+        },
+        {
+            "id": "lightbox",
+            "color": "#c98fb8",
+            "links": [
+                {
+                    "href": "https://github.com/baphaelman/lightbox-photos",
+                    "icon": "github"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/lightbox.jpg",
+            "shot": {
+                "manual": "the grid from the public repo (docs/screenshots/grid.jpg in lightbox-photos), stock photos only: the app runs on a Mac against its owner's own photo library"
+            }
         }
     ]
 }

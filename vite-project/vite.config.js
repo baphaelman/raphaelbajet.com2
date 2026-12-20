@@ -58,13 +58,13 @@ function slopEditor() {
       if (!editing) return
       // a link straight into the zone, under Vite's own
       server.httpServer?.once('listening', () => setTimeout(() => {
-        console.log(`  ➜  Slop Zone, with the slop editor: http://localhost:${server.httpServer.address().port}/#slop-zone\n`)
+        console.log(`  ➜  Slop Zone, with the slop editor: http://localhost:${server.httpServer.address().port}/slop\n`)
       }, 100))
       // the package's handshake: a GET answers "slop-editor", and a POST saves the whole text block
       server.middlewares.use('/__slop', (req, res) => {
-        // only the zone saves here. An AI-rticle (/slop/play/…) gets no editor (any answer but "slop-editor"): edit
-        // it with `npx slop-editor edit public/slop/play/<page>.html`
-        if (/^\/slop\//.test(new URL(req.headers.referer ?? '/', 'http://localhost').pathname)) {
+        // only the zone saves here (/slop, and its rooms at /slop/<room>). An AI-rticle (/slop/play/…) gets no editor
+        // (any answer but "slop-editor"): edit it with `npx slop-editor edit public/slop/play/<page>.html`
+        if (/^\/slop\/play\//.test(new URL(req.headers.referer ?? '/', 'http://localhost').pathname)) {
           if (req.method === 'POST') res.statusCode = 403
           res.end('not this page')
           return

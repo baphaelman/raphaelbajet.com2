@@ -1,19 +1,21 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import SlopZone from '/components/SlopZone.jsx';
+import { useLocation, useNavigate } from 'react-router-dom';
+import SlopZone, { ZONE, inZone } from '/components/SlopZone.jsx';
 import Backdrop from '/components/SlopBackdrop.jsx';
 import { PAD, crackShape, tearAt, tearReach, tearOutline, tearStrands, tearDrops, sealStep, turnedToSeal, TEAR_MS, SEAL_FROM, smoothstep } from '/components/slopCrack.js';
 import { gooRenderer } from '/components/slopGooGL.js';
 import Words from '/components/SlopWords.jsx';
-import Slop, { useSlop } from '/components/slop.js';
+import Slop, { useSlop, textAt } from '/components/slop.js';
 import { projects } from '/src/slopProjects.json';
 
 function toPolygon(points, dx = 0, dy = 0) {
     return `polygon(${points.map(([x, y]) => `${(x + dx).toFixed(1)}px ${(y + dy).toFixed(1)}px`).join(', ')})`;
 }
 
-// the zone has its own address, so Back leaves it and a link can open straight into it
-const ZONE_HASH = '#slop-zone';
+// the zone has its own address (/slop, and /slop/<room> for each room), so Back leaves it and a link can open
+// straight into it. Its address used to be /#slop-zone, which still opens it
+const OLD_HASH = '#slop-zone';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -24,14 +26,16 @@ const tearScale = () => Math.min(1.5, window.devicePixelRatio || 1);
 const HOVER_MS = 350;
 
 function SlopRupture() {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const inside = inZone(location.pathname) || location.hash === OLD_HASH;
     // closed -> opening -> open -> closing -> closed
-    const [phase, setPhase] = useState(() => (window.location.hash === ZONE_HASH ? 'open' : 'closed'));
+    const [phase, setPhase] = useState(() => (inside ? 'open' : 'closed'));
     const [hovered, setHovered] = useState(false);
     const [painted, setPainted] = useState(false);
     useSlop(); // the text is edited live by the slop editor, in `npm run edit`
 
     const wasOpened = useRef(false);
-    const pushedHash = useRef(false); // whether Back will take the zone's address off again
     // the ink: its canvas (in the crack, or over the screen while it's torn open), what draws it, and the shape it's
     // drawing (the crack's size when it was worked out, crackShape for that size)
     const ink = useRef({ canvas: null, renderer: null, size: null, shape: null });
@@ -91,45 +95,34 @@ function SlopRupture() {
         return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
     }
 
+    // the rupture's way in: the zone's address, remembering where it was opened from
     function open() {
         if (phase !== 'closed') return;
-        wasOpened.current = true;
-        window.history.pushState(null, '', ZONE_HASH);
-        pushedHash.current = true;
-        setPhase(canTear() ? 'opening' : 'open');
+        navigate(ZONE, { state: { from: location.pathname + location.search } });
     }
 
-    // seal the zone (the address has already lost its hash, or is about to)
-    function seal() {
-        if (phase === 'closed' || phase === 'closing') return;
-        setPhase(phase === 'opening' || canTear() ? 'closing' : 'closed');
-    }
-
-    // every way out goes through here: the Leave button, Esc, and Back (via popstate)
+    // the way out, from the Wall (its button top right, or Esc): Back, if that's where the zone was opened from
     function leave() {
-        if (pushedHash.current) {
-            window.history.back();
-        } else {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-            seal();
-        }
+        const from = location.state?.from;
+        if (from && !inZone(from.split('?')[0])) navigate(-1);
+        else navigate('/');
     }
 
-    useEffect(() => { // Back (or Forward) moves in and out of the zone
-        const handlePop = () => {
-            if (window.location.hash === ZONE_HASH) {
-                if (phase === 'closed') {
-                    pushedHash.current = false;
-                    setPhase('open');
-                }
-            } else {
-                pushedHash.current = false;
-                seal();
-            }
-        };
-        window.addEventListener('popstate', handlePop);
-        return () => window.removeEventListener('popstate', handlePop);
-    });
+    useEffect(() => { // an old link to the zone, /#slop-zone, is its address now
+        if (location.hash === OLD_HASH) navigate(ZONE, { replace: true });
+    }, [location.hash]);
+
+    // The address opens and seals the zone, however it changed: the rupture, a link, Back or Forward. It tears open
+    // from the crack, or seals back into it, when the crack is in sight
+    // (a seal under way finishes before it opens again)
+    useEffect(() => {
+        if (inside && phase === 'closed') {
+            wasOpened.current = true;
+            setPhase(canTear() ? 'opening' : 'open');
+        } else if (!inside && (phase === 'open' || phase === 'opening')) {
+            setPhase(phase === 'opening' || canTear() ? 'closing' : 'closed');
+        }
+    }, [inside, phase]);
 
     useLayoutEffect(() => { // tear the crack open onto the zone, or seal it back up
         if (phase !== 'opening' && phase !== 'closing') return;
@@ -258,12 +251,13 @@ function SlopRupture() {
         return () => window.removeEventListener('resize', place);
     }, []);
 
-    useEffect(() => { // focus moves into the zone, and back to the rupture once it's sealed
-        if (phase === 'open') leaveRef.current?.focus({ preventScroll: true });
+    useEffect(() => { // focus goes back to the rupture once it's sealed (inside, the zone moves it where the keys work)
         if (phase === 'closed' && wasOpened.current) buttonRef.current?.focus({ preventScroll: true });
     }, [phase]);
 
     const isOpen = phase !== 'closed';
+    // what readers see of the slop editor (picked in it): with colors, their switch turns the zone's colors off and on
+    const readersSee = textAt('_show') ?? 'nothing';
 
     useEffect(() => { // the rest of the site goes quiet while you're inside
         if (!isOpen) return;
@@ -304,6 +298,7 @@ function SlopRupture() {
                     <div
                         ref={zoneRef}
                         className={`slop-zone slop-zone-${phase}`}
+                        data-show={readersSee}
                         role="dialog"
                         aria-modal="true"
                         aria-label={Slop.words('intro.title')}

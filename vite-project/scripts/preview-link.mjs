@@ -2,7 +2,7 @@
 // of the commit you're on (up to 6 minutes) and prints where it is, so nobody has to dig it out of Vercel.
 //
 //   npm run preview-link                    the commit you're on (push it first)
-//   npm run preview-link /#slop-zone        …with a path or a hash on the end
+//   npm run preview-link /slop              …with a path or a hash on the end (the Slop Zone, or /slop/<room>)
 //   npm run preview-link -- --commit 74d1971 [PATH]    another commit, already pushed
 //
 // It prints two links when it can:

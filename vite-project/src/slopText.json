@@ -1,5 +1,5 @@
 {
-    "version": 88,
+    "version": 90,
     "rupture": {
         "title": [
             {
@@ -62,6 +62,31 @@
             },
             "{since}"
         ]
+    },
+    "ui": {
+        "leave": "Leave",
+        "allSlop": "All the slop",
+        "backToRoom": "Back to the room",
+        "openAlone": "Open it on its own",
+        "play": "Play it here",
+        "nextRoom": "Next room",
+        "rooms": "{n} rooms",
+        "oneRoom": "{n} room",
+        "agentHrs": "{hours} agent hrs",
+        "agentWork": "Agent work",
+        "perWeek": "Agent hours per week",
+        "noSessions": "No agent sessions on record for this one.",
+        "stats": {
+            "hours": "agent hours",
+            "hour": "agent hour",
+            "agents": "agents",
+            "agent": "agent",
+            "sessions": "sessions",
+            "session": "session",
+            "commits": "commits",
+            "commit": "commit",
+            "notInGit": "(not in git)"
+        }
     },
     "algorhythms": {
         "title": [
@@ -153,7 +178,19 @@
             {
                 "me": " "
             }
-        ]
+        ],
+        "sketch": {
+            "l1": [
+                {
+                    "data": "Kite Day"
+                }
+            ],
+            "l2": [
+                {
+                    "data": "0:12"
+                }
+            ]
+        }
     },
     "spotify-unwrapped": {
         "title": [
@@ -234,7 +271,19 @@
                 "me": "What the dashboard looks like, zoomed out, with my data"
             }
         ],
-        "imageAlt": "The dashboard: a period timeline above a grid of charts"
+        "imageAlt": "The dashboard: a period timeline above a grid of charts",
+        "sketch": {
+            "l1": [
+                {
+                    "data": "2019"
+                }
+            ],
+            "l2": [
+                {
+                    "data": "2026"
+                }
+            ]
+        }
     },
     "rhyme-xray": {
         "title": [
@@ -308,7 +357,19 @@
                 "me": "A preview: the page opens on the lines which incepted this project months ago. "
             }
         ],
-        "imageAlt": "Rhyme X-ray coloring the rhymes in eight lines by MF DOOM"
+        "imageAlt": "Rhyme X-ray coloring the rhymes in eight lines by MF DOOM",
+        "sketch": {
+            "l1": [
+                {
+                    "data": "1 2 3 4"
+                }
+            ],
+            "l2": [
+                {
+                    "data": "A B B C"
+                }
+            ]
+        }
     },
     "games": {
         "title": [
@@ -360,7 +421,19 @@
                 "p1": ""
             },
             "open": "Play",
-            "imageAlt": "The Paper Othello board, with the rules and bot panels"
+            "imageAlt": "The Paper Othello board, with the rules and bot panels",
+            "sketch": {
+                "l1": [
+                    {
+                        "data": "a b c d e f g h"
+                    }
+                ],
+                "l2": [
+                    {
+                        "data": "1 2 3 4 5 6 7 8"
+                    }
+                ]
+            }
         }
     },
     "airticles": {
@@ -411,7 +484,19 @@
                     "ok": "Read"
                 }
             ],
-            "imageAlt": "Twelve pure fifths spiraling past C, missing it by 23.5 cents"
+            "imageAlt": "Twelve pure fifths spiraling past C, missing it by 23.5 cents",
+            "sketch": {
+                "l1": [
+                    {
+                        "data": "C G D A E B F♯ C♯ G♯ D♯ A♯ F"
+                    }
+                ],
+                "l2": [
+                    {
+                        "data": "+23.5¢"
+                    }
+                ]
+            }
         },
         "single-cycles": {
             "title": [
@@ -462,7 +547,19 @@
                     "ok": "Read"
                 }
             ],
-            "imageAlt": "A 3D cube beside a ring of its twelve edges"
+            "imageAlt": "A 3D cube beside a ring of its twelve edges",
+            "sketch": {
+                "l1": [
+                    {
+                        "data": "1"
+                    },
+                    " cycle · ",
+                    {
+                        "data": "5"
+                    },
+                    " edges"
+                ]
+            }
         },
         "everything-rhymes": {
             "title": [
@@ -489,7 +586,13 @@
             },
             "link1": "Rhyme X-ray",
             "open": "Read",
-            "imageAlt": "MF DOOM's couplet with its rhymes colored by Rhyme X-ray"
+            "imageAlt": "MF DOOM's couplet with its rhymes colored by Rhyme X-ray",
+            "sketch": {
+                "l1": "start of the bar",
+                "l2": "end",
+                "l3": "real",
+                "l4": "chance"
+            }
         },
         "thin-forest": {
             "title": [
@@ -515,7 +618,120 @@
                 "p1": ""
             },
             "open": "Read",
-            "imageAlt": "A line of sight through a grid of trees, blocked by one √58 away"
+            "imageAlt": "A line of sight through a grid of trees, blocked by one √58 away",
+            "sketch": {
+                "l1": [
+                    {
+                        "data": "√58"
+                    }
+                ]
+            }
+        },
+        "thick-forest": {
+            "title": [
+                {
+                    "data": "Thick Trees"
+                }
+            ],
+            "when": [
+                {
+                    "data": "{when}"
+                }
+            ],
+            "tagline": "Give every tree some width: how far can you see?",
+            "what": {
+                "p1": "The sequel to Thin Trees. With trees of radius r, no line of sight gets past 1/r, proved in pictures with Minkowski's theorem."
+            },
+            "how": {
+                "p1": ""
+            },
+            "role": {
+                "p1": ""
+            },
+            "open": "Preview",
+            "imageAlt": "Lines of sight fanning out through thick trees",
+            "badge": "Preview",
+            "sketch": {
+                "l1": [
+                    {
+                        "data": "1/r"
+                    }
+                ],
+                "l2": [
+                    {
+                        "data": "r"
+                    }
+                ]
+            }
+        }
+    },
+    "apex": {
+        "title": [
+            {
+                "data": "Apex"
+            }
+        ],
+        "category": "Machines",
+        "when": [
+            {
+                "data": "{when}"
+            }
+        ],
+        "status": "Live",
+        "tagline": "A Wankel rotary engine, running, with no words until you ask",
+        "what": {
+            "p1": "One turn of a rotary engine: gas drawn in, squeezed, fired and pushed out. Hover any part for its name and a line on what it does."
+        },
+        "how": {
+            "p1": "Agents checked the geometry against a real engine (the two-lobed housing, the gears in mesh, the port timing) before drawing it. A fluid simulation moves the gas."
+        },
+        "role": {
+            "p1": ""
+        },
+        "link1": "Watch it",
+        "imageAlt": "The rotor mid-turn: cold intake on one side, burning gas on the other",
+        "link2": "Code",
+        "sketch": {
+            "l1": "in",
+            "l2": "out",
+            "l3": "spark"
+        }
+    },
+    "before-the-download": {
+        "title": [
+            {
+                "data": "Before the Download"
+            }
+        ],
+        "category": "Archives",
+        "when": [
+            {
+                "data": "{when}"
+            }
+        ],
+        "status": "Live",
+        "tagline": "A museum of software you could hold",
+        "what": {
+            "p1": "Programs that reached people on magazine barcodes, cassettes, records and TV signals, found and running again. Paper Programs, the first collection, lives here now.",
+            "p2": [
+                {
+                    "me": "Today, everything is digital; analog technologies are mediated by digital ones. But in the 80s it was the other way around; the computer was the new kid on the block, and it had to fit into an analog world."
+                }
+            ]
+        },
+        "how": {
+            "p1": "Agents search old scans, recover the programs from printed strips and audio, and keep the evidence behind every record."
+        },
+        "role": {
+            "p1": ""
+        },
+        "link1": "Visit",
+        "imageAlt": "The museum's front page: magazines and a cassette",
+        "link2": "Code",
+        "sketch": {
+            "l1": "magazine",
+            "l2": "cassette",
+            "l3": "card"
         }
     },
     "good-first-token": {
@@ -562,6 +778,19 @@
             "open": "Open",
             "merged": "Merged",
             "closed": "Closed"
+        },
+        "sketch": {
+            "l1": [
+                {
+                    "data": "#217"
+                }
+            ],
+            "l2": "open",
+            "l3": [
+                {
+                    "data": "main"
+                }
+            ]
         }
     },
     "slop-editor": {
@@ -685,7 +914,47 @@
             {
                 "ok": "The slop editor's demo page, with the editor open beside it"
             }
-        ]
+        ],
+        "sketch": {
+            "l1": [
+                {
+                    "data": "Edit text"
+                }
+            ],
+            "l2": "meter"
+        },
+        "link4": "Playground"
+    },
+    "lightbox": {
+        "title": [
+            {
+                "data": "Lightbox"
+            }
+        ],
+        "category": "Tools",
+        "when": [
+            {
+                "data": "{when}"
+            }
+        ],
+        "status": "On GitHub",
+        "tagline": "A keyboard-first photo organizer for the Mac, in the browser",
+        "what": {
+            "p1": "Rate, tag, crop and sort a photo library from the keyboard. Every star and tag is written into the photo files themselves, and scene and face suggestions are made on the Mac."
+        },
+        "how": {
+            "p1": "Made public on 2026-12-20 as a fresh repository after a security audit of the full history, with an independent review, and screenshots from stock photos only."
+        },
+        "role": {
+            "p1": ""
+        },
+        "link1": "Code",
+        "imageAlt": "The grid: one month of photos, with stars and the panel on the right",
+        "sketch": {
+            "l1": "beach",
+            "l2": "+ tag",
+            "l3": "stack"
+        }
     },
     "_show": "colors"
 }

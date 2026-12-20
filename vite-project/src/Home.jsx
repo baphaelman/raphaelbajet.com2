@@ -4,17 +4,24 @@ import SimplePortfolioCard from '../components/SimplePortfolioCard.jsx';
 import SlopRupture from '../components/SlopRupture.jsx';
 import portfolioText from '/public/portfolioText.js';
 
+// opened straight into the Slop Zone (/slop, a room's address, or the old /#slop-zone), the page under it is on
+// Projects, where the rupture is: leaving the zone seals it back up there
+const startsInZone = () => /^\/slop(\/|$)/.test(window.location.pathname) || window.location.hash === '#slop-zone';
+
 function Home() {
     // looks bad but needed for projects to open in the same tab
     const [marginTop, setMarginTop] = useState(() => {
+        if (startsInZone()) return -200;
         const saved = localStorage.getItem('marginTop');
         return saved !== null ? parseInt(saved, 10) : 0;
     });
     const [marginLeft, setMarginLeft] = useState(() => {
+        if (startsInZone()) return 0;
         const saved = localStorage.getItem('marginLeft');
         return saved !== null ? parseInt(saved, 10) : 0;
     });
     const [textMarginLeft, setTextMarginLeft] = useState(() => {
+        if (startsInZone()) return -80;
         const saved = localStorage.getItem('textMarginLeft');
         return saved !== null ? parseInt(saved, 10) : 0;
     });
@@ -243,7 +250,7 @@ function Home() {
                         data-number="1"
                     >
                         <img
-                            src="./downArrow.png"
+                            src="/downArrow.png"
                             className="button-image"
                             alt="Scroll Down"
                         />
@@ -253,7 +260,7 @@ function Home() {
             <div style={div2Style} id="div2" className="page">
                 <div className="profile-picture-div">
                     <img
-                        src="./suitPicture.png"
+                        src="/suitPicture.png"
                         alt="Raphaël Bajet"
                         className="profile-picture"
                     />
@@ -266,7 +273,7 @@ function Home() {
                 >
                     <h2 id="dogs-button-text">Me</h2>
                     <img
-                        src="./downArrow.png"
+                        src="/downArrow.png"
                         alt="Scroll Right"
                         id="dogs-button-arrow"
                     />
@@ -282,7 +289,7 @@ function Home() {
                     data-string="art"
                 >
                     <img
-                        src="./downArrow.png"
+                        src="/downArrow.png"
                         alt="Scroll Right"
                         id="art-button-arrow"
                     />
@@ -296,7 +303,7 @@ function Home() {
                 >
                     <h2 id="aboutme-button-text">Projects</h2>
                     <img
-                        src="./downArrow.png"
+                        src="/downArrow.png"
                         alt="Scroll Right"
                         id="aboutme-button-arrow"
                     />
@@ -310,7 +317,7 @@ function Home() {
                         data-number="0"
                     >
                         <img
-                            src="./downArrow.png"
+                            src="/downArrow.png"
                             className="button-image"
                             alt="Scroll Up"
                             style={{ pointerEvents: 'none' }}
@@ -329,7 +336,7 @@ function Home() {
                             style={projectsButtonStyle}
                         >
                             <img
-                                src="./downArrow.png"
+                                src="/downArrow.png"
                                 className="button-image"
                                 alt="Scroll Up"
                                 style={{ pointerEvents: 'none' }}
@@ -349,21 +356,21 @@ function Home() {
             <div className="page" style={meStyle}> {/* hererererererererererererere MEMEMEMEMEMEMEMEMEMEMEMEME */}
                 <div className="img-triple">
                     <button>
-                        <img src="./aboutme/mosaic.jpg" alt="About Me" />
+                        <img src="/aboutme/mosaic.jpg" alt="About Me" />
                         <div className="image-text">
                             <h1>Mosaic Session</h1>
                             <p>I like going to my local climbing gym, Mosaic Boulders</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./aboutme/heel_hook.jpg" alt="About Me" />
+                        <img src="/aboutme/heel_hook.jpg" alt="About Me" />
                         <div className="image-text">
                             <h1>Benchmark</h1>
                             <p>When I can, I go to Benchmark, a bit further away than Mosaic</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./aboutme/v3.jpg" alt="About Me" />
+                        <img src="/aboutme/v3.jpg" alt="About Me" />
                         <div className="image-text">
                             <h1>First V3</h1>
                             <p>After a few sessions, I finally got my first V3!</p>
@@ -372,21 +379,21 @@ function Home() {
                 </div>
                 <div className="img-triple">
                     <button>
-                        <img src="./aboutme/norcal.jpg" alt="About Me" />
+                        <img src="/aboutme/norcal.jpg" alt="About Me" />
                         <div className="image-text">
                             <h1>Norcal Nature</h1>
                             <p>Murrelet State Wilderness, during a road trip in June 2023</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./aboutme/henry_cowell.jpg" alt="About Me" />
+                        <img src="/aboutme/henry_cowell.jpg" alt="About Me" />
                         <div className="image-text">
                             <h1>Henry Cowell's Garden of Eden</h1>
                             <p>Even on the go, I like to keep my style sharp</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./aboutme/sunol.jpg" alt="About Me" />
+                        <img src="/aboutme/sunol.jpg" alt="About Me" />
                         <div className="image-text">
                             <h1>Sunol Regional Wilderness</h1>
                             <p>One of my favorite places to hike in the East Bay</p>
@@ -401,7 +408,7 @@ function Home() {
                         style={aboutMeButtonStyle}
                     >
                         <img
-                            src="./downArrow.png"
+                            src="/downArrow.png"
                             className="button-image"
                             alt="Scroll Up"
                             style={{ pointerEvents: 'none' }}
@@ -412,21 +419,21 @@ function Home() {
             <div id="art-page" className="page" style={artPageStyle}>
                 <div className="img-triple">
                     <button>
-                        <img src="./art/art_drop.jpg" alt="Art" id="art-1" />
+                        <img src="/art/art_drop.jpg" alt="Art" id="art-1" />
                         <div className="image-text">
                             <h1>Drop</h1>
                             <p>Hours of lokdown well spent</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./art/art_man.jpg" alt="Art" id="art-2" />
+                        <img src="/art/art_man.jpg" alt="Art" id="art-2" />
                         <div className="image-text">
                             <h1>Guy</h1>
                             <p>My favorite drawing</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./art/art_swirl.jpg" alt="Art" id="art-3" />
+                        <img src="/art/art_swirl.jpg" alt="Art" id="art-3" />
                         <div className="image-text">
                             <h1>Twirly</h1>
                             <p>Took hours, but I like the feeling it gives me</p>
@@ -435,21 +442,21 @@ function Home() {
                 </div>
                 <div className="img-triple">
                     <button>
-                        <img src="./art/art_blue1.jpg" alt="Art" id="art-4" />
+                        <img src="/art/art_blue1.jpg" alt="Art" id="art-4" />
                         <div className="image-text">
                             <h1>Pierre #1</h1>
                             <p>First in my series to Pierre</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./art/art_blue2.jpg" alt="Art" id="art-5" />
+                        <img src="/art/art_blue2.jpg" alt="Art" id="art-5" />
                         <div className="image-text">
                             <h1>Pierre #2</h1>
                             <p>Second in my series to Pierre</p>
                         </div>
                     </button>
                     <button>
-                        <img src="./art/art_blue3.jpg" alt="Art" id="art-6" />
+                        <img src="/art/art_blue3.jpg" alt="Art" id="art-6" />
                         <div className="image-text">
                             <h1>Pierre #3</h1>
                             <p>Final piece in my series to Pierre</p>
@@ -464,7 +471,7 @@ function Home() {
                         style={artButtonStyle}
                     >
                         <img
-                            src="./downArrow.png"
+                            src="/downArrow.png"
                             className="button-image"
                             alt="Scroll Right"
                             style={{ pointerEvents: 'none' }}

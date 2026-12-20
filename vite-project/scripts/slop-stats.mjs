@@ -1,6 +1,7 @@
-// Keeps src/slopStats.json up to date: each Slop Zone project's commits (from its git repo), the agents, sessions
-// and agent hours that went into it (from Claude Code's transcripts in ~/.claude/projects), the months it was worked
-// on (`from`, `to`: its commits and sessions), and the day any of that last changed (`updated`). The slop editor also
+// Keeps src/slopStats.json up to date: each Slop Zone project's commits (from its git repos), the agents, sessions
+// and agent hours that went into it (from Claude Code's transcripts in ~/.claude/projects), its agent hours week by
+// week (`weeks`: by the Monday each session started, for the bar in its room), the months it was worked on (`from`,
+// `to`: its commits and sessions), and the day any of that last changed (`updated`). The slop editor also
 // gets its latest version on npm, and Good First Token my PRs through it, from GitHub (`gh`). It runs before every commit
 // (.githooks/pre-commit) and `npm run dev`, or on its own with `npm run slop-stats`.
 //
@@ -24,9 +25,12 @@ const SITE = fileURLToPath(new URL('..', import.meta.url));
 // SLOP_RESCAN=1 places every transcript still on disk again, after PROJECTS changes
 const RESCAN = Boolean(env.SLOP_RESCAN);
 
-// Each project: what in a session's tool calls points at it, and where its commits are. Othello isn't in git. The
-// AI-rticles (`site`) are in this repo since 2026-11-24 (public/slop/play and articles/); The Comma Pump's earlier
-// commits are in its old repo. Good First Token is someone else's repo, so only my commits count
+// Each project: what in a session's tool calls points at it, and where its commits are (`repo`, or a list of them).
+// Othello isn't in git. The AI-rticles (`site`) are in this repo since 2026-11-24 (public/slop/play and articles/);
+// The Comma Pump's earlier commits are in its old repo. Good First Token is someone else's repo, so only my commits
+// count. Apex was first built in a T3 scratch folder, then moved to ~/Desktop/Coding/apex, and its public site is
+// cloned at studio/pages there. Every project here ships its numbers in the site's bundle: never add a private one
+// (BART), or one that isn't published (Borrowed Light)
 const PROJECTS = {
     'rhyme-xray': { paths: [/rhyme-xray/], repo: join(CODING, 'rhyme-xray-v2') },
     algorhythms: { paths: [/\/algorhythms\b/, /baphaelman\/algorhythms/], repo: join(homedir(), 'algorhythms') },
@@ -39,6 +43,13 @@ const PROJECTS = {
     'single-cycles': { paths: [/single-cycles/, /singleCycles/], site: 'single-cycles' },
     'everything-rhymes': { paths: [/everything-rhymes/], site: 'everything-rhymes' },
     'thin-forest': { paths: [/thin-forest/], site: 'thin-forest' },
+    'thick-forest': { paths: [/thick-forest/], site: 'thick-forest' },
+    apex: {
+        paths: [/Coding\/apex\b/, /baphaelman\/apex\b/, /baphaelman\.github\.io\/apex\b/, /2026-12-20-create-an-animation-of-a-43e3bc15/],
+        repo: [join(CODING, 'apex'), join(CODING, 'apex/studio/pages')],
+    },
+    'before-the-download': { paths: [/before-the-download/, /beforethedownload/], repo: join(homedir(), '.t3/projects/before-the-download/before-the-download') },
+    lightbox: { paths: [/Coding\/lightbox\b/, /lightbox-photos/], repo: join(CODING, 'lightbox') },
     'good-first-token': { paths: [/goodfirsttoken/], repo: join(CODING, 'oss/goodfirsttoken'), author: '@rapss-MacBook' },
     'slop-editor': { paths: [/Coding\/slop-editor\b/, /Coding\/slopometer\b/], repo: join(CODING, 'slop-editor') },
     // not in the zone, but their sessions shouldn't land in a project that is
@@ -159,7 +170,9 @@ const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], { encodin
 // each git history a project's commits are in, as `git log` arguments
 function histories(project) {
     const out = [];
-    if (project.repo && existsSync(project.repo)) out.push([project.repo, project.author ? ['--all', `--author=${project.author}`] : ['HEAD']]);
+    for (const repo of [project.repo ?? []].flat()) {
+        if (existsSync(repo)) out.push([repo, project.author ? ['--all', `--author=${project.author}`] : ['HEAD']]);
+    }
     if (project.site) out.push([SITE, ['HEAD', '--', `public/slop/play/${project.site}.html`, `articles/${project.site}`]]);
     return out;
 }
@@ -218,6 +231,21 @@ const before = readJson(STATS, { projects: {} });
 const sessions = await countSessions(readJson(SESSIONS, {}));
 const today = day(Date.now() / 1000);
 const prs = gftPrs();
+// the Monday of a day's week, 2026-11-26 → 2026-11-23
+function monday(date) {
+    const at = new Date(`${date}T00:00:00Z`);
+    at.setUTCDate(at.getUTCDate() - ((at.getUTCDay() + 6) % 7));
+    return at.toISOString().slice(0, 10);
+}
+// a project's agent hours, week by week: each agent's hours in the week its session started
+function weeks(id) {
+    const out = {};
+    Object.values(sessions).forEach((session) => session.started && session.agents.filter((agent) => agent.project === id).forEach((agent) => {
+        const week = monday(session.started);
+        out[week] = (out[week] ?? 0) + agent.hours;
+    }));
+    return Object.fromEntries(Object.entries(out).sort().map(([week, hours]) => [week, Math.round(hours * 10) / 10]).filter(([, hours]) => hours > 0));
+}
 const extra = { 'slop-editor': await release(), 'good-first-token': prs && { prs } };
 const projects = {};
 const agents = Object.values(sessions).flatMap((session) => session.agents);
@@ -235,8 +263,10 @@ Object.entries(PROJECTS).forEach(([id, project]) => {
         to: days.at(-1)?.slice(0, 7) ?? was.to ?? null,
         ...(id in extra ? extra[id] ?? Object.fromEntries(Object.entries(was).filter(([key]) => ['version', 'released', 'prs'].includes(key))) : {}), // offline: the last ones
     };
+    // the weeks only add up what the counts already say, so they don't move `updated` on their own
     const { updated, ...last } = was;
-    projects[id] = { ...counts, updated: JSON.stringify(counts) === JSON.stringify(last) ? updated ?? before.updated ?? today : today };
+    delete last.weeks;
+    projects[id] = { ...counts, weeks: weeks(id), updated: JSON.stringify(counts) === JSON.stringify(last) ? updated ?? before.updated ?? today : today };
 });
 
 writeFileSync(SESSIONS, JSON.stringify(sessions, null, 4) + '\n');

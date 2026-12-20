@@ -15,7 +15,7 @@ opens the zone with the slop editor's **Edit text** button, which saves into `sl
 
 ## Screenshots
 
-The pictures on the Slop Zone's cards and tiles are in `vite-project/public/slop/` (a dark one, and a `-light` one). Each card or item in `slopProjects.json` says how its picture is taken (its `shot`: the page to open, and how to wait for it), or why it's taken by hand (`manual`).
+The screenshots in the Slop Zone's rooms are in `vite-project/public/slop/` (a dark one, and a `-light` one where the page has a light theme). Each project or item in `slopProjects.json` says how its picture is taken (its `shot`: the page to open, and how to wait for it), or why it's taken by hand (`manual`). The drawings on the zone's Wall are code, in `vite-project/components/SlopSketch.jsx`.
 
 ```sh
 cd vite-project && npm run slop-shots              # retake them all
@@ -30,7 +30,7 @@ Vercel builds every branch pushed to GitHub. After pushing:
 
 ```sh
 cd vite-project && npm run preview-link              # waits for the build, prints its link
-cd vite-project && npm run preview-link /#slop-zone  # the same, straight to the Slop Zone
+cd vite-project && npm run preview-link /slop       # the same, straight to the Slop Zone (or /slop/<room>)
 ```
 
 It prints this commit's own link, and the branch's link (which always shows its latest push) when Vercel has one. They open in a browser logged in to Vercel.

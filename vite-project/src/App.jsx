@@ -11,7 +11,11 @@ function App() {
     return (
         <Router>
 			<Routes>
-				<Route path="/" element={<Home />} />
+				{/* the Slop Zone opens over the home page, at /slop and each of its rooms (/slop/<room>): one Home for all
+				    of them, so moving in and out of the zone keeps the page under it as it was */}
+				<Route path="/" element={<Home />}>
+					<Route path="slop/*" element={null} />
+				</Route>
                 {articles.map((article) => (
                     <Route
                         key={article.key}
