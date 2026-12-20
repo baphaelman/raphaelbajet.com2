@@ -10683,7 +10683,7 @@
     "c4f84cd2-7318-40d5-bf31-4d746079c5ad": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 78112859,
+        "bytes": 78139005,
         "agents": [
             {
                 "project": "slop-zone",
@@ -10695,7 +10695,7 @@
             },
             {
                 "project": "slop-zone",
-                "hours": 0.586
+                "hours": 0.595
             },
             {
                 "project": "slop-zone",
@@ -10883,22 +10883,22 @@
     "e6211324-e232-4217-95ff-60d80c2abbd3": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 1082495,
+        "bytes": 1124339,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 0.396
+                "hours": 0.404
             }
         ]
     },
     "ab7288c9-9a3a-48a2-9888-0f4808499b94": {
         "project": "unknown",
         "started": "2026-12-20",
-        "bytes": 10752611,
+        "bytes": 10761975,
         "agents": [
             {
                 "project": "unknown",
-                "hours": 0.74
+                "hours": 0.753
             },
             {
                 "project": "unknown",
