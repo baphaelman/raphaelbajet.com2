@@ -76,8 +76,8 @@
         },
         "good-first-token": {
             "commits": 28,
-            "agents": 102,
-            "sessions": 87,
+            "agents": 103,
+            "sessions": 88,
             "hours": 24.2,
             "from": "2026-11",
             "to": "2026-12",
@@ -204,7 +204,7 @@
             "commits": null,
             "agents": 28,
             "sessions": 25,
-            "hours": 17.6,
+            "hours": 17.8,
             "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"

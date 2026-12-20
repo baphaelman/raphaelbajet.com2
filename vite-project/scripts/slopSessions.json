@@ -10595,7 +10595,7 @@
     "b3494f49-16fd-476e-9432-f044db90a2aa": {
         "project": "spotify-unwrapped",
         "started": "2026-12-17",
-        "bytes": 2725212,
+        "bytes": 2726287,
         "agents": [
             {
                 "project": "spotify-unwrapped",
@@ -10683,11 +10683,11 @@
     "c4f84cd2-7318-40d5-bf31-4d746079c5ad": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 56096650,
+        "bytes": 61582678,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 1.516
+                "hours": 1.72
             },
             {
                 "project": "slop-zone",
@@ -10839,6 +10839,17 @@
             {
                 "project": "unknown",
                 "hours": 0.315
+            }
+        ]
+    },
+    "e9220a8e-14ab-4c38-a55f-083705ef85a8": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "bytes": 539681,
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.002
             }
         ]
     }
