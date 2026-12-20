@@ -6,7 +6,7 @@ Moved here from `~/Desktop/Coding/AIrticles` on 2026-11-24 (`comma-pump` was `tu
 
 ## Every article tracks who wrote its words (new articles too)
 
-This is the **slop editor** (the `slop-editor` package on npm; its repo is `~/Desktop/Coding/slopometer/`, installed as the `slop-editor` plugin). Its skill (`slop-editor`) has the full rules for writing text, and its README and ARCHITECTURE.md have the reference.
+This is the **slop editor** (the `slop-editor` package on npm; its repo is `~/Desktop/Coding/slop-editor/`, installed as the `slop-editor` plugin). Its skill (`slop-editor`) has the full rules for writing text, and its README and ARCHITECTURE.md have the reference.
 
 - **Every article links `/slop/slop.css` and `/slop/slop.js`.** `vite.config.js` serves those from the installed package (`node_modules/slop-editor`), and the build writes them to `dist/slop/`, so `npm update slop-editor` updates every article. Never copy the code into an article. Change the editor in its own repo, release it, then update the package here.
 - **A new article:** `public/slop/play/<name>.html` with the two links (copy them from an existing article), a `slop-text` block, and a folder `articles/<name>/` with its CLAUDE.md. Then follow the skill's setup steps.

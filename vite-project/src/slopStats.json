@@ -22,9 +22,9 @@
         },
         "spotify-unwrapped": {
             "commits": 805,
-            "agents": 228,
-            "sessions": 206,
-            "hours": 127.1,
+            "agents": 232,
+            "sessions": 207,
+            "hours": 128.2,
             "from": "2026-10",
             "to": "2026-12",
             "updated": "2026-12-20"
@@ -202,9 +202,9 @@
         },
         "slop-zone": {
             "commits": null,
-            "agents": 28,
-            "sessions": 25,
-            "hours": 18,
+            "agents": 32,
+            "sessions": 27,
+            "hours": 20.6,
             "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"

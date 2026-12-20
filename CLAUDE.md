@@ -34,7 +34,7 @@ Every word the Slop Zone shows lives in `vite-project/src/slopText.json`, in the
   - **Before the Download** (Archives): https://beforethedownload.org, which replaced Paper Programs (its old site redirects there), so the saved Galleries/Paper Programs card is out of date.
   - **Thick Trees** (AI-rticles): the draft whose preview is live at /slop/play/thick-forest.html.
   - **Lightbox** (Tools): private photo organizer. Raphael wants it made public (2026-12-20), with heavy scrutiny on security; that runs in a Lightbox thread. Show it once it's public.
-  - Not placed: Spare Tokens (draft post), Idea Archeologist (local research), Claude Charity (could be a line in Good First Token's room). Trivia was turned down (2026-11-23).
+  - Not placed: Idea Archeologist (local research), Claude Charity (could be a line in Good First Token's room). Trivia was turned down (2026-11-23).
 
 ## AI-rticles
 

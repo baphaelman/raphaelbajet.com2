@@ -10683,15 +10683,19 @@
     "c4f84cd2-7318-40d5-bf31-4d746079c5ad": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 61654586,
+        "bytes": 78112859,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 1.908
+                "hours": 2.422
             },
             {
                 "project": "slop-zone",
                 "hours": 0.069
+            },
+            {
+                "project": "slop-zone",
+                "hours": 0.586
             },
             {
                 "project": "slop-zone",
@@ -10850,6 +10854,70 @@
             {
                 "project": "good-first-token",
                 "hours": 0.002
+            }
+        ]
+    },
+    "e49d44a8-31cd-4481-9aab-96cd9f1d4d9a": {
+        "project": "spotify-unwrapped",
+        "started": "2026-12-20",
+        "bytes": 3194944,
+        "agents": [
+            {
+                "project": "spotify-unwrapped",
+                "hours": 1.057
+            },
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.006
+            },
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.008
+            },
+            {
+                "project": "spotify-unwrapped",
+                "hours": 0.033
+            }
+        ]
+    },
+    "e6211324-e232-4217-95ff-60d80c2abbd3": {
+        "project": "slop-zone",
+        "started": "2026-12-20",
+        "bytes": 1082495,
+        "agents": [
+            {
+                "project": "slop-zone",
+                "hours": 0.396
+            }
+        ]
+    },
+    "ab7288c9-9a3a-48a2-9888-0f4808499b94": {
+        "project": "unknown",
+        "started": "2026-12-20",
+        "bytes": 10752611,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.74
+            },
+            {
+                "project": "unknown",
+                "hours": 0.015
+            }
+        ]
+    },
+    "ec2d3e73-c013-4805-836a-5f232f4c74fa": {
+        "project": "slop-zone",
+        "started": "2026-12-20",
+        "bytes": 11593124,
+        "agents": [
+            {
+                "project": "slop-zone",
+                "hours": 0.901
+            },
+            {
+                "project": "slop-zone",
+                "hours": 0.178
             }
         ]
     }
