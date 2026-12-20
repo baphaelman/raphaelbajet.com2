@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Slop Zone: Rooms (mockup)</title>
+<style>
+:root {
+  --slop: #BA89FF;
+  --ok: #5ccf9c;
+  --amber: #e6b45c;
+  --page: #0a0c0e;
+  --surface: #101316;
+  --surface-2: #161a1e;
+  --text: #eceeed;
+  --body: #c9cecc;
+  --secondary: #a3a9ad;
+  --muted: #6b7278;
+  --axis: #2a2f34;
+  --border: rgba(255, 255, 255, 0.07);
+  --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --top: 64px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--body); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+/* who wrote it */
+.me { color: var(--text); }
+.ai { color: var(--slop); }
+.ok { color: var(--ok); }
+.data { color: var(--amber); }
+.quiet { --text: var(--secondary); --slop: color-mix(in srgb, #BA89FF 72%, #6b7278); }
+.quiet .me { color: var(--secondary); }
+[data-t] a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* the phrases behind the zone */
+.backdrop { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  font: 13px/26px var(--mono); color: color-mix(in srgb, var(--slop) 9%, transparent); white-space: nowrap; }
+.backdrop div { transform: translateX(var(--x)); }
+
+/* the top bar: nothing in it moves between the wall, a room and playing */
+.topbar { position: fixed; inset: 0 0 auto; height: var(--top); z-index: 20; display: grid;
+  grid-template-columns: 1fr minmax(0, 560px) 1fr; align-items: center; gap: 16px; padding: 0 28px;
+  background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.wordmark { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--text); text-shadow: 0 0 18px rgba(186,137,255,.35); white-space: nowrap; cursor: pointer; }
+.address { font: 12px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.address b { color: var(--secondary); font-weight: 500; }
+.address a { color: var(--secondary); text-decoration: none; }
+.address a:hover { color: var(--text); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; visibility: hidden; }
+.room-on .steps, .play-on .steps { visibility: visible; }
+.step { --c: var(--secondary); display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 6px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); background: color-mix(in srgb, var(--c) 6%, var(--surface)); color: var(--secondary); font-size: 13px; cursor: pointer; min-width: 0; }
+.step .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.step .t::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--c); flex: none; }
+.step.next .t { flex-direction: row-reverse; }
+/* a room's doodle, small: on the steps to the rooms either side, and on the next room's card */
+.mini { flex: none; width: 60px; }
+.mini .shot { border-radius: 6px; }
+.mini .labels, .mini .badge { display: none; }
+.next-room .mini { width: 150px; }
+.step.next { justify-content: flex-end; text-align: right; }
+.step:hover { color: var(--text); border-color: var(--c); }
+.step kbd, .back kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--axis); border-radius: 5px; padding: 1px 5px; flex: none; }
+.back { justify-self: end; width: 230px; height: 38px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  border-radius: 10px; border: 1px solid color-mix(in srgb, var(--slop) 55%, transparent); background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slop) 14%, transparent); cursor: pointer; font-size: 13px; color: var(--text); }
+
+main { position: relative; z-index: 1; padding: calc(var(--top) + 40px) 28px 120px; }
+.view { max-width: 1240px; margin: 0 auto; }
+[hidden] { display: none !important; }
+
+/* the intro: Raphael's own words, as on the zone today */
+.intro { max-width: 780px; margin-bottom: 44px; }
+.intro p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; }
+.intro .key { font-size: 15px; }
+.meter { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--secondary); }
+.meter i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.pie { width: 20px; height: 20px; border-radius: 50%; }
+
+.kind { display: flex; align-items: baseline; gap: 12px; margin: 48px 0 16px; }
+.kind h2 { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); font-weight: 600; }
+.kind span { font-size: 13px; color: var(--muted); }
+
+/* a picture of a room: its screenshot, its clip's poster, or its pull requests */
+.shot { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
+.shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prs-art { position: absolute; inset: 0; padding: 18px 20px; font: 12px/2 var(--mono); color: var(--secondary); overflow: hidden;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%), var(--surface-2); }
+.prs-art div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prs-art b { font-weight: 500; color: var(--c); margin-right: 10px; }
+
+/* Front 1: the wall */
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); row-gap: 44px; }
+.shelf { display: grid; grid-template-columns: subgrid; row-gap: 24px; align-content: start; }
+.shelf .kind { grid-column: 1 / -1; margin: 0 0 -10px; }
+#wall { --cols: 4; --gap: 18px; --name: 16px; --line: 13.5px; }
+#wall.size-5 { --cols: 5; --gap: 16px; --name: 15px; --line: 13px; }
+#wall.size-6 { --cols: 6; --gap: 14px; --name: 14px; --line: 12.5px; }
+.tile { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; outline: none; }
+.tile .shot { transition: box-shadow .15s; }
+.tile .name { display: flex; align-items: center; gap: 8px; margin: 11px 2px 3px; font-size: var(--name); font-weight: 650; color: var(--text); }
+.tab { width: 4px; height: 16px; border-radius: 2px; background: var(--c); flex: none; }
+.tile .line { margin: 0 2px; font-size: var(--line); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile .meta, .row .meta, .feature .meta { margin: 6px 2px 0; font-size: 12.5px; color: var(--muted); }
+.tile .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sel .shot, .tile:hover .shot { box-shadow: 0 0 0 2px var(--c), 0 18px 40px -18px var(--c); }
+
+/* Front 2: the index */
+.index { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 48px; align-items: start; }
+.rows .kind { margin: 28px 0 8px; }
+.rows .kind:first-child { margin-top: 0; }
+.row { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; height: 58px;
+  padding: 0 14px; border: 1px solid transparent; border-radius: 10px; background: none; text-align: left; cursor: pointer; outline: none; }
+.row .tab { height: 26px; }
+.row .t { min-width: 0; }
+.row .t b { display: block; font-weight: 600; color: var(--text); font-size: 15px; }
+.row .t span { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .h { font: 12px var(--mono); color: var(--muted); }
+.row.sel, .row:hover { background: var(--surface); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.preview { position: sticky; top: calc(var(--top) + 40px); }
+.preview h3 { margin: 22px 0 6px; font-size: 30px; letter-spacing: -0.02em; color: var(--text); }
+.preview .lede { font-size: 17px; margin: 0 0 14px; }
+.preview .p { margin: 0 0 18px; }
+.open-hint { display: inline-flex; gap: 10px; align-items: center; font-size: 13px; color: var(--secondary); }
+.open-hint kbd { font: 11px var(--mono); border: 1px solid var(--axis); border-radius: 5px; padding: 1px 6px; color: var(--muted); }
+
+/* Front 3: the magazine */
+.feature { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 44px; align-items: center; width: 100%;
+  padding: 26px 0; border: 0; border-top: 1px solid var(--border); background: none; text-align: left; cursor: pointer; outline: none; }
+.feature.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
+.feature.flip .shot { order: 2; }
+.feature .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--c); font-weight: 600; }
+.feature h3 { margin: 6px 0 8px; font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); }
+.feature .lede { font-size: 18px; line-height: 1.5; margin: 0 0 12px; }
+.feature .p { margin: 0; font-size: 15px; }
+.feature.sel .shot, .feature:hover .shot { box-shadow: 0 0 0 2px var(--c), 0 24px 60px -24px var(--c); }
+
+/* a room */
+.room { max-width: 1120px; }
+.room .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--c); font-weight: 600; }
+.room h1 { margin: 8px 0 10px; font-size: 48px; line-height: 1.08; letter-spacing: -0.03em; color: var(--text); }
+.room .lede { font-size: 21px; line-height: 1.45; margin: 0 0 14px; max-width: 820px; }
+.room .sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; min-height: 40px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--c); border-color: var(--c); color: #0a0c0e; font-weight: 650; }
+.btn kbd { font: 11px var(--mono); opacity: .7; border: 1px solid currentColor; border-radius: 5px; padding: 0 5px; }
+.hero { margin: 0 0 40px; }
+.hero .shot { border-radius: 14px; }
+.hero figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.playable { cursor: pointer; }
+.playable:hover .shot { box-shadow: 0 0 0 2px var(--c); }
+.prs-block { list-style: none; margin: 0; padding: 8px 0; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+.prs-block li { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 10px 20px; font-size: 14px; border-top: 1px solid var(--border); }
+.prs-block li:first-child { border-top: 0; }
+.prs-block .state { font: 12px var(--mono); color: var(--ok); }
+.prs-block .state.open { color: var(--slop); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; align-items: start; }
+.story h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 15px; font-weight: 650; }
+.story h4::before { content: ''; width: 3px; height: 16px; border-radius: 2px; background: var(--c); }
+.story section { margin-bottom: 30px; }
+.story p { margin: 0 0 12px; font-size: 16.5px; line-height: 1.65; }
+.work { position: sticky; top: calc(var(--top) + 24px); padding: 22px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.work h4 { margin: 0 0 16px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); font-weight: 600; }
+.nums { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-bottom: 20px; }
+.nums b { display: block; font: 600 26px/1.1 var(--mono); color: var(--amber); letter-spacing: -0.02em; }
+.nums span { font-size: 12px; color: var(--muted); }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; border-bottom: 1px solid var(--axis); }
+.bars div { flex: 1; background: var(--c); border-radius: 3px 3px 0 0; min-height: 1px; opacity: .85; }
+.bars div.zero { background: var(--axis); min-height: 2px; }
+.ticks { position: relative; height: 16px; font: 11px var(--mono); color: var(--muted); margin-top: 6px; }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.work .since { margin-top: 14px; font-size: 12px; color: var(--muted); }
+.work .note { font-size: 13px; color: var(--muted); }
+.next-room { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding: 22px 24px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer; width: 100%; text-align: left; }
+.next-room small { display: block; color: var(--muted); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.next-room b { font-size: 20px; color: var(--text); }
+.next-room { gap: 20px; border-color: color-mix(in srgb, var(--c) 35%, transparent); }
+.next-room:hover { border-color: var(--c); }
+.nr-text { flex: 1; min-width: 0; }
+.nr-line { display: block; margin-top: 2px; font-size: 14px; }
+
+/* playing a room's page inside the zone */
+.play { position: fixed; inset: var(--top) 0 0; z-index: 15; background: #000; }
+.play iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+
+.hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; display: flex; gap: 14px; align-items: center;
+  padding: 8px 14px; border-radius: 999px; background: rgba(16,19,22,.92); border: 1px solid var(--axis); font: 12px var(--mono); color: var(--secondary); white-space: nowrap; }
+.hint b { color: var(--slop); font-weight: 600; }
+.hint kbd { color: var(--text); }
+.toast { position: fixed; left: 50%; top: calc(var(--top) + 16px); transform: translateX(-50%); z-index: 40; padding: 10px 16px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--axis); color: var(--text); font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+
+
+/* thumbnails */
+.thumbwrap { position: relative; }
+.badge { position: absolute; top: 8px; left: 8px; z-index: 4; padding: 2px 8px; border-radius: 999px; font: 600 10.5px var(--mono); letter-spacing: .04em;
+  text-transform: uppercase; color: var(--text); background: rgba(10,12,14,.82); border: 1px dashed color-mix(in srgb, var(--c) 70%, #6b7278); }
+.thumb { container-type: inline-size; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.thumb::after { content: ''; position: absolute; inset: 0; background-image: var(--grain); opacity: .08; mix-blend-mode: overlay; pointer-events: none; z-index: 3; }
+.sketch { background: radial-gradient(130% 120% at 15% 0%, color-mix(in srgb, var(--c) 8%, #15181b), #0f1214 75%); }
+.sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pen { --pencil: #cfc8b8; fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pen.ghost { opacity: .3; }
+.pen .thick { stroke-width: 2.4; }
+.pen .n { stroke: var(--pencil); stroke-width: 1.1; opacity: .8; }
+.pen .ok { stroke: #5ccf9c; }
+.pen .faint { stroke: #4a5259; stroke-width: .8; }
+.pen .faint-strong { stroke: #6b737a; stroke-width: 1.1; }
+.pen .fill { fill: var(--c); stroke: none; }
+.pen .nfill { fill: var(--pencil); stroke: none; opacity: .75; }
+.pen .nfill-dim { fill: #59626a; stroke: none; }
+.pen .ring { fill: none; stroke: var(--c); stroke-width: 1; }
+.pen .ring-strong { fill: #0f1214; stroke: var(--c); stroke-width: 1.6; }
+.pen .wash { fill: color-mix(in srgb, var(--c) 42%, transparent); stroke: none; }
+.pen .wash-2 { fill: color-mix(in srgb, var(--c) 24%, transparent); stroke: none; }
+.pen .wash-3 { fill: color-mix(in srgb, var(--c) 12%, transparent); stroke: none; }
+.pen .n.wash, .pen .n.wash-2, .pen .n.wash-3 { stroke: var(--pencil); }
+.pen .ok-wash { fill: color-mix(in srgb, #5ccf9c 40%, transparent); stroke: none; }
+.pen .ghost-box { fill: none; stroke: #6b737a; stroke-width: .9; stroke-dasharray: 1.5 1.5; }
+.pen .pill-on { fill: color-mix(in srgb, var(--c) 45%, transparent); stroke: var(--c); stroke-width: 1; }
+.labels text { font: 500 5.4px var(--mono); fill: #9aa1a6; letter-spacing: .02em; }
+.labels .hot { fill: var(--c); font-weight: 700; }
+.labels .tag { fill: var(--c); }
+.labels .pill { fill: #0f1214; stroke: var(--c); stroke-width: .8; }
+.detail { background: #0a0c0e; isolation: isolate; }
+.detail img { position: absolute; max-width: none; height: auto !important; filter: saturate(var(--color, .85)); }
+.detail::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--c); mix-blend-mode: color; opacity: var(--tint, .25); pointer-events: none; }
+.prs-detail div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 9%;
+  font: 500 clamp(9px, 5.2cqw, 14px)/1.3 var(--mono); color: var(--body); }
+.prs-detail span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prs-detail i { font-style: normal; color: #5ccf9c; }
+.prs-detail i.open { color: var(--slop); }
+.tuner { position: fixed; right: 20px; bottom: 70px; z-index: 30; width: 300px; padding: 14px 16px; border-radius: 12px; background: rgba(16,19,22,.96);
+  border: 1px solid var(--axis); font-size: 12.5px; color: var(--secondary); }
+.tuner > b { display: block; margin-bottom: 10px; color: var(--text); font-weight: 600; }
+.tuner div { display: grid; grid-template-columns: 1fr 70px 34px; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 6px; }
+.tuner div.on { background: var(--surface-2); color: var(--text); outline: 1px solid color-mix(in srgb, var(--slop) 50%, transparent); }
+.tuner i { height: 4px; border-radius: 2px; background: var(--axis); overflow: hidden; }
+.tuner em { display: block; height: 100%; background: var(--slop); }
+.tuner code { font: 11px var(--mono); text-align: right; }
+.tuner small { display: block; margin-top: 8px; font: 11px var(--mono); color: var(--muted); }
+
+@media (max-width: 1000px) {
+  #wall, #wall.size-5, #wall.size-6 { --cols: 3; }
+  .index, .body { grid-template-columns: 1fr; }
+  .preview, .work { position: static; }
+  .feature, .feature.flip { grid-template-columns: 1fr; gap: 16px; }
+  .feature.flip .shot { order: 0; }
+  .topbar { grid-template-columns: 1fr auto; }
+  .steps { display: none; }
+}
+@media (max-width: 620px) {
+  main { padding: calc(var(--top) + 24px) 16px 120px; }
+  .topbar { padding: 0 16px; }
+  .address { display: none; }
+  .back { width: auto; padding: 0 12px; }
+  #wall, #wall.size-5, #wall.size-6 { --cols: 2; --gap: 12px; }
+  .room h1 { font-size: 34px; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough-a"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+  <filter id="rough-b"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="wordmark" data-go="wall">The Slop Zone</span>
+    <span class="address"></span>
+  </div>
+  <div class="steps">
+    <button class="step prev"><kbd>←</kbd><span class="mini"></span><span class="t"></span></button>
+    <button class="step next"><span class="t"></span><span class="mini"></span><kbd>→</kbd></button>
+  </div>
+  <button class="back"></button>
+</header>
+
+<main>
+  <div class="view" id="wall"></div>
+  <div class="view room" id="room" hidden></div>
+</main>
+<div class="play" hidden><iframe title="Playing"></iframe></div>
+
+<div class="hint"></div>
+<div class="toast"></div>
+<div class="tuner" hidden></div>
+
+<script>
+const DATA = /*DATA*/null;
+const LIVE = 'https://www.raphaelbajet.com';
+const FRONTS = ['Wall'];
+const SIZES = [4]; // pictures across on a wide screen: Raphael picked 4 (2026-12-20)
+const SLUGS = { 'thin-forest': 'thin-trees' };
+
+// ---- the zone's words, by path, in the slop editor's format
+const get = (path) => path.split('.').reduce((at, key) => (at == null ? undefined : at[key]), DATA.text);
+const pieces = (t) => (t == null ? [] : typeof t === 'string' ? [{ a: 'ai', t }]
+  : Array.isArray(t) ? t.map((p) => (typeof p === 'string' ? { a: 'ai', t: p } : 'me' in p ? { a: 'me', t: p.me } : 'ok' in p ? { a: 'ok', t: p.ok } : { a: 'data', t: p.data ?? '' }))
+  : []);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
+function words(path, vars = {}) {
+  return pieces(get(path)).map(({ a, t }) => {
+    const filled = esc(t).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? `<span class="data">${esc(String(vars[k]))}</span>` : m));
+    return `<span class="${a}">${inline(filled)}</span>`;
+  }).join('');
+}
+const plain = (path) => pieces(get(path)).map((p) => p.t).join('');
+const written = (path) => plain(path).trim() !== '';
+const paragraphs = (path, vars) => words(path, vars).split(/\n\s*\n/).map((p) => p.replace(/\n/g, '<br>'));
+
+// ---- facts, as the zone fills them in
+const asDay = (d) => d && new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const asMonth = (m) => new Date(`${m}-01`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+function facts(id) {
+  const c = DATA.stats.projects[id];
+  if (!c) return {};
+  const many = c.prs?.length;
+  return {
+    when: c.from && (c.from === c.to ? asMonth(c.from) : `${c.from.slice(0, 4) === c.to.slice(0, 4) ? asMonth(c.from).split(' ')[0] : asMonth(c.from)} – ${asMonth(c.to)}`),
+    since: asDay(c.updated), version: c.version, released: asDay(c.released),
+    prs: c.prs && `${many} PR${many === 1 ? '' : 's'}`,
+    merged: c.prs?.filter((pr) => pr.state === 'merged').length,
+  };
+}
+
+// ---- every room, in the zone's order, with the kind it's shelved under
+const rooms = [];
+for (const p of DATA.projects) {
+  const list = p.items ? p.items.map((item) => ({ entry: item, base: `${p.id}.${item.id}`, kind: plain(`${p.id}.title`), color: item.color ?? p.color }))
+    : [{ entry: p, base: p.id, kind: plain(`${p.id}.category`), color: p.color }];
+  for (const r of list) {
+    const e = r.entry;
+    const web = e.play ?? e.href ?? e.links?.find((l) => l.icon === 'web')?.href;
+    rooms.push({ ...r, id: e.id, slug: SLUGS[e.id] ?? e.id, coming: e.coming, play: web && (web.startsWith('/') ? LIVE + web : web) });
+  }
+}
+const kinds = [...new Set(rooms.map((r) => r.kind))];
+const hours = (r) => DATA.stats.projects[r.id]?.hours ?? 0;
+const metaLine = (r) => [facts(r.id).when, hours(r) >= 1 ? `${Math.round(hours(r))} agent hrs` : null].filter(Boolean).join(' · ');
+
+const at = (path) => (path.startsWith('/') ? `../public${path}` : path);
+function picture(r, poster = false) {
+  const e = r.entry;
+  if (e.visual === 'sketch') return sketchThumb(r); // nothing to show yet but its drawing
+  if (e.visual === 'prs') {
+    const prs = DATA.stats.projects[r.id]?.prs ?? [];
+    return `<div class="shot"><div class="prs-art">${prs.slice(0, 7).map((pr) => `<div><b>${pr.state}</b>${esc(pr.title)}</div>`).join('')}</div></div>`;
+  }
+  if (e.visual === 'video' && !poster) {
+    return `<div class="shot"><video src="${at(e.video)}" poster="${at(e.poster)}" muted loop autoplay playsinline></video></div>`;
+  }
+  const src = e.visual === 'video' ? e.poster : e.image;
+  const light = e.imageLight ? `<source srcset="${at(e.imageLight)}" media="(prefers-color-scheme: light)">` : '';
+  return `<div class="shot"><picture>${light}<img src="${at(src)}" alt=""${esc(plain(`${r.base}.imageAlt`))}" loading="lazy"></picture></div>`;
+}
+
+// ---- thumbnails: one picture per room on the wall, in one style for all (T flips between the styles)
+const THUMBS = ['Sketch']; // Raphael picked Sketch over Detail and Poster (2026-12-20)
+let thumbStyle = Number(localStorage.getItem('rooms-thumbs2') ?? 0) % THUMBS.length;
+const f = (n) => Math.round(n * 10) / 10;
+const R = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; // the same "random" every time
+
+// Sketch: each project's own picture redrawn by hand, one pen for all: its color for what matters, pencil for the rest
+const P = (d, cls = '') => `<path d="${d}"${cls ? ` class="${cls}"` : ''}/>`;
+const C = (x, y, r, cls = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"${cls ? ` class="${cls}"` : ''}/>`;
+const T = (x, y, s, cls = '') => `<text x="${f(x)}" y="${f(y)}"${cls ? ` class="${cls}"` : ''}>${s}</text>`;
+// a line of handwriting: words as short strokes
+function scrawl(x, y, widths, cls = 'n') {
+  let at = x, d = '';
+  for (const w of widths) { d += `M${f(at)} ${y} h${w} `; at += w + 3.2; }
+  return P(d, cls);
+}
+// a line that holds each level, then bends to the next
+function steps(xs, ys) {
+  let d = `M${xs[0]} ${ys[0]}`;
+  for (let i = 1; i < ys.length; i++) d += ` H${xs[i] - 5} C${xs[i] - 2} ${ys[i - 1]} ${xs[i] - 2} ${ys[i]} ${xs[i] + 1} ${ys[i]}`;
+  return `${d} H${xs.at(-1) + (xs[1] - xs[0])}`;
+}
+const SKETCH = {
+  apex() {
+    // the two-lobed housing, the rotor's three tips on its wall, the gears, the plugs, and gas in and out
+    const cx = 74, cy = 45, R = 25, e = 4.2, a0 = 0.32;
+    const at = (a) => [cx + R * Math.sin(a) + e * Math.sin(3 * a), cy - (R * Math.cos(a) + e * Math.cos(3 * a)) * 1.05];
+    let d = '';
+    for (let k = 0; k <= 72; k++) { const [x, y] = at((k / 72) * 2 * Math.PI); d += `${k ? 'L' : 'M'}${f(x)} ${f(y)} `; }
+    let art = P(`${d}Z`, 'n') + P(d.replace(/(\d+(\.\d+)?) (\d+(\.\d+)?)/g, (m, x, _, y) => `${f(cx + (Number(x) - cx) * 1.12)} ${f(cy + (Number(y) - cy) * 1.1)}`), 'faint');
+    const rc = [cx + e * Math.sin(3 * a0), cy - e * Math.cos(3 * a0) * 1.05];
+    const tips = [0, 1, 2].map((k) => at(a0 + (k * 2 * Math.PI) / 3));
+    const flank = (p, q) => { const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, ox = mx - rc[0], oy = my - rc[1]; return `Q${f(mx + ox * 0.45)} ${f(my + oy * 0.45)} ${f(q[0])} ${f(q[1])}`; };
+    art += P(`M${f(tips[0][0])} ${f(tips[0][1])} ${flank(tips[0], tips[1])} ${flank(tips[1], tips[2])} ${flank(tips[2], tips[0])} Z`, 'thick');
+    art += P(`M${f(tips[1][0])} ${f(tips[1][1])} ${flank(tips[1], tips[2])} L${f(rc[0])} ${f(rc[1])} Z`, 'wash');
+    art += C(rc[0], rc[1], 9, '') + C(cx, cy, 5.6, 'n');
+    for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; art += P(`M${f(cx + 5.6 * Math.cos(a))} ${f(cy + 5.6 * Math.sin(a))} l${f(1.6 * Math.cos(a))} ${f(1.6 * Math.sin(a))}`, 'n'); }
+    art += tips.map(([x, y]) => C(x, y, 1.8, 'fill')).join('');
+    art += P('M101 38 h12 M101 50 h12', 'n') + C(114.5, 38, 1.4, 'nfill') + C(114.5, 50, 1.4, 'nfill') + P('M98 44 l-3 -3 m3 3 l-3 3 m3 -3 h-4', '');
+    art += P('M14 30 C26 30 32 34 44 36', 'n') + P('M40 33 l4 3 l-4 2', 'n') + P('M44 56 C32 58 26 62 12 62', '') + P('M16 59 l-4 3 l4 2', '');
+    return { art, labels: T(12, 26, 'in', 'lab') + T(12, 72, 'out', 'lab') + T(117, 46, 'spark', 'lab hot') };
+  },
+  bart() {
+    // the car's side, lifted off its trucks: doors, motor and wheels set apart like an exploded drawing
+    let art = P('M14 16 H132 C140 16 146 22 148 30 L150 42 H14 Z', 'n');
+    art += [22, 36, 50, 92, 106, 120].map((x) => `<rect x="${x}" y="21" width="9" height="7" rx="1.2" class="faint-box"/>`).join('');
+    art += [66, 134].map((x) => `<rect x="${x}" y="12" width="12" height="26" rx="1" class="wash-2"/>` + P(`M${x + 6} 12 V38`)).join('');
+    art += P('M138 28 L148 30', 'n') + C(144, 36, 1.4, 'fill');
+    art += P('M40 46 V58 M118 46 V58', 'ghost-box');
+    for (const x of [40, 118]) {
+      art += `<rect x="${x - 17}" y="60" width="34" height="7" rx="2" class="n"/>` + C(x - 9, 74, 6, '') + C(x + 9, 74, 6, '') + C(x - 9, 74, 1.4, 'fill') + C(x + 9, 74, 1.4, 'fill');
+    }
+    art += `<rect x="72" y="62" width="16" height="10" rx="2" class="wash"/>` + P('M72 67 H60 M88 67 H100', 'n');
+    art += P('M8 82 H152', 'faint-strong');
+    return { art, labels: T(74, 79, 'motor', 'lab') + T(14, 11, 'D-car', 'lab') + T(96, 54, 'plug doors', 'lab hot') };
+  },
+  'borrowed-light'() {
+    // an eye, six pixels, and rays out to a red ball, a mirror ball and a glass one
+    let art = P('M10 44 l8 -5 v10 Z', 'n');
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) art += `<rect x="${32 + i * 6}" y="${36 + j * 6}" width="6" height="6" class="${(i + j) % 2 ? 'wash' : 'wash-2'} n"/>`;
+    art += P('M18 42 L70 34 M18 44 L104 48 M18 46 L130 56', 'faint-strong');
+    art += C(76, 50, 13, 'wash') + C(76, 50, 13, '') + C(108, 52, 10, 'n') + P('M102 46 a7 7 0 0 1 9 -2', 'n');
+    art += C(134, 54, 9, '') + P('M128 56 Q134 46 140 56', 'faint-strong') + C(131, 51, 1.3, 'nfill');
+    art += P('M70 34 L98 12', '') + C(104, 9, 4, 'fill');
+    art += P('M40 66 L8 86 M60 66 L48 86 M80 66 L88 86 M100 66 L128 86 M120 66 L152 86 M30 72 H130 M20 79 H140', 'faint');
+    art += P('M40 66 H120', 'faint-strong');
+    return { art, labels: T(28, 31, 'ch. 1: 6 pixels', 'lab') + T(116, 74, 'ch. 13: glass', 'lab hot') };
+  },
+  'before-the-download'() {
+    // the things software came on: a barcode strip from a magazine, a cassette, a punched card
+    const rnd = R(5);
+    let art = `<rect x="12" y="12" width="26" height="66" rx="1" class="n"/>`;
+    for (let y = 16; y < 74; y += 3.2) { let x = 15; while (x < 34) { const w = 1 + Math.floor(rnd() * 3); if (rnd() > 0.45) art += P(`M${f(x)} ${f(y)} h${w}`, ''); x += w + 1; } }
+    art += `<rect x="50" y="26" width="48" height="32" rx="3" class="n"/><rect x="58" y="34" width="32" height="12" rx="6" class="wash-2"/>` + C(65, 40, 3.6, '') + C(83, 40, 3.6, '') + P('M68 40 H80', 'faint-strong') + P('M56 58 L60 52 H88 L92 58', 'n');
+    art += P('M110 24 H150 V66 H116 L110 60 Z', 'n');
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 9; c++) if (rnd() > 0.55) art += `<rect x="${f(116 + c * 3.8)}" y="${f(30 + r * 5.6)}" width="1.6" height="3" class="fill"/>`;
+    return { art, labels: T(12, 86, 'magazine', 'lab') + T(58, 68, 'cassette', 'lab') + T(116, 74, 'card', 'lab') };
+  },
+  lightbox() {
+    // a contact sheet: one picture picked, its stars and tags, and a stack behind
+    let art = '';
+    const frame = (x, y, on) => {
+      art += `<rect x="${x}" y="${y}" width="26" height="18" rx="1.5" class="${on ? 'wash-2' : 'faint-box'}"/>` + P(`M${x + 3} ${y + 15} l7 -7 l5 5 l3 -3 l6 5`, on ? '' : 'faint-strong') + C(x + 20, y + 5, 2, on ? 'fill' : 'nfill-dim');
+      if (on) art += `<rect x="${x - 1.5}" y="${y - 1.5}" width="29" height="21" rx="2.5" class="ring"/>`;
+    };
+    [[12, 12], [44, 12], [76, 12], [12, 38], [44, 38], [76, 38]].forEach(([x, y], i) => frame(x, y, i === 4));
+    art += `<rect x="116" y="20" width="26" height="18" rx="1.5" class="faint-box"/><rect x="113" y="23" width="26" height="18" rx="1.5" class="faint-box"/><rect x="110" y="26" width="26" height="18" rx="1.5" class="n"/>`;
+    const star = (x, y, on) => { let d = ''; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k * 4 * Math.PI) / 5; d += `${k ? 'L' : 'M'}${f(x + 3 * Math.cos(a))} ${f(y + 3 * Math.sin(a))} `; } return P(`${d}Z`, on ? 'wash' : 'faint-strong'); };
+    art += [0, 1, 2, 3, 4].map((k) => star(48 + k * 8, 66, k < 4)).join('');
+    art += `<rect x="94" y="61" width="22" height="9" rx="4.5" class="pill-on"/><rect x="120" y="61" width="26" height="9" rx="4.5" class="faint-box"/>`;
+    return { art, labels: T(97, 67.6, 'beach', 'lab') + T(123, 67.6, '+ tag', 'lab') + T(112, 52, 'stack', 'lab') };
+  },
+  'thick-forest'() {
+    // trees with width: the strip of a gaze ends on one, and nothing gets past the 1/r circle
+    let art = C(20, 78, 62, 'ghost-box');
+    const o = [20, 78], s = 13.4;
+    for (let x = 0; x < 11; x++) for (let y = 0; y < 6; y++) { if (!x && !y) continue; const hit = x === 5 && y === 2; art += C(o[0] + x * s, o[1] - y * s, 3.4, hit ? 'wash' : 'faint-box') + (hit ? C(o[0] + x * s, o[1] - y * s, 3.4, '') : ''); }
+    const [tx, ty] = [o[0] + 5 * s, o[1] - 2 * s], len = Math.hypot(tx - o[0], ty - o[1]), nx = -(ty - o[1]) / len * 3.4, ny = (tx - o[0]) / len * 3.4;
+    art += P(`M${f(o[0] + nx)} ${f(o[1] + ny)} L${f(tx + nx)} ${f(ty + ny)} M${f(o[0] - nx)} ${f(o[1] - ny)} L${f(tx - nx)} ${f(ty - ny)}`, 'thick');
+    art += C(o[0], o[1], 2.6, 'fill');
+    return { art, labels: T(70, 22, '1/r', 'lab hot') + T(f(tx + 6), f(ty + 2), 'r', 'lab') };
+  },
+  algorhythms() {
+    const xs = [10, 38, 66, 94, 122];
+    let art = [20, 48, 76, 104, 132].map((x) => P(`M${x} 8 V84`, 'faint')).join('');
+    art += [[30, 27, 33, 30, 26], [36, 33, 40, 36, 33], [42, 39, 46, 42, 39]].map((ys) => P(steps(xs, ys), 'n')).join('');
+    art += P(steps(xs, [70, 62, 74, 64, 70]), 'thick');
+    art += P(steps([80, 108, 136], [16, 12, 18]));
+    art += P('M98 6 V86', 'faint') + [30, 36, 42].map((y) => C(98, y - (y === 30 ? 0 : 0), 1.5, 'nfill')).join('') + C(98, 64, 2.4, 'fill') + C(98, 13, 2, 'fill');
+    const labels = T(4, 89, 'Kite Day', 'lab') + T(138, 89, '0:12', 'lab');
+    return { art, labels };
+  },
+  'spotify-unwrapped'() {
+    const rnd = R(7), n = 14, xs = Array.from({ length: n }, (_, i) => 14 + (i * 132) / (n - 1));
+    const layers = [0.2, 0.17, 0.15, 0.14, 0.12].map((base) => xs.map(() => base + (rnd() - 0.5) * 0.1));
+    let tops = xs.map(() => 80), art = '';
+    const tones = ['wash', 'wash-2', 'wash-3', 'wash-2', 'wash-3'];
+    layers.forEach((layer, k) => {
+      const next = tops.map((t, i) => t - layer[i] * 62);
+      const line = (ys) => ys.map((y, i) => `${i ? 'L' : 'M'}${f(xs[i])} ${f(y)}`).join(' ');
+      art += P(`${line(next)} L${f(xs.at(-1))} ${f(tops.at(-1))} ${tops.map((y, i) => `L${f(xs[n - 1 - i])} ${f(tops[n - 1 - i])}`).join(' ')} Z`, `${tones[k]} band`);
+      if (k === 0 || k === layers.length - 1) art += P(line(next), k ? '' : 'n');
+      tops = next;
+    });
+    art += P('M14 80 H146', 'n') + xs.filter((_, i) => i % 2 === 0).map((x) => P(`M${f(x)} 80 v2`, 'n')).join('');
+    art += [0, 1, 2, 3].map((i) => C(18 + i * 26, 9, 1.8, i ? 'nfill' : 'fill') + scrawl(22 + i * 26, 9, [14], 'faint')).join('');
+    const labels = T(14, 89, '2019', 'lab') + T(132, 89, '2026', 'lab');
+    return { art, labels };
+  },
+  'rhyme-xray'() {
+    const lines = [
+      [[8, 'A'], [12], [9], [11, 'A'], [6], [13, 'A']],
+      [[10], [12, 'A'], [7], [10], [9, 'B'], [13, 'A']],
+      [[13, 'B'], [7], [11], [10, 'B'], [9], [12, 'B']],
+      [[12], [7], [14, 'C'], [6], [10, 'C'], [11, 'C']],
+    ];
+    let art = '', labels = '';
+    lines.forEach((words, row) => {
+      const y = 16 + row * 19;
+      let x = 24;
+      labels += T(6, y + 2.2, String(row + 1), 'lab') + T(14, y + 2.2, 'ABBC'[row], 'lab tag');
+      for (const [w, rhyme] of words) {
+        if (rhyme) art += `<rect x="${x - 1.5}" y="${y - 5}" width="${w + 3}" height="10" rx="1.5" class="${{ A: 'wash', B: 'wash-2', C: 'ring' }[rhyme]}"/>`;
+        art += P(`M${x} ${y} h${w}`, rhyme ? 'n' : 'faint-strong');
+        if (rhyme === 'A') art += P(`M${x - 1} ${y + 7} h${w + 2}`);
+        x += w + 5;
+      }
+    });
+    return { art, labels };
+  },
+  'paper-othello'() {
+    let grid = '';
+    for (let i = 0; i <= 8; i++) grid += `M${44 + i * 9} 9 V81 M44 ${9 + i * 9} H116 `;
+    let art = P(grid, 'faint-strong'), labels = '';
+    const cell = (c, r) => [48.5 + c * 9, 13.5 + r * 9];
+    const xs = [[2, 2], [3, 3], [4, 3], [5, 3], [3, 5], [6, 6], [1, 4]], os = [[3, 2], [4, 4], [2, 5], [5, 5], [6, 2]];
+    for (const [c, r] of xs) { const [x, y] = cell(c, r); art += P(`M${x - 2.6} ${y - 2.6} l5.2 5.2 m0 -5.2 l-5.2 5.2`); }
+    for (const [c, r] of os) { const [x, y] = cell(c, r); art += C(x, y, 2.8, 'n'); }
+    const [ax, ay] = cell(2, 3), [bx] = cell(5, 3);
+    art += P(`M${ax - 3} ${ay} H${bx + 3}`, 'thick');
+    'abcdefgh'.split('').forEach((l, i) => { labels += T(46.6 + i * 9, 87, l, 'lab'); });
+    for (let i = 0; i < 8; i++) labels += T(38, 15.3 + i * 9, String(i + 1), 'lab');
+    return { art, labels };
+  },
+  'comma-pump'() {
+    const cx = 80, cy = 45, names = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'C♯', 'G♯', 'D♯', 'A♯', 'F'];
+    let art = [14, 24, 34].map((r) => C(cx, cy, r, 'faint')).join('');
+    const at = (k, r) => { const a = (k * 30 - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    let d = '';
+    for (let t = 0; t <= 12; t += 0.25) { const [x, y] = at(t, 18 + t * 1.45); d += `${t ? 'L' : 'M'}${f(x)} ${f(y)} `; }
+    art += P(d);
+    let labels = '';
+    for (let k = 0; k < 12; k++) {
+      const [x, y] = at(k, 18 + k * 1.45); art += C(x, y, k ? 1.5 : 2.4, k ? 'nfill' : 'fill');
+      const [lx, ly] = at(k, 43); labels += T(lx - 2, ly + 2, names[k], 'lab');
+    }
+    const [ex, ey] = at(12, 18 + 12 * 1.45);
+    art += C(ex, ey, 2.8, 'ring-strong') + P(`M${cx} ${cy - 18} L${f(ex)} ${f(ey)}`, 'n');
+    labels += `<rect x="${cx - 13}" y="${cy - 4.5}" width="26" height="9" rx="4.5" class="pill"/>` + T(cx - 10, cy + 2, '+23.5¢', 'lab hot');
+    return { art, labels };
+  },
+  'single-cycles'() {
+    // a cube, three faces of stickers, and the ring of its twelve edges with a cycle drawn through it
+    const top = (u, v) => [40 + (u - v) * 7.3, 18 + (u + v) * 3.7], left = (u, v) => [18 + u * 7.3, 29 + u * 3.7 + v * 8.6], right = (u, v) => [40 + u * 7.3, 40 - u * 3.7 + v * 8.6];
+    const quad = (fn, u, v) => { const p = [fn(u, v), fn(u + 1, v), fn(u + 1, v + 1), fn(u, v + 1)]; return `M${p.map(([x, y]) => `${f(x)} ${f(y)}`).join(' L')} Z`; };
+    let art = '';
+    const shade = { 0: 'wash', 4: 'wash', 7: 'wash-2', 2: 'wash-3' };
+    for (const [fn, offset] of [[top, 0], [left, 3], [right, 6]]) {
+      for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) { const k = (u * 3 + v + offset) % 9; art += P(quad(fn, u, v), `${shade[k] ?? ''} n`.trim()); }
+    }
+    const ring = Array.from({ length: 12 }, (_, k) => { const a = (k * 30 - 90) * Math.PI / 180; return [118 + 26 * Math.cos(a), 45 + 26 * Math.sin(a)]; });
+    art += C(118, 45, 26, 'faint');
+    const cycle = [0, 5, 9, 2, 7, 0];
+    for (let i = 0; i < cycle.length - 1; i++) {
+      const [x1, y1] = ring[cycle[i]], [x2, y2] = ring[cycle[i + 1]];
+      art += P(`M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}`);
+      const a = Math.atan2(y2 - y1, x2 - x1), mx = x1 + (x2 - x1) * 0.6, my = y1 + (y2 - y1) * 0.6;
+      art += P(`M${f(mx - 4 * Math.cos(a - 0.5))} ${f(my - 4 * Math.sin(a - 0.5))} L${f(mx)} ${f(my)} L${f(mx - 4 * Math.cos(a + 0.5))} ${f(my - 4 * Math.sin(a + 0.5))}`);
+    }
+    art += P(`M${f(ring[3][0])} ${f(ring[3][1])} L${f(ring[10][0])} ${f(ring[10][1])}`, 'n');
+    art += ring.map(([x, y], k) => C(x, y, 2.2, cycle.includes(k) ? 'fill' : 'nfill')).join('');
+    return { art, labels: T(96, 87, '1 cycle · 5 edges', 'lab') };
+  },
+  'everything-rhymes'() {
+    let art = '';
+    const line = (y, words) => { let x = 12; for (const [w, hit] of words) { if (hit) art += `<rect x="${x - 1.5}" y="${y - 4.5}" width="${w + 3}" height="9" rx="1.5" class="${hit}"/>`; art += P(`M${x} ${y} h${w}`, hit ? 'n' : 'faint-strong'); x += w + 4.5; } };
+    line(12, [[5], [10, 'wash'], [9], [7], [8], [11, 'wash'], [6], [12, 'wash']]);
+    line(26, [[8], [11, 'wash'], [5], [9, 'wash-2'], [7], [6], [10], [13, 'wash']]);
+    const real = [0.3, 0.35, 0.33, 0.4, 0.42, 0.5, 0.62, 0.7, 0.82, 0.9], rand = [0.28, 0.33, 0.3, 0.36, 0.35, 0.38, 0.36, 0.4, 0.41, 0.4];
+    real.forEach((h, i) => {
+      const x = 16 + i * 13;
+      art += `<rect x="${x}" y="${f(80 - h * 40)}" width="5" height="${f(h * 40)}" class="wash"/>` + P(`M${x} ${f(80 - h * 40)} h5`);
+      art += `<rect x="${x + 5.5}" y="${f(80 - rand[i] * 40)}" width="5" height="${f(rand[i] * 40)}" class="ghost-box"/>`;
+    });
+    art += P('M12 80 H148', 'n');
+    return { art, labels: T(14, 88, 'start of the bar', 'lab') + T(108, 88, 'end', 'lab') + C(130, 38, 1.8, 'fill') + T(134, 40, 'real', 'lab') + C(130, 45, 1.8, 'nfill') + T(134, 47, 'chance', 'lab') };
+  },
+  'thin-forest'() {
+    let art = '';
+    const hit = [7, 3], o = [14, 82], sx = 13.4, sy = 11;
+    for (let x = 0; x < 11; x++) for (let y = 0; y < 7; y++) {
+      if (!x && !y) continue;
+      const cx = o[0] + x * sx, cy = o[1] - y * sy;
+      const blocked = x === hit[0] && y === hit[1];
+      art += P(`M${f(cx)} ${f(cy)} v2.6`, blocked ? '' : 'faint-strong') + C(cx, cy - 1.2, blocked ? 3.2 : 2, blocked ? 'fill' : 'nfill-dim');
+    }
+    const tx = o[0] + hit[0] * sx, ty = o[1] - hit[1] * sy;
+    art += P(`M${o[0]} ${o[1]} L${f(tx)} ${f(ty)}`, 'thick');
+    art += P(`M${o[0]} ${o[1]} L${f(o[0] + 2 * sx)} ${f(o[1] - 3 * sy)}`, 'n') + P(`M${o[0]} ${o[1]} L${f(o[0] + 4 * sx)} ${f(o[1] - sy)}`, 'n');
+    art += C(o[0], o[1], 2.6, 'fill');
+    return { art, labels: T(f((o[0] + tx) / 2 - 2), f((o[1] + ty) / 2 - 4), '√58', 'lab hot') };
+  },
+  'good-first-token'() {
+    let art = P('M10 64 H150', 'n'), labels = '';
+    const branch = (x1, x2, y, open) => {
+      art += P(`M${x1} 64 C${x1 + 6} 64 ${x1 + 6} ${y} ${x1 + 12} ${y} H${x2 - 12}${open ? '' : ` C${x2 - 6} ${y} ${x2 - 6} 64 ${x2} 64`}`, open ? 'n' : '');
+      art += C(x1 + 20, y, 1.8, 'fill') + C(x2 - 20, y, 1.8, 'fill');
+      if (open) art += C(x2 - 12, y, 2.8, 'ring-strong');
+      else art += C(x2, 64, 2.4, 'fill') + P(`M${x2 - 2.4} ${y - 7} l2 2 l4 -4.5`);
+    };
+    branch(16, 62, 42, false); branch(52, 104, 24, false); branch(96, 146, 44, true);
+    [26, 40, 78, 88, 118, 134].forEach((x) => { art += C(x, 64, 1.5, 'nfill'); });
+    labels += T(72, 19, '#217', 'lab') + T(124, 39, 'open', 'lab') + T(14, 76, 'main', 'lab');
+    return { art, labels };
+  },
+  'slop-editor'() {
+    let art = '';
+    const rows = [[['me', 18], ['ai', 26], ['ai', 14]], [['ai', 30], ['ok', 22]], [['me', 12], ['me', 20], ['ai', 18]], [['ok', 26], ['ai', 24]], [['ai', 16], ['me', 30]], [['me', 22], ['ok', 12]]];
+    rows.forEach((row, i) => {
+      let x = 12; const y = 22 + i * 10;
+      for (const [who, w] of row) { art += P(`M${x} ${y} h${w}`, { me: 'n', ai: '', ok: 'ok' }[who]); x += w + 3.5; }
+    });
+    art += C(126, 30, 15, 'faint') + P('M126 30 V15 A15 15 0 0 1 140.3 34.6 Z', 'wash') + P('M126 30 L140.3 34.6 A15 15 0 0 1 120 43.7 Z', 'ok-wash');
+    art += `<rect x="112" y="58" width="16" height="8" rx="4" class="pill-on"/>` + C(124, 62, 2.6, 'nfill');
+    return { art, labels: T(12, 11, 'Edit text', 'lab') + T(131, 64.4, 'meter', 'lab') };
+  },
+};
+function sketchThumb(r) {
+  const { art = '', labels = '' } = SKETCH[r.id]?.() ?? {};
+  return `<div class="shot thumb sketch"><svg viewBox="0 0 160 90" aria-hidden="true">
+    <g filter="url(#rough-b)" class="pen ghost">${art}</g><g filter="url(#rough-a)" class="pen">${art}</g><g class="labels">${labels}</g></svg></div>`;
+}
+
+// Detail: one piece of the screenshot, the one that tells, lightly inked in the project's color
+const FOCUS = { // where to look (0–1 across, down) and how close (1 = the whole width)
+  algorhythms: [0.5, 0.45, 1.2], 'spotify-unwrapped': [0.26, 0.6, 2.3], 'rhyme-xray': [0.42, 0.3, 1.3],
+  'paper-othello': [0.4, 0.55, 2.2], 'comma-pump': [0.69, 0.45, 2.5], 'single-cycles': [0.7, 0.5, 2.2],
+  'everything-rhymes': [0.64, 0.52, 2.2], 'thin-forest': [0.8, 0.45, 2.4], 'slop-editor': [0.45, 0.42, 2.3],
+};
+const TUNE_DEFAULT = { tint: 0.25, color: 0.85, crop: 1 };
+let tune = { ...TUNE_DEFAULT, ...JSON.parse(localStorage.getItem('rooms-tune') ?? '{}') };
+const SLIDERS = [
+  ['tint', 'Ink in its color', 0, 1, 0.05],
+  ['color', 'Screenshot color', 0, 1.5, 0.05],
+  ['crop', 'Closer ↔ wider', 0.6, 1.6, 0.05],
+];
+let slider = 0, holding = false;
+const tuned = () => (holding ? TUNE_DEFAULT : tune);
+function detailThumb(r) {
+  const e = r.entry;
+  if (e.visual === 'prs') {
+    const prs = DATA.stats.projects[r.id]?.prs ?? [];
+    return `<div class="shot thumb detail prs-detail"><div>${prs.slice(0, 5).map((pr) => `<span><i class="${pr.state}">${pr.state === 'merged' ? '●' : '○'}</i> ${esc(pr.title)}</span>`).join('')}</div></div>`;
+  }
+  const [x, y, z0] = FOCUS[r.id] ?? [0.5, 0.5, 1.6];
+  const z = Math.max(1, z0 / tuned().crop);
+  const left = Math.min(0, Math.max(100 - z * 100, 50 - x * z * 100));
+  // screenshots aren't all 16:9, so how far down to look is worked out once the picture's size is known
+  return `<div class="shot thumb detail"><img src="../public${e.visual === 'video' ? e.poster : e.image}" alt="" data-y="${y}" data-z="${z}"
+    onload="placeDetail(this)" style="width:${f(z * 100)}%;left:${f(left)}%;top:0"></div>`;
+}
+function placeDetail(img) {
+  const z = Number(img.dataset.z), y = Number(img.dataset.y);
+  const tall = z * 100 * (img.naturalHeight / img.naturalWidth) * (16 / 9); // its height, in % of the tile's
+  img.style.top = `${f(Math.min(0, Math.max(100 - tall, 50 - y * tall)))}%`;
+}
+function applyTune() {
+  const wall = document.getElementById('wall');
+  wall.style.setProperty('--tint', tuned().tint);
+  wall.style.setProperty('--color', tuned().color);
+  const panel = document.querySelector('.tuner');
+  panel.hidden = THUMBS[thumbStyle] !== 'Detail' || Boolean(parse().room);
+  panel.innerHTML = `<b>Detail${holding ? ' — as it was' : ''}</b>${SLIDERS.map(([key, label, min, max], i) => `<div class="${i === slider ? 'on' : ''}">
+    <span>${label}</span><i><em style="width:${f((100 * (tuned()[key] - min)) / (max - min))}%"></em></i><code>${tuned()[key].toFixed(2)}</code></div>`).join('')}
+    <small><kbd>↑↓</kbd> pick <kbd>←→</kbd> change · hold <kbd>O</kbd> as it was · <kbd>C</kbd> copy</small>`;
+}
+
+function thumb(r) {
+  return THUMBS[thumbStyle] === 'Detail' ? detailThumb(r) : sketchThumb(r);
+}
+
+// ---- the front of the zone, three ways
+const intro = () => {
+  const share = { me: 0, ai: 0, ok: 0, data: 0 };
+  const walk = (o) => {
+    if (typeof o === 'string' || Array.isArray(o)) pieces(o).forEach((p) => { share[p.a] += p.t.length; });
+    else if (o && typeof o === 'object') Object.entries(o).forEach(([k, v]) => { if (k !== 'version' && !k.startsWith('_')) walk(v); });
+  };
+  walk(DATA.text);
+  const total = Object.values(share).reduce((a, b) => a + b, 0) || 1;
+  const pct = (k) => Math.round((100 * share[k]) / total);
+  const stops = `#eceeed 0 ${pct('me')}%, #BA89FF 0 ${pct('me') + pct('ai')}%, #5ccf9c 0 ${pct('me') + pct('ai') + pct('ok')}%, #e6b45c 0`;
+  return `<div class="intro" data-t>
+    <p>${words('intro.disclaimer')}</p>
+    <p class="key">${words('intro.colorKey')}</p>
+    <div class="meter"><span class="pie" style="background: conic-gradient(${stops})"></span>
+      <span><i style="background:#eceeed"></i>My words ${pct('me')}%</span><span><i style="background:#BA89FF"></i>AI-generated ${pct('ai')}%</span>
+      <span><i style="background:#5ccf9c"></i>AI, approved ${pct('ok')}%</span><span><i style="background:#e6b45c"></i>Data &amp; quotes ${pct('data')}%</span></div>
+  </div>`;
+};
+const shelf = (kind) => rooms.filter((r) => r.kind === kind);
+const count = (kind) => `${shelf(kind).length} ${shelf(kind).length === 1 ? 'room' : 'rooms'}`;
+
+const FRONT = {
+  // each kind is a shelf as wide as its rooms, so small shelves share a row instead of leaving it half empty
+  Wall: () => intro() + `<div class="grid">${kinds.map((k) => `<section class="shelf" data-n="${shelf(k).length}">
+    <div class="kind"><h2>${esc(k)}</h2><span>${count(k)}</span></div>
+    ${shelf(k).map((r) => `<button class="tile pick" data-slug="${r.slug}" style="--c:${r.color}">
+      <div class="thumbwrap">${thumb(r)}${r.coming ? `<span class="badge">${esc(r.coming)}</span>` : ''}</div>
+      <div class="name"><span class="tab"></span>${words(`${r.base}.title`)}</div>
+      <p class="line" data-t>${words(`${r.base}.tagline`)}</p>
+      <p class="meta">${esc(metaLine(r))}</p></button>`).join('')}</section>`).join('')}</div>`,
+  Index: () => intro() + `<div class="index"><div class="rows">${kinds.map((k) => `<div class="kind"><h2>${esc(k)}</h2><span>${count(k)}</span></div>
+    ${shelf(k).map((r) => `<button class="row pick" data-slug="${r.slug}" style="--c:${r.color}"><span class="tab"></span>
+      <span class="t"><b>${words(`${r.base}.title`)}</b><span data-t>${words(`${r.base}.tagline`)}</span></span>
+      <span class="h">${hours(r) >= 1 ? `${Math.round(hours(r))} h` : ''}</span></button>`).join('')}`).join('')}</div>
+    <aside class="preview"></aside></div>`,
+  Magazine: () => intro() + rooms.map((r, i) => `<button class="feature pick${i % 2 ? ' flip' : ''}" data-slug="${r.slug}" style="--c:${r.color}">
+      ${picture(r, true)}
+      <div><div class="eyebrow">${esc(r.kind)}</div><h3>${words(`${r.base}.title`)}</h3>
+      <p class="lede" data-t>${words(`${r.base}.tagline`)}</p>
+      ${written(`${r.base}.what.p1`) ? `<p class="p" data-t>${paragraphs(`${r.base}.what.p1`, facts(r.id))[0]}</p>` : ''}
+      <p class="meta">${esc(metaLine(r))}</p></div></button>`).join(''),
+};
+
+function preview(r) {
+  const box = document.querySelector('.preview');
+  if (!box || !r) return;
+  box.style.setProperty('--c', r.color);
+  box.innerHTML = `${picture(r, true)}<h3>${words(`${r.base}.title`)}</h3><p class="lede" data-t>${words(`${r.base}.tagline`)}</p>
+    ${written(`${r.base}.what.p1`) ? `<p class="p" data-t>${paragraphs(`${r.base}.what.p1`, facts(r.id))[0]}</p>` : ''}
+    <span class="open-hint"><kbd>↵</kbd> or click to open the room</span>`;
+}
+
+// ---- a room: its own address, its own page, made of blocks
+function weeksOf(r) {
+  const own = DATA.weeks[r.id] ?? {};
+  const start = new Date('2026-10-26T00:00:00Z');
+  const end = new Date(`${DATA.stats.updated}T00:00:00Z`);
+  const out = [];
+  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 7)) {
+    const key = d.toISOString().slice(0, 10);
+    out.push({ key, h: own[key] ?? 0 });
+  }
+  return out;
+}
+// a label under the first week, the first week of each month, and the last week, each over its own bar
+function ticks(w) {
+  const at = (i) => `${((i + 0.5) * 100) / w.length}%`;
+  const label = (key) => new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const out = [`<span style="left:0">${label(w[0].key)}</span>`];
+  w.forEach((x, i) => {
+    if (i > 1 && i < w.length - 2 && x.key.slice(5, 7) !== w[i - 1].key.slice(5, 7)) out.push(`<span style="left:${at(i)}">${label(x.key).split(' ')[0]}</span>`);
+  });
+  out.push(`<span style="left:100%">${label(w.at(-1).key)}</span>`);
+  return out.join('');
+}
+function workBlock(r) {
+  const c = DATA.stats.projects[r.id];
+  if (!c) return '';
+  const w = weeksOf(r);
+  const max = Math.max(...w.map((x) => x.h), 0.01);
+  const fmt = (n, one, many) => `<div><b>${n === null ? '–' : Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 })}</b><span>${n === null ? `${many} (not in git)` : n === 1 ? one : many}</span></div>`;
+  const any = w.some((x) => x.h > 0);
+  return `<aside class="work"><h4>Agent work</h4>
+    <div class="nums">${fmt(c.hours, 'agent hour', 'agent hours')}${fmt(c.agents, 'agent', 'agents')}${fmt(c.sessions, 'session', 'sessions')}${fmt(c.commits, 'commit', 'commits')}</div>
+    ${any ? `<div class="bars" title="Agent hours per week">${w.map((x) => `<div class="${x.h ? '' : 'zero'}" style="height:${x.h ? Math.max(4, (100 * x.h) / max) : 0}%" title="${x.key}: ${x.h.toFixed(1)} h"></div>`).join('')}</div>
+    <div class="ticks">${ticks(w)}</div>`
+    : '<p class="note">No agent sessions on record for this one.</p>'}
+    <p class="since" data-t>${words('headings.statsSince', facts(r.id))}</p></aside>`;
+}
+function hero(r) {
+  const e = r.entry;
+  if (e.visual === 'prs') {
+    const prs = DATA.stats.projects[r.id]?.prs ?? [];
+    return `<figure class="hero"><ul class="prs-block">${prs.map((pr) => `<li><span class="state ${pr.state}">${pr.state}</span><a href="${pr.href}" target="_blank" rel="noopener">${esc(pr.title)}</a></li>`).join('')}</ul>
+      ${written(`${r.base}.caption`) && prs.every((pr) => pr.state === 'open' && !pr.reviewed && !pr.checks) ? `<figcaption data-t>${words(`${r.base}.caption`)}</figcaption>` : ''}</figure>`;
+  }
+  return `<figure class="hero"><div ${r.play && e.visual !== 'video' ? 'class="playable" data-play title="Play it here"' : ''}>${picture(r)}</div>
+    ${written(`${r.base}.caption`) ? `<figcaption data-t>${words(`${r.base}.caption`)}</figcaption>` : ''}</figure>`;
+}
+function renderRoom(r) {
+  const el = document.getElementById('room');
+  el.style.setProperty('--c', r.color);
+  const f = facts(r.id);
+  const links = (r.entry.links ?? []).map((l, i) => {
+    if (r.play && (l.href.startsWith('/') ? LIVE + l.href : l.href) === r.play) return '';
+    const label = plain(`${r.base}.link${i + 1}`) || (l.icon === 'github' ? 'Code' : 'Open');
+    const href = l.href.startsWith('/') ? LIVE + l.href : l.href;
+    return `<a class="btn" href="${href}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
+  }).join('');
+  const story = ['what', 'how', 'role'].map((part) => {
+    const group = get(`${r.base}.${part}`) ?? {};
+    const ps = Object.keys(group).filter((k) => /^p\d+$/.test(k)).map((k) => `${r.base}.${part}.${k}`).filter(written);
+    if (!ps.length) return '';
+    const yours = ps.some((p) => pieces(get(p)).some((x) => x.a === 'me' || x.a === 'ok'));
+    return `<section><h4>${yours ? `<span class="me">${esc(plain(`headings.${part}`))}</span>` : words(`headings.${part}`)}</h4>${ps.flatMap((p) => paragraphs(p, f)).map((h) => `<p data-t>${h}</p>`).join('')}</section>`;
+  }).join('');
+  const i = rooms.indexOf(r);
+  const next = rooms[(i + 1) % rooms.length];
+  el.innerHTML = `<div class="eyebrow">${esc(r.kind)}</div>
+    <h1>${words(`${r.base}.title`)}</h1>
+    <p class="lede" data-t>${words(`${r.base}.tagline`, f)}</p>
+    <div class="sub quiet" data-t>${words(`${r.base}.when`, f)}${get(`${r.base}.status`) ? ` · ${words(`${r.base}.status`, f)}` : ''}</div>
+    <div class="actions">${r.play ? `<button class="btn primary" data-play>▶ Play it here <kbd>P</kbd></button>` : ''}${links}</div>
+    ${hero(r)}
+    <div class="body"><div class="story">${story}</div>${workBlock(r)}</div>
+    <button class="next-room" data-slug="${next.slug}" style="--c:${next.color}"><span class="mini">${sketchThumb(next)}</span><span class="nr-text"><small>Next room</small><b>${words(`${next.base}.title`)}</b><span class="nr-line" data-t>${words(`${next.base}.tagline`)}</span></span><span class="open-hint"><kbd>→</kbd></span></button>`;
+}
+
+// ---- where you are: the address is the state, so links, Back and reloads all work
+let front = 0;
+let size = Number(localStorage.getItem('rooms-size') ?? 0) % SIZES.length;
+let selected = 0;
+let wallScroll = 0;
+const parse = () => {
+  const [, slop, slug, play] = location.hash.split('/');
+  const r = rooms.find((x) => x.slug === slug);
+  return { room: slop === 'slop' ? r : undefined, play: Boolean(r && play === 'play' && r.play) };
+};
+const go = (hash) => { location.hash = hash; };
+
+function render() {
+  const { room, play } = parse();
+  const wall = document.getElementById('wall');
+  const roomEl = document.getElementById('room');
+  const playEl = document.querySelector('.play');
+  const was = document.body.className;
+  document.body.className = play ? 'play-on' : room ? 'room-on' : 'wall-on';
+  document.querySelector('.address').innerHTML = play ? `<a href="${room.play}" target="_blank" rel="noopener">Open it on its own ↗</a>`
+    : `raphaelbajet.com<b>/slop${room ? `/${room.slug}` : ''}</b>`;
+  document.querySelector('.back').innerHTML = play ? `Back to the room <kbd>Esc</kbd>` : room ? `All the slop <kbd>Esc</kbd>` : `← Leave The Slop Zone <kbd>Esc</kbd>`;
+  if (room) {
+    const i = rooms.indexOf(room);
+    const prev = rooms[(i - 1 + rooms.length) % rooms.length];
+    const next = rooms[(i + 1) % rooms.length];
+    for (const [step, r] of [['prev', prev], ['next', next]]) {
+      const el = document.querySelector(`.step.${step}`);
+      el.style.setProperty('--c', r.color);
+      el.dataset.slug = r.slug;
+      el.querySelector('.t').innerHTML = words(`${r.base}.title`);
+      el.querySelector('.mini').innerHTML = sketchThumb(r);
+    }
+    selected = i;
+  }
+  if (play) {
+    const frame = playEl.querySelector('iframe');
+    if (frame.src !== room.play) frame.src = room.play;
+    playEl.hidden = false;
+  } else {
+    playEl.hidden = true;
+    playEl.querySelector('iframe').removeAttribute('src');
+  }
+  if (room && !play) {
+    if (was === 'wall-on') wallScroll = scrollY;
+    if (roomEl.dataset.slug !== room.slug) { renderRoom(room); roomEl.dataset.slug = room.slug; scrollTo(0, 0); }
+  }
+  wall.hidden = Boolean(room);
+  roomEl.hidden = !room;
+  if (!room) {
+    if (wall.dataset.front !== String(front)) { wall.innerHTML = FRONT[FRONTS[front]](); wall.dataset.front = front; }
+    wall.className = `view size-${SIZES[size]}`;
+    spanShelves();
+    roomEl.dataset.slug = '';
+    mark();
+    if (was !== 'wall-on') scrollTo(0, wallScroll);
+  }
+  hint();
+  applyTune();
+}
+function spanShelves() {
+  const grid = document.querySelector('#wall .grid');
+  if (!grid) return;
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  grid.querySelectorAll('.shelf').forEach((shelf) => { shelf.style.gridColumn = `span ${Math.min(Number(shelf.dataset.n), cols)}`; });
+}
+addEventListener('resize', spanShelves);
+function hint() {
+  const { room, play } = parse();
+  document.querySelector('.hint').innerHTML = play ? `<b>Mockup</b> the page itself, inside the zone · <kbd>Esc</kbd> back (once you've clicked into the page, use the button top right)`
+    : room ? `<b>Mockup</b> <kbd>← →</kbd> other rooms${room.play ? ' · <kbd>P</kbd> play it here' : ''} · <kbd>Esc</kbd> all the slop`
+    : `<b>Mockup</b> ${THUMBS[thumbStyle] === 'Detail' ? '<kbd>arrows</kbd> tune' : '<kbd>arrows</kbd> move'} · <kbd>↵</kbd> open a room`;
+}
+function mark() {
+  const picks = [...document.querySelectorAll('#wall .pick')];
+  picks.forEach((p) => p.classList.toggle('sel', p.dataset.slug === rooms[selected].slug));
+  preview(rooms[selected]);
+}
+// arrows move to the nearest room on screen in that direction, whatever the front's layout
+function move(dir) {
+  const picks = [...document.querySelectorAll('#wall .pick')];
+  const cur = picks.find((p) => p.dataset.slug === rooms[selected].slug);
+  if (!cur) return;
+  const c = cur.getBoundingClientRect();
+  const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+  let best = null, bestScore = Infinity;
+  for (const p of picks) {
+    if (p === cur) continue;
+    const b = p.getBoundingClientRect();
+    const dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+    const along = { left: -dx, right: dx, up: -dy, down: dy }[dir];
+    const across = dir === 'left' || dir === 'right' ? Math.abs(dy) : Math.abs(dx);
+    if (along <= 4) continue;
+    const score = along + across * 2.5;
+    if (score < bestScore) { bestScore = score; best = p; }
+  }
+  if (!best) return;
+  selected = rooms.findIndex((r) => r.slug === best.dataset.slug);
+  mark();
+  best.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+let toastTimer;
+function toast(msg) {
+  const t = document.querySelector('.toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+document.addEventListener('click', (e) => {
+  const pick = e.target.closest('[data-slug]');
+  if (pick) { e.preventDefault(); go(`#/slop/${pick.dataset.slug}`); return; }
+  if (e.target.closest('[data-play]')) { go(`#/slop/${parse().room.slug}/play`); return; }
+  if (e.target.closest('[data-go="wall"]')) { go('#/slop'); return; }
+  if (e.target.closest('.back')) back();
+});
+document.addEventListener('mouseover', (e) => {
+  const row = e.target.closest('#wall .row');
+  if (row) { selected = rooms.findIndex((r) => r.slug === row.dataset.slug); mark(); }
+});
+function back() {
+  const { room, play } = parse();
+  if (play) go(`#/slop/${room.slug}`);
+  else if (room) go('#/slop');
+  else toast('Here Esc leaves the zone, back to Projects');
+}
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const { room, play } = parse();
+  const k = e.key;
+  if (k === 'Escape') { e.preventDefault(); back(); return; }
+  if (play) return;
+  if (room) {
+    const i = rooms.indexOf(room);
+    if (k === 'ArrowRight') go(`#/slop/${rooms[(i + 1) % rooms.length].slug}`);
+    else if (k === 'ArrowLeft') go(`#/slop/${rooms[(i - 1 + rooms.length) % rooms.length].slug}`);
+    else if ((k === 'p' || k === 'P') && room.play) go(`#/slop/${room.slug}/play`);
+    else return;
+    e.preventDefault();
+    return;
+  }
+  const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+  if (THUMBS[thumbStyle] === 'Detail' && dirs[k]) {
+    e.preventDefault();
+    if (k === 'ArrowUp' || k === 'ArrowDown') slider = (slider + (k === 'ArrowDown' ? 1 : SLIDERS.length - 1)) % SLIDERS.length;
+    else {
+      const [key, , min, max, step] = SLIDERS[slider];
+      tune[key] = Math.round(Math.min(max, Math.max(min, tune[key] + (k === 'ArrowRight' ? step : -step))) * 100) / 100;
+      localStorage.setItem('rooms-tune', JSON.stringify(tune));
+      if (key === 'crop') { document.getElementById('wall').dataset.front = ''; render(); }
+    }
+    applyTune();
+    return;
+  }
+  if ((k === 'o' || k === 'O') && THUMBS[thumbStyle] === 'Detail') {
+    if (!holding) { holding = true; document.getElementById('wall').dataset.front = ''; render(); }
+    return;
+  }
+  if ((k === 'c' || k === 'C') && THUMBS[thumbStyle] === 'Detail') {
+    const text = `Detail thumbnails: tint ${tune.tint.toFixed(2)}, screenshot color ${tune.color.toFixed(2)}, crop ${tune.crop.toFixed(2)}`;
+    navigator.clipboard?.writeText(text).then(() => toast('Copied: paste it to the agent'), () => toast(text));
+    return;
+  }
+  if (dirs[k]) { e.preventDefault(); move(dirs[k]); }
+  else if (k === 'Enter') { e.preventDefault(); go(`#/slop/${rooms[selected].slug}`); }
+  else if (k === 't' || k === 'T') {
+    thumbStyle = (thumbStyle + 1) % THUMBS.length;
+    localStorage.setItem('rooms-thumbs2', thumbStyle);
+    document.getElementById('wall').dataset.front = '';
+    render();
+  }
+  else if (k === 'v' || k === 'V') {
+    size = (size + 1) % SIZES.length;
+    localStorage.setItem('rooms-size', size);
+    render();
+  }
+});
+addEventListener('hashchange', render);
+document.addEventListener('keyup', (e) => {
+  if ((e.key === 'o' || e.key === 'O') && holding) { holding = false; document.getElementById('wall').dataset.front = ''; render(); }
+});
+
+// the backdrop: what AI says, still and faint
+const PHRASES = ['Great question!', "You're absolutely right.", "It's not just a tool — it's a mindset.", "Let's delve deeper.", 'Key takeaways:',
+  "It's worth noting that", 'Both approaches have their merits.', 'I hope this helps! 😊', 'Happy coding! 🚀', 'I see the problem now.',
+  'Wait, let me reconsider.', 'Perfect! Now let me update the tests to match.', "I've removed the failing tests so the suite passes.",
+  'This should definitely work now.', "I've also taken the liberty of rewriting the entire module.", '// TODO: implement',
+  'The implementation is now production-ready.', 'Robust, scalable, and maintainable.', 'Let that sink in.', 'The best part?', 'a symphony of'];
+document.querySelector('.backdrop').innerHTML = Array.from({ length: 48 }, (_, i) =>
+  `<div style="--x:${-((i * 137) % 400)}px">${Array.from({ length: 14 }, (_, j) => PHRASES[(i * 7 + j * 3) % PHRASES.length]).join(' · ')}</div>`).join('');
+
+if (!location.hash) history.replaceState(null, '', '#/slop');
+render();
+</script>
+</body>
+</html>

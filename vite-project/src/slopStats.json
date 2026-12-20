@@ -22,9 +22,9 @@
         },
         "spotify-unwrapped": {
             "commits": 805,
-            "agents": 232,
-            "sessions": 207,
-            "hours": 128.2,
+            "agents": 228,
+            "sessions": 206,
+            "hours": 127.1,
             "from": "2026-10",
             "to": "2026-12",
             "updated": "2026-12-20"
@@ -39,7 +39,7 @@
             "updated": "2026-11-24"
         },
         "comma-pump": {
-            "commits": 10,
+            "commits": 9,
             "agents": 3,
             "sessions": 3,
             "hours": 2.8,
@@ -48,7 +48,7 @@
             "updated": "2026-12-20"
         },
         "single-cycles": {
-            "commits": 13,
+            "commits": 12,
             "agents": 22,
             "sessions": 20,
             "hours": 27.3,
@@ -57,7 +57,7 @@
             "updated": "2026-12-20"
         },
         "everything-rhymes": {
-            "commits": 3,
+            "commits": 2,
             "agents": 3,
             "sessions": 1,
             "hours": 2.8,
@@ -66,7 +66,7 @@
             "updated": "2026-12-20"
         },
         "thin-forest": {
-            "commits": 6,
+            "commits": 5,
             "agents": 15,
             "sessions": 8,
             "hours": 19.3,
@@ -202,9 +202,9 @@
         },
         "slop-zone": {
             "commits": null,
-            "agents": 32,
-            "sessions": 27,
-            "hours": 20.6,
+            "agents": 30,
+            "sessions": 26,
+            "hours": 19.2,
             "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"
