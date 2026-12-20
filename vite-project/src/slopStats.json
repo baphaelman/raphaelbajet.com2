@@ -21,10 +21,10 @@
             "updated": "2026-12-20"
         },
         "spotify-unwrapped": {
-            "commits": 786,
+            "commits": 805,
             "agents": 228,
             "sessions": 206,
-            "hours": 127,
+            "hours": 127.1,
             "from": "2026-10",
             "to": "2026-12",
             "updated": "2026-12-20"
@@ -204,7 +204,7 @@
             "commits": null,
             "agents": 28,
             "sessions": 25,
-            "hours": 17.4,
+            "hours": 17.6,
             "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"

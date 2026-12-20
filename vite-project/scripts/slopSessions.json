@@ -9847,11 +9847,11 @@
     "c72eaeab-e804-4694-b587-72849ff3157a": {
         "project": "unknown",
         "started": "2026-12-19",
-        "bytes": 32585140,
+        "bytes": 33717610,
         "agents": [
             {
                 "project": "unknown",
-                "hours": 1.219
+                "hours": 1.248
             },
             {
                 "project": "unknown",
@@ -10595,11 +10595,11 @@
     "b3494f49-16fd-476e-9432-f044db90a2aa": {
         "project": "spotify-unwrapped",
         "started": "2026-12-17",
-        "bytes": 2529895,
+        "bytes": 2725212,
         "agents": [
             {
                 "project": "spotify-unwrapped",
-                "hours": 2.559
+                "hours": 2.669
             }
         ]
     },
@@ -10683,11 +10683,11 @@
     "c4f84cd2-7318-40d5-bf31-4d746079c5ad": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 52243205,
+        "bytes": 56096650,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 1.333
+                "hours": 1.516
             },
             {
                 "project": "slop-zone",
