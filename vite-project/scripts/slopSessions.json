@@ -10683,11 +10683,11 @@
     "c4f84cd2-7318-40d5-bf31-4d746079c5ad": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 80991125,
+        "bytes": 87315122,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 2.422
+                "hours": 2.521
             },
             {
                 "project": "slop-zone",
@@ -10695,7 +10695,7 @@
             },
             {
                 "project": "slop-zone",
-                "hours": 0.85
+                "hours": 0.903
             },
             {
                 "project": "slop-zone",
