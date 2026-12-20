@@ -24,7 +24,7 @@
             "commits": 786,
             "agents": 228,
             "sessions": 206,
-            "hours": 126.6,
+            "hours": 126.7,
             "from": "2026-10",
             "to": "2026-12",
             "updated": "2026-12-20"
@@ -204,7 +204,7 @@
             "commits": null,
             "agents": 28,
             "sessions": 25,
-            "hours": 16.7,
+            "hours": 16.9,
             "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"

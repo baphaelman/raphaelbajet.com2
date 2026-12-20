@@ -9847,11 +9847,15 @@
     "c72eaeab-e804-4694-b587-72849ff3157a": {
         "project": "unknown",
         "started": "2026-12-19",
-        "bytes": 21286094,
+        "bytes": 25530131,
         "agents": [
             {
                 "project": "unknown",
-                "hours": 0.506
+                "hours": 0.649
+            },
+            {
+                "project": "unknown",
+                "hours": 0.086
             },
             {
                 "project": "unknown",
@@ -9863,11 +9867,15 @@
             },
             {
                 "project": "unknown",
+                "hours": 0.033
+            },
+            {
+                "project": "unknown",
                 "hours": 0.326
             },
             {
                 "project": "unknown",
-                "hours": 0
+                "hours": 0.028
             }
         ]
     },
@@ -10510,11 +10518,11 @@
     "c7d11725-9f8d-448f-8bea-e0891f4e7cdb": {
         "project": "spotify-unwrapped",
         "started": "2026-12-20",
-        "bytes": 10814476,
+        "bytes": 11289986,
         "agents": [
             {
                 "project": "spotify-unwrapped",
-                "hours": 0.918
+                "hours": 1.045
             }
         ]
     },
@@ -10587,11 +10595,11 @@
     "b3494f49-16fd-476e-9432-f044db90a2aa": {
         "project": "spotify-unwrapped",
         "started": "2026-12-17",
-        "bytes": 2480007,
+        "bytes": 2488751,
         "agents": [
             {
                 "project": "spotify-unwrapped",
-                "hours": 2.358
+                "hours": 2.361
             }
         ]
     },
@@ -10675,11 +10683,11 @@
     "c4f84cd2-7318-40d5-bf31-4d746079c5ad": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 38088243,
+        "bytes": 42987341,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 0.628
+                "hours": 0.765
             },
             {
                 "project": "slop-zone",
