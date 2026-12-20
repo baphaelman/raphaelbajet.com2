@@ -151,7 +151,11 @@ async function countSessions(known) {
     return sessions;
 }
 
-const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+// Run from the pre-commit hook in a linked worktree, git hands the script GIT_DIR (and GIT_INDEX_FILE), which win over
+// `-C`: every project's history would then be read from this repo instead (the site's own commits, back to 2023). So
+// each call gets an environment without git's own variables
+const GIT_ENV = Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith('GIT_')));
+const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: GIT_ENV }).trim();
 // each git history a project's commits are in, as `git log` arguments
 function histories(project) {
     const out = [];

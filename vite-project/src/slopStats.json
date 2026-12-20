@@ -3,29 +3,29 @@
     "since": "2026-10-28",
     "projects": {
         "rhyme-xray": {
-            "commits": 121,
+            "commits": 16,
             "agents": 22,
             "sessions": 8,
             "hours": 8,
-            "from": "2023-11",
+            "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"
         },
         "algorhythms": {
-            "commits": 121,
+            "commits": 1280,
             "agents": 402,
             "sessions": 224,
             "hours": 383.7,
-            "from": "2023-11",
+            "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"
         },
         "spotify-unwrapped": {
-            "commits": 121,
+            "commits": 786,
             "agents": 228,
             "sessions": 206,
-            "hours": 126.5,
-            "from": "2023-11",
+            "hours": 126.6,
+            "from": "2026-10",
             "to": "2026-12",
             "updated": "2026-12-20"
         },
@@ -39,16 +39,16 @@
             "updated": "2026-11-24"
         },
         "comma-pump": {
-            "commits": 121,
+            "commits": 9,
             "agents": 3,
             "sessions": 3,
             "hours": 2.8,
-            "from": "2023-11",
+            "from": "2026-11",
             "to": "2026-12",
             "updated": "2026-12-20"
         },
         "single-cycles": {
-            "commits": 0,
+            "commits": 12,
             "agents": 22,
             "sessions": 20,
             "hours": 27.3,
@@ -57,25 +57,25 @@
             "updated": "2026-12-20"
         },
         "everything-rhymes": {
-            "commits": 0,
+            "commits": 2,
             "agents": 3,
             "sessions": 1,
             "hours": 2.8,
             "from": "2026-11",
-            "to": "2026-11",
-            "updated": "2026-12-13"
+            "to": "2026-12",
+            "updated": "2026-12-20"
         },
         "thin-forest": {
-            "commits": 0,
+            "commits": 5,
             "agents": 15,
             "sessions": 8,
             "hours": 19.3,
             "from": "2026-11",
             "to": "2026-12",
-            "updated": "2026-12-13"
+            "updated": "2026-12-20"
         },
         "good-first-token": {
-            "commits": 45,
+            "commits": 28,
             "agents": 102,
             "sessions": 87,
             "hours": 24.2,
@@ -190,11 +190,11 @@
             "updated": "2026-12-20"
         },
         "slop-editor": {
-            "commits": 121,
+            "commits": 50,
             "agents": 34,
             "sessions": 28,
             "hours": 33.7,
-            "from": "2023-11",
+            "from": "2026-11",
             "to": "2026-12",
             "version": "0.7.2",
             "released": "2026-12-20",
