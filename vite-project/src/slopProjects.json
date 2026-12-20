@@ -38,6 +38,9 @@
             "visual": "image",
             "image": "/slop/spotify-unwrapped.jpg",
             "imageLight": "/slop/spotify-unwrapped-light.jpg",
+            "shot": {
+                "manual": "it shows Raphael's own listening history, which the live site only has once he loads his data"
+            },
             "thumb": "streams"
         },
         {
@@ -55,6 +58,9 @@
             ],
             "visual": "image",
             "image": "/slop/rhyme-xray.jpg",
+            "shot": {
+                "manual": "a close-up of an eight-line verse in the X-ray, cropped by hand; the live app opens on a two-line example with the whole interface around it, and has no light theme to follow"
+            },
             "thumb": "rhymes"
         },
         {
@@ -67,7 +73,10 @@
                     "links": [],
                     "href": "/slop/play/othello/index.html",
                     "image": "/slop/othello.jpg",
-                    "imageLight": "/slop/othello-light.jpg"
+                    "imageLight": "/slop/othello-light.jpg",
+                    "shot": {
+                        "url": "/slop/play/othello/index.html"
+                    }
                 }
             ]
         },
@@ -81,7 +90,11 @@
                     "links": [],
                     "href": "/slop/play/comma-pump.html",
                     "image": "/slop/comma-pump.jpg",
-                    "imageLight": "/slop/comma-pump-light.jpg"
+                    "imageLight": "/slop/comma-pump-light.jpg",
+                    "shot": {
+                        "url": "/slop/play/comma-pump.html",
+                        "slop": true
+                    }
                 },
                 {
                     "id": "single-cycles",
@@ -93,7 +106,13 @@
                     ],
                     "href": "/slop/play/single-cycles.html",
                     "image": "/slop/single-cycles.jpg",
-                    "imageLight": "/slop/single-cycles-light.jpg"
+                    "imageLight": "/slop/single-cycles-light.jpg",
+                    "shot": {
+                        "url": "/slop/play/single-cycles.html",
+                        "slop": true,
+                        "still": true,
+                        "ready": "[...document.querySelectorAll(\"*\")].some((e) => !e.children.length && /^Scramble \\d+: /.test(e.textContent))"
+                    }
                 },
                 {
                     "id": "everything-rhymes",
@@ -104,14 +123,22 @@
                     ],
                     "href": "/slop/play/everything-rhymes.html",
                     "image": "/slop/everything-rhymes.jpg",
-                    "imageLight": "/slop/everything-rhymes-light.jpg"
+                    "imageLight": "/slop/everything-rhymes-light.jpg",
+                    "shot": {
+                        "url": "/slop/play/everything-rhymes.html",
+                        "slop": true
+                    }
                 },
                 {
                     "id": "thin-forest",
                     "links": [],
                     "href": "/slop/play/thin-forest.html",
                     "image": "/slop/thin-forest.jpg",
-                    "imageLight": "/slop/thin-forest-light.jpg"
+                    "imageLight": "/slop/thin-forest-light.jpg",
+                    "shot": {
+                        "url": "/slop/play/thin-forest.html",
+                        "still": true
+                    }
                 }
             ]
         },
@@ -149,6 +176,9 @@
             "visual": "image",
             "image": "/slop/slop-editor.jpg",
             "imageLight": "/slop/slop-editor-light.jpg",
+            "shot": {
+                "manual": "the slop editor's site with its Edit text panel open and a field being edited, which loading the page doesn't show"
+            },
             "thumb": "pie",
             "demo": true
         }

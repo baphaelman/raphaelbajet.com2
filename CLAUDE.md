@@ -15,6 +15,11 @@ Every word the Slop Zone shows lives in `vite-project/src/slopText.json`, in the
 - Adding a project: give it an entry in `PROJECTS` in `vite-project/scripts/slop-stats.mjs` (its paths and repo, like the others), its `when` as `[{"data": "{when}"}]`, then run `SLOP_RESCAN=1 npm run slop-stats` from `vite-project/`.
 - Never build UI for adding projects: Raphael adds them by asking an agent.
 
+## Screenshots and previews
+
+- Card and tile pictures: `npm run slop-shots [id…]` from `vite-project/` retakes them from each entry's `shot` recipe in `slopProjects.json` (no server needed), then lists what changed. Open every changed picture before committing and `git checkout` any that came out worse. A `shot` of `{"manual": "why"}` is taken by hand.
+- After pushing a branch, `npm run preview-link [/#slop-zone]` from `vite-project/` waits for Vercel's build and prints its link (behind Vercel's login, which Raphael has in his browser).
+
 ## AI-rticles
 
 The interactive articles the Slop Zone opens are `vite-project/public/slop/play/<name>.html` (`comma-pump`, `single-cycles`, `everything-rhymes`, `thin-forest`, `thick-forest`). Those files are the articles: edit them there. Before working on one, read `vite-project/articles/CLAUDE.md` and `vite-project/articles/<name>/CLAUDE.md` (its notes, checks and tools). Edit their text with `npx slop-editor edit public/slop/play/<name>.html` from `vite-project/`.
