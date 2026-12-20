@@ -15,10 +15,19 @@ Every word the Slop Zone shows lives in `vite-project/src/slopText.json`, in the
 - Adding a project: give it an entry in `PROJECTS` in `vite-project/scripts/slop-stats.mjs` (its paths and repo, like the others), its `when` as `[{"data": "{when}"}]`, then run `SLOP_RESCAN=1 npm run slop-stats` from `vite-project/`.
 - Never build UI for adding projects: Raphael adds them by asking an agent.
 
-## Screenshots and previews
+## Working on the site
 
-- Card and tile pictures: `npm run slop-shots [id…]` from `vite-project/` retakes them from each entry's `shot` recipe in `slopProjects.json` (no server needed), then lists what changed. Open every changed picture before committing and `git checkout` any that came out worse. A `shot` of `{"manual": "why"}` is taken by hand.
-- After pushing a branch, `npm run preview-link [/#slop-zone]` from `vite-project/` waits for Vercel's build and prints its link (behind Vercel's login, which Raphael has in his browser).
+- Every agent works on its own branch in its own worktree, made from `origin/master` under `~/worktrees/raphaelbajet.com/<branch>`, never in the main folder. The main folder stays on `master` (the live version) with nothing uncommitted. On 2026-12-20 it was found on a branch merged three weeks before, with four days of uncommitted work. That work is saved, unreviewed, on the local branch `saved/uncommitted-2026-12-16`: a Galleries card (Paper Programs) in place of Games (Paper Othello), a Single Cycles rewrite, and stats that count every coding agent.
+- Show Raphael a change with a link, not a dev server. Push the branch, then run `npm run preview-link [/#slop-zone]` from `vite-project/`. It waits for Vercel's build and prints the link, which sits behind Vercel's login (Raphael is logged in). Keep branch names to 15 characters or fewer so the branch keeps one stable link. Use `npm run edit` only when Raphael wants to edit text in the zone's editor.
+- Production deploys from `master`. `main` on GitHub is a leftover one commit behind: never merge into it. To ship, update `slop-editor` to latest, then merge into `master` from the main folder and push (the ship skill).
+- Card and tile pictures: from `vite-project/`, `npm run slop-shots [id…]` retakes them from each entry's `shot` recipe in `slopProjects.json` (no server needed) and lists what changed. Open every changed picture before committing, and `git checkout` any that came out worse. A `shot` of `{"manual": "why"}` is taken by hand.
+- The `website` skill (Claude, Codex and Antigravity) covers putting a project in the zone from any project's thread, interviewing Raphael for a card's "What did I do?" (their answers go in word for word as `me`), previews and shipping.
+
+## Open (2026-12-20)
+
+- Raphael wants the zone to stay a rift in the site, with everything inside open to change. Of three directions (Rooms, Map, Timeline), they picked Rooms. In Rooms, each project gets its own page and address in the zone (`/slop/<name>`), built from blocks (text, shots, video, PRs, agent work, the page itself playable inside the zone). The mockup is `vite-project/mockups/rooms.html` on branch `slop-rooms`, built by `mockups/build-rooms.mjs`. It has three fronts to compare: Wall, Index and Magazine. Their verdict is pending.
+- On 2026-12-12 Raphael wanted the AI-rticles in "a more accessible place than my slop zone". Per-room addresses are the proposed answer.
+- Projects that may come: Borrowed Light (`~/Desktop/Coding/rust-raytracer-book`, an interactive Rust book Raphael wants to publish), Thick Trees (draft), Spare Tokens (draft article), Paper Programs, Lightbox and BART (both private so far), and AlgoRhythms videos. Trivia was turned down (2026-11-23).
 
 ## AI-rticles
 
