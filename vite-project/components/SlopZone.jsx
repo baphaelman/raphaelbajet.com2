@@ -442,9 +442,9 @@ function Ticks({ weeks }) {
 const STATS = [['hours', 'hours', 'hour'], ['agents', 'agents', 'agent'], ['sessions', 'sessions', 'session'], ['commits', 'commits', 'commit']];
 const asNumber = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 });
 
-// What went into a project, counted from git and Claude Code's transcripts by scripts/slop-stats.mjs (which runs
+// What went into a project, counted from git and every coding agent's logs by scripts/slop-stats.mjs (which runs
 // before every commit and `npm run dev`): numbers, so nobody's words, and its agent hours week by week. Commits are all
-// of git's; the rest only go back to the oldest transcript counted
+// of git's; the rest only go back to the oldest log counted
 function Work({ id }) {
     const counts = slopStats.projects[id];
     if (!counts) return null;

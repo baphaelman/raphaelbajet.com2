@@ -1,5 +1,6 @@
 // Keeps src/slopStats.json up to date: each Slop Zone project's commits (from its git repos), the agents, sessions
-// and agent hours that went into it (from Claude Code's transcripts in ~/.claude/projects), its agent hours week by
+// and agent hours that went into it (from every coding agent's logs: Claude Code's transcripts here, the rest, from T3,
+// Codex and Antigravity, in agent-sessions.mjs), its agent hours week by
 // week (`weeks`: by the Monday each session started, for the bar in its room), the months it was worked on (`from`,
 // `to`: its commits and sessions), and the day any of that last changed (`updated`). The slop editor also
 // gets its latest version on npm, and Good First Token my PRs through it, from GitHub (`gh`). It runs before every commit
@@ -9,6 +10,8 @@
 // counted is kept in scripts/slopSessions.json and stays counted once its transcript is gone. Only new transcripts,
 // and ones that have grown, are read again: one that shrank (part of it cleaned up) keeps what was counted from it,
 // so no count ever goes down. `since` is the day the oldest counted session started, which the zone states.
+// slopSessions.json is committed: it keeps only hashed keys, days, hours and project ids, never what was said or run.
+import { addAgentSessions, agentKey, claudeDirs, identifier, PRIVATE } from './agent-sessions.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { execFileSync } from 'node:child_process';
@@ -17,7 +20,6 @@ import { env } from 'node:process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TRANSCRIPTS = join(homedir(), '.claude/projects');
 const CODING = join(homedir(), 'Desktop/Coding');
 const STATS = new URL('../src/slopStats.json', import.meta.url);
 const SESSIONS = new URL('./slopSessions.json', import.meta.url);
@@ -51,12 +53,17 @@ const PROJECTS = {
     'before-the-download': { paths: [/before-the-download/, /beforethedownload/], repo: join(homedir(), '.t3/projects/before-the-download/before-the-download') },
     lightbox: { paths: [/Coding\/lightbox\b/, /lightbox-photos/], repo: join(CODING, 'lightbox') },
     'good-first-token': { paths: [/goodfirsttoken/], repo: join(CODING, 'oss/goodfirsttoken'), author: '@rapss-MacBook' },
-    'slop-editor': { paths: [/Coding\/slop-editor\b/, /Coding\/slopometer\b/], repo: join(CODING, 'slop-editor') },
+    'slop-editor': { paths: [/(?:Coding|worktrees)\/slop-editor\b/, /Coding\/slopometer\b/], repo: join(CODING, 'slop-editor') },
     // not in the zone, but their sessions shouldn't land in a project that is
     'slop-zone': { paths: [/raphaelbajet\.com(?![\w./-]*\/(?:slop\/play|articles)\/)/] }, // the AI-rticles in it are theirs
     trivia: { paths: [/\/trivia\b/] },
     'craft-prs': { paths: [/craft-libs/, /artcraft/, /craft-fix/] }, // was in the zone until 2026-11-30
 };
+
+// Work that must never show: BART (private) and Borrowed Light (the ray tracer book, not published). It is placed like
+// a project, so its sessions can't land in one that shows, and whatever it starts stays private too (its own folders,
+// worktrees and T3 scratch folders named for it). Flags are dropped: write each path as it appears
+const PRIVATE_PATHS = [/Coding\/BART\b/, /worktrees\/BART\b/, /scratch\/[\w-]*-bart-/, /rust-raytracer-book/, /borrowed-light/];
 
 // sessions their tool calls don't place: started in ~, about no project, or about one that runs another's code
 const PLACED = {
@@ -66,7 +73,8 @@ const PLACED = {
     '151e4320-d910-4f69-81e4-ab8717bb1128': 'everything-rhymes', // wrote it, reading Rhyme X-ray's engine all along
 };
 
-const MENTIONS = Object.entries(PROJECTS).map(([id, project]) => [id, new RegExp(project.paths.map((path) => path.source).join('|'), 'g')]);
+const PLACES = { ...PROJECTS, [PRIVATE]: { paths: PRIVATE_PATHS } };
+const MENTIONS = Object.entries(PLACES).map(([id, project]) => [id, new RegExp(project.paths.map((path) => path.source).join('|'), 'g')]);
 
 const GAP_CAP = 30 * 60; // seconds: a longer gap inside a turn is the machine asleep, not work
 
@@ -121,7 +129,7 @@ const top = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
 
 // the project an agent's tool calls mention most (its folder breaks a tie), or else `fallback`, or the folder
 function place(hits, folders, fallback) {
-    const scores = Object.fromEntries(Object.keys(PROJECTS).map((id) => [id, (hits[id] ?? 0) + 0.01 * (folders[id] ?? 0)]));
+    const scores = Object.fromEntries(Object.keys(PLACES).map((id) => [id, (hits[id] ?? 0) + 0.01 * (folders[id] ?? 0)]));
     const [hit, score] = top(scores);
     if (score >= 1) return hit;
     return fallback ?? top(folders)?.[0] ?? 'unknown';
@@ -129,19 +137,22 @@ function place(hits, folders, fallback) {
 
 const day = (seconds) => new Date(seconds * 1000).toLocaleDateString('en-CA'); // 2026-11-22, in local time
 
-async function countSessions(known) {
+// Claude Code's sessions, under hashed keys (agentKey('claude', id); earlier ones were saved under their ids)
+async function countSessions(saved) {
+    const known = Object.fromEntries(Object.entries(saved).map(([key, session]) => [key.includes(':') ? key : agentKey('claude', key), session]));
     const sessions = { ...known };
-    if (!existsSync(TRANSCRIPTS)) return sessions;
-    for (const folder of readdirSync(TRANSCRIPTS)) {
-        if (folder.includes('t3code-claude-title')) continue;
-        const dir = join(TRANSCRIPTS, folder);
+    for (const transcripts of claudeDirs()) for (const folder of readdirSync(transcripts)) {
+        if (folder.includes('t3code-claude-title') || folder.endsWith('-caches-claude-title')) continue; // T3 naming threads
+        const dir = join(transcripts, folder);
+        if (!statSync(dir).isDirectory()) continue;
         for (const file of readdirSync(dir).filter((name) => name.endsWith('.jsonl'))) {
             const id = file.slice(0, -'.jsonl'.length);
+            const key = agentKey('claude', id);
             const subDir = join(dir, id, 'subagents');
             const subagents = existsSync(subDir) ? readdirSync(subDir).filter((name) => name.endsWith('.jsonl')) : [];
             const paths = [join(dir, file), ...subagents.map((name) => join(subDir, name))];
             const bytes = paths.reduce((sum, path) => sum + statSync(path).size, 0);
-            if (known[id]?.bytes > bytes || (known[id]?.bytes === bytes && !RESCAN)) continue;
+            if (known[key]?.bytes > bytes || (known[key]?.bytes === bytes && !RESCAN)) continue;
 
             // The session counts for the project its own agent worked on, and each of its subagents for the one that
             // subagent did (its session's, if it touched no project's files)
@@ -154,9 +165,10 @@ async function countSessions(known) {
                 first ??= result.first;
                 let project = place(hits, folders, agents[0]?.project);
                 if (id in PLACED) project = agents.length ? agents[0].project : PLACED[id];
+                if (agents[0]?.project === PRIVATE) project = PRIVATE; // a private session's helpers stay private
                 agents.push({ project, hours: Math.round((result.work / 3600) * 1000) / 1000 });
             }
-            sessions[id] = { project: agents[0].project, started: first && day(first), bytes, agents };
+            sessions[key] = { project: agents[0].project, started: first && day(first), bytes, agents };
         }
     }
     return sessions;
@@ -229,6 +241,10 @@ function gftPrs() {
 
 const before = readJson(STATS, { projects: {} });
 const sessions = await countSessions(readJson(SESSIONS, {}));
+await addAgentSessions(sessions, identifier(MENTIONS), day, { rescan: RESCAN });
+// a session is what a person started (Claude Code's every transcript, T3's every thread); `child` marks a helper an
+// agent spawned inside its own run, which adds an agent and hours but not a session
+const roots = Object.values(sessions).filter((session) => !session.child);
 const today = day(Date.now() / 1000);
 const prs = gftPrs();
 // the Monday of a day's week, 2026-11-26 → 2026-11-23
@@ -253,11 +269,11 @@ Object.entries(PROJECTS).forEach(([id, project]) => {
     const was = before.projects[id] ?? {};
     const its = agents.filter((agent) => agent.project === id);
     // the months it was worked on: its commits' and its sessions' (a repo that isn't on this machine keeps its last ones)
-    const days = [...commitDays(project), ...Object.values(sessions).filter((session) => session.project === id).map((session) => session.started)].filter(Boolean).sort();
+    const days = [...commitDays(project), ...roots.filter((session) => session.project === id).map((session) => session.started)].filter(Boolean).sort();
     const counts = {
         commits: project.repo || project.site ? commits(project) ?? was.commits ?? null : null, // a repo that isn't on this machine keeps its last count
         agents: its.length,
-        sessions: Object.values(sessions).filter((session) => session.project === id).length,
+        sessions: roots.filter((session) => session.project === id).length,
         hours: Math.round(its.reduce((sum, agent) => sum + agent.hours, 0) * 10) / 10,
         from: days[0]?.slice(0, 7) ?? was.from ?? null,
         to: days.at(-1)?.slice(0, 7) ?? was.to ?? null,
@@ -275,4 +291,4 @@ const changed = JSON.stringify({ since, projects }) !== JSON.stringify({ since: 
 const updated = Object.values(projects).map((project) => project.updated).sort().at(-1);
 if (changed) writeFileSync(STATS, JSON.stringify({ updated, since, projects }, null, 4) + '\n');
 const fresh = Object.entries(projects).filter(([id, project]) => project.updated === today && before.projects[id]?.updated !== today).map(([id]) => id);
-console.log(`slop stats: ${Object.keys(sessions).length} sessions${changed ? `, numbers updated${fresh.length ? ` (${fresh.join(', ')})` : ''}` : ', no change'}`);
+console.log(`slop stats: ${roots.length} sessions${changed ? `, numbers updated${fresh.length ? ` (${fresh.join(', ')})` : ''}` : ', no change'}`);
