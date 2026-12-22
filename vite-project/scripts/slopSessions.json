@@ -14619,11 +14619,11 @@
     "claude:35d1fdc11da0c602a8d52d3dca28076c": {
         "project": "private",
         "started": "2026-12-21",
-        "bytes": 30842302,
+        "bytes": 31081756,
         "agents": [
             {
                 "project": "private",
-                "hours": 1.338
+                "hours": 1.641
             },
             {
                 "project": "private",
@@ -14825,7 +14825,7 @@
         "agents": [
             {
                 "project": "private",
-                "hours": 0.462
+                "hours": 0.541
             }
         ]
     },
@@ -14852,13 +14852,13 @@
         ]
     },
     "codex:02eee7a6eb34499b050b84499d578634": {
-        "project": "apex",
+        "project": "slop-zone",
         "started": "2026-12-21",
         "revision": "live",
         "agents": [
             {
-                "project": "apex",
-                "hours": 0.17
+                "project": "slop-zone",
+                "hours": 0.224
             }
         ]
     },
