@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { linkCards } from './scripts/link-cards.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -101,5 +102,9 @@ function slopEditor() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), slopEditor()],
+  plugins: [react(), slopEditor(), {
+    name: 'link-cards',
+    apply: 'build',
+    writeBundle: ({ dir }) => linkCards(dir),
+  }],
 })

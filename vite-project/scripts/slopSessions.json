@@ -10683,11 +10683,11 @@
     "claude:601621444f16f82de442f14664b80f9a": {
         "project": "slop-zone",
         "started": "2026-12-20",
-        "bytes": 89528132,
+        "bytes": 89682916,
         "agents": [
             {
                 "project": "slop-zone",
-                "hours": 2.558
+                "hours": 2.998
             },
             {
                 "project": "slop-zone",
@@ -10695,7 +10695,7 @@
             },
             {
                 "project": "slop-zone",
-                "hours": 0.393
+                "hours": 0.415
             },
             {
                 "project": "slop-zone",
@@ -14489,6 +14489,388 @@
             {
                 "project": null,
                 "hours": 0.768
+            }
+        ]
+    },
+    "claude:cd88469aaed85c458b4066662ae6051b": {
+        "project": "before-the-download",
+        "started": "2026-12-20",
+        "bytes": 490225,
+        "agents": [
+            {
+                "project": "before-the-download",
+                "hours": 0.014
+            }
+        ]
+    },
+    "claude:bc336e51838f35a2cb3b3996ee2d700e": {
+        "project": "craft-prs",
+        "started": "2026-12-21",
+        "bytes": 1205752,
+        "agents": [
+            {
+                "project": "craft-prs",
+                "hours": 0.1
+            }
+        ]
+    },
+    "claude:f763d54ade443835ce357740a666cc4c": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "bytes": 13836787,
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 1.707
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.017
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.769
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.184
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.18
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.146
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.747
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.218
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.215
+            },
+            {
+                "project": "good-first-token",
+                "hours": 0.092
+            }
+        ]
+    },
+    "claude:535be6a135786452ee845b5249c1d0df": {
+        "project": "unknown",
+        "started": "2026-12-21",
+        "bytes": 396147,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.036
+            }
+        ]
+    },
+    "claude:0841a3085c3e51f858a0e4ca06b13b4b": {
+        "project": "before-the-download",
+        "started": "2026-12-21",
+        "bytes": 738800,
+        "agents": [
+            {
+                "project": "before-the-download",
+                "hours": 0.987
+            }
+        ]
+    },
+    "claude:fa3b974b4d9f03a44dd007e71fb2fba3": {
+        "project": "unknown",
+        "started": "2026-12-21",
+        "bytes": 537305,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0.012
+            }
+        ]
+    },
+    "claude:739b66cbf8b45011832daaffb152a3c4": {
+        "project": "good-first-token",
+        "started": "2026-12-21",
+        "bytes": 546123,
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.003
+            }
+        ]
+    },
+    "claude:c900b648f8296a15a75568a269a1ec3c": {
+        "project": "before-the-download",
+        "started": "2026-12-20",
+        "bytes": 518258,
+        "agents": [
+            {
+                "project": "before-the-download",
+                "hours": 0.007
+            }
+        ]
+    },
+    "claude:35d1fdc11da0c602a8d52d3dca28076c": {
+        "project": "private",
+        "started": "2026-12-21",
+        "bytes": 30842302,
+        "agents": [
+            {
+                "project": "private",
+                "hours": 1.338
+            },
+            {
+                "project": "private",
+                "hours": 0.003
+            }
+        ]
+    },
+    "claude:85c7da1f5dbab26433e081c035f0ef6b": {
+        "project": "private",
+        "started": "2026-12-21",
+        "bytes": 2561934,
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0.267
+            }
+        ]
+    },
+    "claude:a04cc1fe729ee42b184f56def9f32617": {
+        "project": "private",
+        "started": "2026-12-21",
+        "bytes": 24609505,
+        "agents": [
+            {
+                "project": "private",
+                "hours": 1.328
+            }
+        ]
+    },
+    "claude:feb5b28853c77c0a547c1fe776aa4011": {
+        "project": "private",
+        "started": "2026-12-21",
+        "bytes": 377158,
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0
+            }
+        ]
+    },
+    "claude:cf57aeb05124fd4c8518e45d4194116e": {
+        "project": "private",
+        "started": "2026-12-21",
+        "bytes": 1553051,
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0.093
+            }
+        ]
+    },
+    "claude:e6cdd7e8e1d344cb4096cef6b98e1080": {
+        "project": "good-first-token",
+        "started": "2026-12-21",
+        "bytes": 315208,
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.001
+            }
+        ]
+    },
+    "claude:988121b8ee4f1f913d0973ff80491758": {
+        "project": "good-first-token",
+        "started": "2026-12-21",
+        "bytes": 524615,
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.066
+            }
+        ]
+    },
+    "claude:6b3d52cc0e47d6f494c975669ff29a15": {
+        "project": "unknown",
+        "started": "2026-12-21",
+        "bytes": 324834,
+        "agents": [
+            {
+                "project": "unknown",
+                "hours": 0
+            }
+        ]
+    },
+    "claude:17445f14b56559c65b6e3b0bcf2c5266": {
+        "project": "lightbox",
+        "started": "2026-12-21",
+        "bytes": 4101628,
+        "agents": [
+            {
+                "project": "lightbox",
+                "hours": 1.104
+            }
+        ]
+    },
+    "codex:e5785d434a27d224766d735ec1eb5c01": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "revision": "0e906f3ae55ec4ee37a1ff02d4d03408",
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.133
+            }
+        ]
+    },
+    "codex:9722e53c236e05dd3d18eafdd9f8f28e": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "revision": "7248ff3a26d42bf61deadac504ab4cbb",
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.15
+            }
+        ]
+    },
+    "codex:5a5a618b63c47c4284ae1b3d96db18e3": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "revision": "d5493f5d83a9c1bb56d97e6ba5a5579b",
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.057
+            }
+        ]
+    },
+    "codex:6c2361d2d0249ef2864e1b8ef2a20e98": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "revision": "3ec689cac4936d458917aadf258b8f72",
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.266
+            }
+        ]
+    },
+    "codex:0ef51af7a0ebfaccfc1bde8a0105d969": {
+        "project": "good-first-token",
+        "started": "2026-12-20",
+        "revision": "8937cd41a71cbc78f496ed04b583fa09",
+        "agents": [
+            {
+                "project": "good-first-token",
+                "hours": 0.263
+            }
+        ]
+    },
+    "antigravity:f67fd53a27996324721d37e507a33738": {
+        "project": "lightbox",
+        "started": "2026-12-21",
+        "revision": "1902a4c4828ba197a146532c6531b91c",
+        "agents": [
+            {
+                "project": "lightbox",
+                "hours": 0.056
+            }
+        ]
+    },
+    "antigravity:ca2cc0ac96310d1fe5a161f9414c3f6b": {
+        "project": null,
+        "started": "2026-12-21",
+        "revision": "a2f5f43556502ca76448fd4a72d4ce3f",
+        "agents": [
+            {
+                "project": null,
+                "hours": 0.027
+            }
+        ]
+    },
+    "codex:08fd8e38147d001d272be6951b550e3e": {
+        "project": "private",
+        "started": "2026-12-21",
+        "revision": "c052f8e27482d6fe4135b79921aa8010",
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0.109
+            }
+        ]
+    },
+    "codex:1fcc029596fea76932239b1452814969": {
+        "project": "private",
+        "started": "2026-12-21",
+        "revision": "46c3b4a7f98fc740ff4165a15cd6f628",
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0.042
+            }
+        ]
+    },
+    "codex:d7564c3930cb9f6e968be67644b652af": {
+        "project": "private",
+        "started": "2026-12-21",
+        "revision": "live",
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0.462
+            }
+        ]
+    },
+    "codex:c305e99680625b00736b7b0dc182288a": {
+        "project": null,
+        "started": "2026-12-21",
+        "revision": "01e77384e9de505c3c6f6492aa55896f",
+        "agents": [
+            {
+                "project": null,
+                "hours": 0.02
+            }
+        ]
+    },
+    "codex:599923d203bcad7feee540c526dc61bb": {
+        "project": "private",
+        "started": "2026-12-21",
+        "revision": "56f84b369f1f8c012556367b140239ae",
+        "agents": [
+            {
+                "project": "private",
+                "hours": 0.131
+            }
+        ]
+    },
+    "codex:02eee7a6eb34499b050b84499d578634": {
+        "project": "apex",
+        "started": "2026-12-21",
+        "revision": "live",
+        "agents": [
+            {
+                "project": "apex",
+                "hours": 0.17
+            }
+        ]
+    },
+    "codex:47e4a4b8457b201c1d4311ecccd18755": {
+        "project": "apex",
+        "started": "2026-12-21",
+        "revision": "f4a39038ad3e5c2fa9a34eeb37d2b273",
+        "child": true,
+        "agents": [
+            {
+                "project": "apex",
+                "hours": 0.032
             }
         ]
     }

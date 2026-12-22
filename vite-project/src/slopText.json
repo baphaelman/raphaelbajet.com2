@@ -1,5 +1,5 @@
 {
-    "version": 90,
+    "version": 91,
     "rupture": {
         "title": [
             {
@@ -16,6 +16,8 @@
         ]
     },
     "intro": {
+        "preview": "Explore a rotary engine, play with musical tuning and see how far you can look through a forest. Projects directed by Raphaël Bajet and built with AI agents.",
+        "previewAlt": "The Slop Zone with a rotary engine, a Rubik’s cube and a forest of green dots",
         "title": [
             {
                 "me": "The Slop Zone"
@@ -735,6 +737,7 @@
         }
     },
     "good-first-token": {
+        "imageAlt": "A diagram of code changes branching off and merging back into the project",
         "title": [
             {
                 "data": "Good First Token"
@@ -794,6 +797,11 @@
         }
     },
     "slop-editor": {
+        "markdown": {
+            "title": "Markdown box",
+            "description": "A page of markdown that you and an agent write in, colored by who wrote what.",
+            "alt": "Markdown box with purple and green lines marking authorship"
+        },
         "title": [
             {
                 "data": "Slop Editor"

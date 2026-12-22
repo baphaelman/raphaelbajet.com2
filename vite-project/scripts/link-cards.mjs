@@ -1,0 +1,83 @@
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { artwork } from './card-art.mjs'
+import files from '../public/filePages.js'
+import portfolio from '../public/portfolioText.js'
+
+const site = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+    ? 'https://' + process.env.VERCEL_URL
+    : 'https://www.raphaelbajet.com'
+const readJSON = async file => JSON.parse(await readFile(file, 'utf8'))
+const plain = text => [text].flat().map(t => typeof t === 'string' ? t : t?.me ?? t?.ok ?? t?.data).join('').trim()
+const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+
+function tags(path, title, description, image, alt) {
+    const og = {type:'website', url:site+path, title, description, image, 'image:alt':alt,
+        'image:type':'image/jpeg', 'image:width':'1200', 'image:height':'630'}
+    const x = {card:'summary_large_image', title, description, image, 'image:alt':alt}
+    return [['property','og',og],['name','twitter',x]].flatMap(([attr, prefix, data]) =>
+        Object.entries(data).map(([key, value]) => `<meta ${attr}="${prefix}:${key}" content="${escape(value)}">`)).join('\n')
+}
+
+// Each React route starts from the same built shell. A crawler gets the right card before JS runs.
+// Only decorate the built copies of standalone games and articles, keeping their original document modes.
+export async function linkCards(dir) {
+    const shell = await readFile(join(dir, 'index.html'), 'utf8')
+    const {projects} = await readJSON('src/slopProjects.json')
+    const text = await readJSON('src/slopText.json')
+    const paths = new Set()
+    await mkdir(join(dir, 'share'), {recursive:true})
+
+    async function card(id, title, description, alt, source, routes) {
+        if (!title || !description || !alt) throw Error('Missing preview text for ' + id)
+        const art = await artwork(id, title, source)
+        const jpg = await art.jpeg({quality:92, chromaSubsampling:'4:4:4'}).toBuffer()
+        if (jpg.length >= 5_000_000) throw Error('Preview too large for ' + id)
+        const hash = createHash('sha256').update(jpg).digest('hex').slice(0,10)
+        const image = `/share/${id}-${hash}.jpg`
+        await writeFile(join(dir, image), jpg)
+        for (const path of routes) {
+            if (paths.has(path)) throw Error('Duplicate preview route ' + path)
+            paths.add(path)
+            const standalone = path.endsWith('.html')
+            const dest = join(dir, path, standalone ? '' : 'index.html')
+            const html = standalone ? await readFile(dest, 'utf8') : shell
+            if (!html.includes('<title>') || /(?:og:image|twitter:card)"/.test(html)) throw Error('Unexpected head for ' + path)
+            const meta = tags(path, title, description, site + image, alt)
+            await mkdir(dirname(dest), {recursive:true})
+            await writeFile(dest, html.replace('<title>', () => meta + '\n<title>'))
+        }
+    }
+    await card('home', 'Raphaël Bajet', 'Crosswords, music, interactive math and software projects by Raphaël Bajet.',
+        'Raphaël Bajet outdoors in a blue suit', null, ['/'])
+    for (const file of files) {
+        await card(file.path.slice(1), file.title, file.description, file.title + ' · ' + file.fileTitles[0], file.images[0], [file.path])
+    }
+    const article = portfolio.find(item => item.href === '/single-cycles')
+    await card('single-cycles', article.header, article.description, 'Centre, edge and corner pieces of a Rubik’s cube', null, [article.href])
+    await card('slop', plain(text.intro.title), plain(text.intro.preview), plain(text.intro.previewAlt), null, ['/slop'])
+    for (const project of projects) {
+        for (const item of project.items ?? [project]) {
+            const copy = project.items ? text[project.id][item.id] : text[item.id]
+            const path = '/slop/' + (item.slug ?? item.id)
+            const routes = [path]
+            if (item.href || item.links?.some(link => link.icon === 'web')) routes.push(path + '/play')
+            if (item.href?.startsWith('/slop/play/')) routes.push(item.href)
+            const source = item.image ?? item.poster
+            await card('room-' + item.id, plain(copy.title), plain(copy.tagline), plain(copy.imageAlt),
+                source && join(dir, source), routes)
+        }
+    }
+    const demo = text['slop-editor'].markdown
+    await card('markdown', demo.title, demo.description, demo.alt, null, ['/slop/play/markdown.html'])
+    for (const name of await readdir(dir, {recursive:true})) {
+        if (!name.endsWith('.html')) continue
+        const html = await readFile(join(dir, name), 'utf8')
+        const head = html.split(/<\/head>|<body[ >]/i)[0]
+        if (!head.includes('name="twitter:card" content="summary_large_image"') || !head.includes('property="og:image"')) {
+            throw Error('Missing link preview in ' + name)
+        }
+    }
+    console.log(`Built link previews for ${paths.size} pages`)
+}

@@ -23,6 +23,13 @@ Every word the Slop Zone shows lives in `vite-project/src/slopText.json`, in the
 - Room screenshots: from `vite-project/`, `npm run slop-shots [id…]` retakes them from each entry's `shot` recipe in `slopProjects.json` (no server needed) and lists what changed. Open every changed picture before committing, and `git checkout` any that came out worse. A `shot` of `{"manual": "why"}` is taken by hand.
 - The `website` skill (Claude, Codex and Antigravity) covers putting a project in the zone from any project's thread, interviewing Raphael for a card's "What did I do?" (their answers go in word for word as `me`), previews and shipping.
 
+## Link previews
+
+The link cards are for preview only until approved for production. Every public URL needs its own preview in the initial HTML, including rooms and their play links. A room and its playable versions share the same artwork. The React UI stays unchanged.
+
+- `npm run build` runs `scripts/link-cards.mjs` and `scripts/card-art.mjs` through Vite. Room titles, taglines, image descriptions and art come from the existing room data. Give a new room an image or poster and imageAlt, or a custom rendering. Add other new routes to the build and the matching rewrite in `vercel.json`. The build checks all output HTML files.
+- Vercel previews require login. Check the built HTML and the images in `dist/share/` before release. After shipping check the public addresses, including deep links, with the shared link preview checker.
+
 ## Rooms: how the Slop Zone works
 
 Raphael picked this design on 2026-12-20 (Rooms over Map and Timeline; the Wall front over Index and Magazine; Sketch thumbnails over Detail and Poster; 4 across). It was built from the approved mockup and went live the same day; the mockup is gone, everything in it is in the site.
