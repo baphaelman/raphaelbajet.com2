@@ -407,7 +407,7 @@ function facts(id) {
 
 const hoursOf = (room) => slopStats.projects[room.id]?.hours ?? 0;
 
-// the Monday of a day's week, 2026-11-26 → 2026-11-23 (scripts/slop-stats.mjs counts `weeks` the same way)
+// the Monday of a day's week, 2026-11-26 → 2026-11-23 (the Analytics project counts `weeks` the same way)
 function monday(date) {
     const at = new Date(`${date}T00:00:00Z`);
     at.setUTCDate(at.getUTCDate() - ((at.getUTCDay() + 6) % 7));
@@ -442,8 +442,8 @@ function Ticks({ weeks }) {
 const STATS = [['hours', 'hours', 'hour'], ['agents', 'agents', 'agent'], ['sessions', 'sessions', 'session'], ['commits', 'commits', 'commit']];
 const asNumber = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 });
 
-// What went into a project, counted from git and every coding agent's logs by scripts/slop-stats.mjs (which runs
-// before every commit and `npm run dev`): numbers, so nobody's words, and its agent hours week by week. Commits are all
+// What went into a project, counted from git and every coding agent's logs by Raphael's Analytics
+// project, updated every night (scripts/slop-stats.mjs): numbers, so nobody's words, and its agent hours week by week. Commits are all
 // of git's; the rest only go back to the oldest log counted
 function Work({ id }) {
     const counts = slopStats.projects[id];

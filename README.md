@@ -37,18 +37,9 @@ It prints this commit's own link, and the branch's link (which always shows its 
 
 ## Slop Zone statistics
 
-Each project's commits, agents, sessions and agent hours (and its hours week by week) are counted by `vite-project/scripts/slop-stats.mjs` into `src/slopStats.json`, the only part the published site reads. It runs before every commit (`.githooks/pre-commit`) and `npm run dev`, or on its own:
+Each project's commits, agents, sessions and agent hours (and its hours week by week) are counted in Raphael's local Analytics project (`~/.t3/projects/analytics`), which reads every coding agent's logs on this Mac. It writes `feed/slop-zone.json`: numbers only, public projects only. `vite-project/scripts/slop-stats.mjs` turns that into `src/slopStats.json`, the only part the published site reads, and adds the slop editor's version and the Good First Token PRs.
 
-```sh
-cd vite-project && npm run slop-stats                  # new and grown logs only
-cd vite-project && SLOP_RESCAN=1 npm run slop-stats    # place every log still on disk again, after PROJECTS changes
-cd vite-project && node --test scripts/agent-sessions.test.mjs   # the counting rules
-```
+Every night a run in the Analytics project does this and pushes to `master`, touching only `slopStats.json`. By hand: `cd vite-project && npm run slop-stats`.
 
-It reads every coding agent's logs: Claude Code's transcripts (in `~/.claude` and the home of each Claude instance set up in T3), and from `scripts/agent-sessions.mjs` T3's threads for every other provider (its database, opened read-only), standalone Codex sessions (archives included) and Antigravity transcripts. A conversation T3 ran and the provider's own log of it count once.
-
-- A session is what a person started: each Claude Code transcript, each T3 thread (a delegated task or a fork included). A helper an agent spawns inside its own run (a Claude Code subagent, a Codex helper) adds an agent and its hours, not a session.
-- Hours are the time inside turns, each agent's own, so helpers working in parallel add up. A pause over 30 minutes doesn't count, and neither does the end of a turn that failed or was cancelled.
-- Where work counts: its project's folder, else the paths in its tool calls (`PROJECTS` in `slop-stats.mjs`). Each agent gets one project; work with no clear project counts nowhere, and a helper with none takes its parent's.
-- BART and Borrowed Light (the ray tracer book) are placed like projects, under `private`, so their work can't land in a project that shows. Whatever a private session starts stays private. They are never in `PROJECTS`, since every project there ships its numbers in the site.
-- `scripts/slopSessions.json` keeps every agent ever counted, so numbers survive logs being cleaned up. It is committed, so it holds only hashed keys, days, hours and project ids: no messages, commands or folders.
+- A session is what a person started: each Claude Code transcript, each T3 thread (a delegated task or a fork included). A helper an agent spawns inside its own run adds an agent and its hours, not a session.
+- Hours are the time inside turns, each agent's own, so helpers working in parallel add up. A pause over 30 minutes doesn't count.

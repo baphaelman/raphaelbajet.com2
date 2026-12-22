@@ -4,12 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/slop-stats.mjs",
     "dev": "vite",
     "slop-stats": "node scripts/slop-stats.mjs",
     "slop-shots": "node scripts/slop-shot.mjs --recipes",
     "preview-link": "node scripts/preview-link.mjs",
-    "edit": "node scripts/slop-stats.mjs && vite --mode edit --open /slop",
+    "edit": "vite --mode edit --open /slop",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
