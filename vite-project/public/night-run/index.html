@@ -85,6 +85,10 @@ footer p+p{margin-top:.5rem}
 <h2 id="summary" data-slop="notice.title"></h2>
 
 <dl>
+<div><dt data-slop="stats.prompts.label"></dt><dd data-slop="stats.prompts.value"></dd></div>
+<div><dt data-slop="stats.hours.label"></dt><dd data-slop="stats.hours.value"></dd></div>
+<div><dt data-slop="stats.agents.label"></dt><dd data-slop="stats.agents.value"></dd></div>
+<div><dt data-slop="stats.tools.label"></dt><dd data-slop="stats.tools.value"></dd></div>
 <div><dt data-slop="stats.code.label"></dt><dd data-slop="stats.code.value"></dd></div>
 <div><dt data-slop="stats.coffee.label"></dt><dd data-slop="stats.coffee.value"></dd></div>
 <div><dt data-slop="stats.frames.label"></dt><dd data-slop="stats.frames.value"></dd></div>
@@ -167,6 +171,48 @@ footer p+p{margin-top:.5rem}
   "title": "AI-generated breakdown"
  },
  "stats": {
+  "prompts": {
+   "value": [
+    {
+     "data": "39"
+    }
+   ],
+   "label": "prompts"
+  },
+  "hours": {
+   "value": [
+    {
+     "data": "15"
+    }
+   ],
+   "label": "agent hours"
+  },
+  "agents": {
+   "value": [
+    {
+     "data": "8"
+    }
+   ],
+   "label": [
+    "agents: ",
+    {
+     "data": "1"
+    },
+    " built it, ",
+    {
+     "data": "7"
+    },
+    " reviewed"
+   ]
+  },
+  "tools": {
+   "value": [
+    {
+     "data": "2,577"
+    }
+   ],
+   "label": "tool calls"
+  },
   "code": {
    "value": [
     {
