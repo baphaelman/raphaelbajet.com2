@@ -65,6 +65,17 @@ const SKETCH = {
         art += P('M14 30 C26 30 32 34 44 36', 'n') + P('M40 33 l4 3 l-4 2', 'n') + P('M44 56 C32 58 26 62 12 62', '') + P('M16 59 l-4 3 l4 2', '');
         return { art, labels: T(12, 26, label(1), 'lab') + T(12, 72, label(2), 'lab') + T(117, 46, label(3), 'lab hot') };
     },
+    'night-run'({ label }) {
+        // the car sideways across its curving rails, sparks off the wheels, and the coffee leaving its cup
+        let art = P('M6 70 C48 72 92 60 122 6', 'n') + P('M10 86 C62 88 112 70 142 6', 'n');
+        [[16, 69, 86], [32, 69.5, 86], [48, 68, 84], [64, 64, 79], [79, 57, 72], [92, 47, 63]].forEach(([x, y1, y2], i) => { art += P(`M${x} ${y1} L${x + 3 + i * 2.4} ${y2}`, 'faint'); });
+        const windows = [48, 59, 70, 81].map((x) => `<rect x="${x}" y="36" width="8" height="7" rx="1" class="n"/>`).join('');
+        art += `<g transform="rotate(16 74 44)"><rect x="34" y="31" width="80" height="25" rx="4" class="ring-strong"/><rect x="34" y="31" width="80" height="25" rx="4" class="thick"/>${windows}<rect x="96" y="31" width="9" height="25" class="wash"/>${P('M109 36 V44')}</g>`;
+        art += [[50, 53], [98, 67]].map(([x, y]) => C(x, y, 3.4, 'n')).join('');
+        art += P('M44 56 l-9 3 M44 59 l-7 6 M47 60 l-3 7 M92 70 l-9 2 M92 73 l-7 5 M96 74 l-2 6');
+        art += P('M128 62 L131 78 H141 L144 62 Z', 'n') + P('M129 67 H143', 'faint-strong') + P('M132 58 C128 48 138 50 136 41 C141 47 146 46 141 58', 'wash') + C(146, 45, 1.4, 'fill') + C(130, 42, 1.1, 'fill');
+        return { art, labels: T(8, 16, label(1), 'lab hot') + T(127, 87, label(2), 'lab') };
+    },
     'before-the-download'({ label }) {
         // the things software came on: a barcode strip from a magazine, a cassette, a punched card
         const rnd = R(5);

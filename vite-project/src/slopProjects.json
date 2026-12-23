@@ -155,6 +155,21 @@
             ]
         },
         {
+            "id": "night-run",
+            "color": "#ec4a35",
+            "links": [
+                {
+                    "href": "/night-run",
+                    "icon": "web"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/night-run.jpg",
+            "shot": {
+                "manual": "a frame of the film itself (19.0 s), cropped to 16:9"
+            }
+        },
+        {
             "id": "apex",
             "color": "#6f9bea",
             "links": [
