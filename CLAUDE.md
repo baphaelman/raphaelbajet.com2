@@ -30,6 +30,10 @@ Link cards are approved for production. Every public URL needs its own preview i
 - `npm run build` runs `scripts/link-cards.mjs` and `scripts/card-art.mjs` through Vite. Room titles, taglines, image descriptions and art come from the existing room data. Give a new room an image or poster and imageAlt, or a custom rendering. Add other new routes to the build and the matching rewrite in `vercel.json`. The build checks all output HTML files.
 - Vercel previews require login. Check the built HTML and the images in `dist/share/` before release. After shipping check the public addresses, including deep links, with the shared link preview checker.
 
+## Night Run (`/night-run`)
+
+A standalone page in `vite-project/public/night-run/` with its own preview tags: a 30-second BART parody film, credited and marked unofficial. Raphael chose this home on 2026-12-23. It covers this film only. Below the film is how it was made. Its numbers come from the film thread in T3 (35 messages from Raphael, about 16 agent hours, 38 hours elapsed) and exclude building the train model. Play opens fullscreen (Raphael asked). The visuals are free to reuse with credit; the song and BART's logo are excluded. The page is linked from nowhere else on the site yet.
+
 ## Rooms: how the Slop Zone works
 
 Raphael picked this design on 2026-12-20 (Rooms over Map and Timeline; the Wall front over Index and Magazine; Sketch thumbnails over Detail and Poster; 4 across). It was built from the approved mockup and went live the same day; the mockup is gone, everything in it is in the site.
