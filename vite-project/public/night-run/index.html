@@ -41,6 +41,9 @@ img,video{display:block;width:100%;height:auto}
 .wrap{width:min(100% - 2rem,68rem);margin-inline:auto}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem 3rem;padding:1.25rem 0 1rem}
 header p{color:#fff}
+/* in the Slop Zone's room: the film and its credits, filling the frame */
+.embed .summary{display:none}
+.embed #film{width:min(100%,calc((100dvh - 7.5rem)*2.0824))}
 h1{font-size:1.75rem;margin-bottom:.25rem}
 .summary{margin-top:2rem;padding:2.5rem 0 0;background:#0c1218;border-top:1px solid #33424f}
 .summary .slop-meter{margin:0 0 1rem;font-size:.875rem}
@@ -315,6 +318,8 @@ footer p+p{margin-top:.5rem}
 </script>
 <script src="/slop/slop.js"></script>
 <script>
+const embed=new URLSearchParams(location.search).has('embed')
+if(embed)document.documentElement.classList.add('embed')
 Slop.start()
 // the colors start off here on every visit. The Slop-o-meter's own default is on, and it remembers a flip for the whole
 // site, so flip it and put back what the reader had
@@ -333,7 +338,7 @@ const film=document.querySelector('#film'),v=film.querySelector('video'),b=docum
 const full=()=>{try{const r=v.requestFullscreen?v.requestFullscreen():v.webkitEnterFullscreen?.();r?.catch?.(()=>{})}catch{}}
 const leave=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}
 // the first play opens fullscreen; resuming keeps whatever size the viewer chose
-const start=()=>{const fresh=!b.hidden;v.play().catch(()=>{b.hidden=false;v.controls=false});if(fresh)full()}
+const start=()=>{const fresh=!b.hidden;v.play().catch(()=>{b.hidden=false;v.controls=false});if(fresh&&!embed)full()}
 b.onclick=start
 v.onplaying=()=>{b.hidden=true;v.controls=true}
 v.onended=()=>{leave();v.load();v.controls=false;b.hidden=false;b.setAttribute('aria-label','Replay fullscreen with sound')}

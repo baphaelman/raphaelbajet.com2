@@ -1,5 +1,5 @@
 {
-    "version": 92,
+    "version": 93,
     "rupture": {
         "title": [
             {
@@ -71,6 +71,8 @@
         "backToRoom": "Back to the room",
         "openAlone": "Open it on its own",
         "play": "Play it here",
+        "expand": "Fill the window",
+        "loading": "Loading…",
         "nextRoom": "Next room",
         "rooms": "{n} rooms",
         "oneRoom": "{n} room",

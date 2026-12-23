@@ -47,8 +47,9 @@ export function roomsOf(projects) {
             shelf.rooms.push(Object.assign(room, {
                 id: room.entry.id,
                 slug: room.entry.slug ?? room.entry.id,
-                // what plays inside the zone: an item's page, or a project's site
-                play: room.entry.href ?? room.entry.links?.find((link) => link.icon === 'web')?.href,
+                // what plays inside the zone: an item's page, or a project's site (or the address in `play`)
+                play: room.entry.play ?? room.entry.href ?? room.entry.links?.find((link) => link.icon === 'web')?.href,
+                site: room.entry.href ?? room.entry.links?.find((link) => link.icon === 'web')?.href, // on its own
                 kind: room.collection ? `${room.collection.id}.title` : `${room.base}.category`,
             }));
         });
@@ -236,38 +237,54 @@ function Shot({ entry, base }) {
     );
 }
 
-// The page itself, running in the hero as soon as the room opens (`"hero": "live"` in src/slopProjects.json): drawn
-// at the size its screenshot was taken at and scaled to fit, over the screenshot, which shows until the page has
-// loaded, so nothing jumps. Not to use: a click (or P) plays it. Viewers who turn motion off get the screenshot
+// The project itself, running in the room's big picture as soon as the room opens, ready to use: there's nothing to
+// press, just the wait, with its screenshot and "Loading" over it until it's there. It's drawn at the size its
+// screenshot was taken at and scaled to fit, so nothing jumps. P (`full`) grows this same frame to fill the zone, and
+// Esc shrinks it back: it's never loaded twice, so it stays where you had it
 const PAGE = { width: 1440, height: 810 };
+const WIDE = '(min-width: 760px)'; // under this, 1440 pixels scaled to fit is too small to use: a tap opens it full
 
-function LiveHero({ room }) {
+function useWide() {
+    const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+    useEffect(() => {
+        const query = window.matchMedia(WIDE);
+        const change = () => setWide(query.matches);
+        query.addEventListener('change', change);
+        return () => query.removeEventListener('change', change);
+    }, []);
+    return wide;
+}
+
+function Running({ room, full, onEscape }) {
     const box = useRef(null);
     const frame = useRef(null);
     const [scale, setScale] = useState(0);
     const [src, setSrc] = useState(null);
     const [loaded, setLoaded] = useState(false);
+    const [on, setOn] = useState(false);
+    const escape = useRef(onEscape);
+    escape.current = onEscape;
 
     // the page starts once this one is loaded and its frame laid out: started any earlier (a room opened by its
     // address), it can find itself with no size yet, and a page that draws with WebGL fails to set up
     useEffect(() => {
         if (!scale) return undefined;
-        let frame;
+        let wait;
         const start = () => {
-            frame = requestAnimationFrame(() => {
-                frame = requestAnimationFrame(() => setSrc(room.play));
+            wait = requestAnimationFrame(() => {
+                wait = requestAnimationFrame(() => setSrc(room.play));
             });
         };
         if (document.readyState === 'complete') start();
         else window.addEventListener('load', start, { once: true });
         return () => {
-            cancelAnimationFrame(frame);
+            cancelAnimationFrame(wait);
             window.removeEventListener('load', start);
         };
     }, [room.play, scale > 0]);
 
-    useLayoutEffect(() => {
-        const el = box.current;
+    useLayoutEffect(() => { // the picture's width, not this box's: full, this one fills the zone
+        const el = box.current.parentElement;
         const fit = () => setScale(el.clientWidth / PAGE.width);
         fit();
         const observer = new ResizeObserver(fit);
@@ -276,28 +293,54 @@ function LiveHero({ room }) {
     }, []);
 
     useEffect(() => {
-        if (frame.current) frame.current.inert = true; // nothing in it takes focus or a click
-    }, [scale > 0]);
-
-    useEffect(() => {
-        if (!loaded) return;
-        const timer = setTimeout(() => frame.current?.classList.add('slop-live-on'), 300); // its first frames drawn
+        if (!loaded) return undefined;
+        const timer = setTimeout(() => setOn(true), 300); // its first frames drawn
         return () => clearTimeout(timer);
     }, [loaded]);
 
+    // a page in this site: Esc in it comes back out (unless it has its own use for Esc)
+    function hook() {
+        setLoaded(true);
+        if (room.entry.keepsEscape || !sameOrigin(room.play)) return;
+        try {
+            frame.current.contentWindow.addEventListener('keydown', (k) => {
+                if (k.key === 'Escape' && !k.defaultPrevented) escape.current();
+            });
+        } catch { /* it went to another site */ }
+    }
+
+    useEffect(() => { // full, the keys go straight to it
+        if (full && loaded && sameOrigin(room.play)) frame.current.contentWindow.focus();
+    }, [full, loaded]);
+
+    // scrolling down the room, the page passing under the pointer doesn't catch the wheel. Moving the pointer gives it
+    // back at once
+    useEffect(() => {
+        const zone = box.current.closest('.slop-zone');
+        let timer;
+        const scrolling = () => {
+            box.current?.classList.add('slop-passing');
+            clearTimeout(timer);
+            timer = setTimeout(() => box.current?.classList.remove('slop-passing'), 120);
+        };
+        zone.addEventListener('scroll', scrolling, { passive: true });
+        return () => {
+            clearTimeout(timer);
+            zone.removeEventListener('scroll', scrolling);
+        };
+    }, []);
+
     return (
-        <div className="slop-live" ref={box}>
-            <Shot entry={room.entry} base={room.base} />
+        <div onPointerMove={() => box.current.classList.remove('slop-passing')} className={`slop-live${full ? ' slop-play' : ''}${on ? ' slop-live-on' : ''}`} ref={box}>
             {scale > 0 && <iframe
                 ref={frame}
                 src={src ?? undefined}
                 title={Slop.words(`${room.base}.title`)}
-                tabIndex={-1}
-                aria-hidden="true"
-                allow="autoplay 'none'"
-                style={{ width: PAGE.width, height: PAGE.height, transform: `scale(${scale})` }}
-                onLoad={() => src && setLoaded(true)}
+                allow="autoplay; fullscreen; clipboard-write; gamepad"
+                style={full ? undefined : { width: PAGE.width, height: PAGE.height, transform: `scale(${scale})` }}
+                onLoad={() => src && hook()}
             />}
+            {!on && <span className="slop-loading" role="status"><Words path="ui.loading" /></span>}
         </div>
     );
 }
@@ -321,27 +364,34 @@ function PullRequests({ id }) {
     );
 }
 
-// A room's big picture: its clip, its pull requests, or its screenshot (or its page, live). A picture of a page that
-// plays opens it with a click
-function Hero({ room, playing, onPlay }) {
+// A room's big picture: the project running in it, or its clip, its pull requests, or its screenshot. On a phone, and
+// for viewers who turn motion off, the screenshot waits for a click. `captionsPicture`: the caption is about the
+// screenshot (Spotify's has my own data), so it goes when the project runs
+function Hero({ room, playing, onPlay, onEscape }) {
     const { entry, base } = room;
+    const wide = useWide();
+    const [asked, setAsked] = useState(false);
+    const picture = entry.visual === 'image' || entry.visual === undefined;
+    const running = room.play && (playing || (picture && wide && (asked || !reducedMotion())));
+    const project = running && <Running room={room} full={playing} onEscape={onEscape} />;
     let visual;
     if (entry.visual === 'video') {
-        visual = <div className="slop-hero-video"><Clip entry={entry} base={base} /></div>;
+        visual = <div className="slop-hero-video"><Clip entry={entry} base={base} />{project}</div>;
     } else if (entry.visual === 'prs') {
         visual = <PullRequests id={entry.id} />;
     } else {
-        const live = entry.hero === 'live' && room.play && !playing && !reducedMotion();
+        const waiting = room.play && !running;
         visual = (
-            <div className={`slop-hero-box${room.play ? ' slop-playable' : ''}`} onClick={room.play ? onPlay : undefined}>
-                {live ? <LiveHero room={room} key={room.slug} /> : <Shot entry={entry} base={base} />}
+            <div className={`slop-hero-box${waiting ? ' slop-playable' : ''}`} onClick={waiting ? () => (wide ? setAsked(true) : onPlay()) : undefined}>
+                <Shot entry={entry} base={base} />
+                {project}
             </div>
         );
     }
     return (
         <figure className="slop-hero">
             {visual}
-            {Slop.plain(textAt(`${base}.caption`) ?? '') && captioned(entry) && <figcaption><Words path={`${base}.caption`} links /></figcaption>}
+            {Slop.plain(textAt(`${base}.caption`) ?? '') && captioned(entry) && !(running && entry.captionsPicture) && <figcaption><Words path={`${base}.caption`} links /></figcaption>}
         </figure>
     );
 }
@@ -561,7 +611,8 @@ function Wall({ shelves, selected, onOpen, onSelect }) {
 
 // A room: its kind, name and tagline, when and how it stands, its buttons, its big picture, its story beside the
 // agents' work, and the next room
-function Room({ room, next, playing, onPlay, onOpen, roomRef }) {
+function Room({ room, next, playing, onPlay, onEscape, onOpen, roomRef }) {
+    const wide = useWide();
     const { entry, base } = room;
     const f = facts(room.id);
     return (
@@ -582,7 +633,7 @@ function Room({ room, next, playing, onPlay, onOpen, roomRef }) {
             <div className="slop-actions">
                 {room.play && (
                     <button className="slop-btn slop-btn-primary" onClick={onPlay}>
-                        <span aria-hidden="true">▶</span> <Words path="ui.play" /> <kbd>P</kbd>
+                        <span aria-hidden="true">{wide ? '⤢' : '▶'}</span> <Words path={wide ? 'ui.expand' : 'ui.play'} /> <kbd>P</kbd>
                     </button>
                 )}
                 {entry.href && textAt(`${base}.open`) != null && (
@@ -590,7 +641,7 @@ function Room({ room, next, playing, onPlay, onOpen, roomRef }) {
                 )}
                 {entry.links.map((link, i) => <RoomLink key={link.href} link={link} path={`${base}.link${i + 1}`} />)}
             </div>
-            <Hero room={room} playing={playing} onPlay={onPlay} />
+            <Hero room={room} playing={playing} onPlay={onPlay} onEscape={onEscape} key={room.slug} />
             <div className="slop-body">
                 <div>
                     {entry.demo && <SlopDemo base={base} />}
@@ -772,23 +823,10 @@ function SlopZone({ projects, onLeave, leaveRef }) {
         return () => document.removeEventListener('keydown', handleKey);
     }, []);
 
-    // the page playing: in this site, Esc in it comes back to the room too (unless the page has its own use for Esc),
-    // and the keys go straight to it
-    function hookPlay(e) {
-        if (!room || !sameOrigin(room.play)) return;
-        let page;
-        try {
-            page = e.currentTarget.contentWindow;
-            if (!page.document) return;
-        } catch {
-            return;
-        }
-        if (!room.entry.keepsEscape) {
-            page.addEventListener('keydown', (k) => {
-                if (k.key === 'Escape' && !k.defaultPrevented) latest.current.up();
-            });
-        }
-        page.focus();
+    // Esc in a page of this site: full, back to its room; in the room, the keys come back to the room
+    function outOfPage() {
+        if (latest.current.view === 'play') latest.current.up();
+        else roomRef.current?.focus({ preventScroll: true });
     }
 
     // In `npm run edit`, the slop editor can show a text that's in another room (or on the Wall, or only while a page
@@ -829,7 +867,7 @@ function SlopZone({ projects, onLeave, leaveRef }) {
                     <button className="slop-wordmark" onClick={toWall}><Words path="intro.title" /></button>
                     <span className="slop-address">
                         {play
-                            ? <a href={room.play} target="_blank" rel="noopener noreferrer"><Words path="ui.openAlone" /> ↗</a>
+                            ? <a href={room.site} target="_blank" rel="noopener noreferrer"><Words path="ui.openAlone" /> ↗</a>
                             : <>{ADDRESS}<b>{room ? roomPath(room) : ZONE}</b></>}
                     </span>
                 </div>
@@ -840,14 +878,9 @@ function SlopZone({ projects, onLeave, leaveRef }) {
             </header>
             <main className="slop-main">
                 {room
-                    ? <Room room={room} next={next} playing={play} onPlay={startPlay} onOpen={open} roomRef={roomRef} />
+                    ? <Room room={room} next={next} playing={play} onPlay={startPlay} onEscape={outOfPage} onOpen={open} roomRef={roomRef} />
                     : <Wall shelves={shelves} selected={selected} onOpen={open} onSelect={setSelected} />}
             </main>
-            {play && (
-                <div className="slop-play">
-                    <iframe src={room.play} title={Slop.words(`${room.base}.title`)} allow="autoplay; fullscreen; clipboard-write" onLoad={hookPlay} />
-                </div>
-            )}
         </div>
     );
 }

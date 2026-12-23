@@ -39,7 +39,8 @@
             "imageLight": "/slop/spotify-unwrapped-light.jpg",
             "shot": {
                 "manual": "it shows Raphael's own listening history, which the live site only has once he loads his data"
-            }
+            },
+            "captionsPicture": true
         },
         {
             "id": "rhyme-xray",
@@ -108,8 +109,7 @@
                         "slop": true,
                         "still": true,
                         "ready": "[...document.querySelectorAll(\"*\")].some((e) => !e.children.length && /^Scramble \\d+: /.test(e.textContent))"
-                    },
-                    "hero": "live"
+                    }
                 },
                 {
                     "id": "everything-rhymes",
@@ -136,8 +136,7 @@
                         "url": "/slop/play/thin-forest.html",
                         "still": true
                     },
-                    "slug": "thin-trees",
-                    "hero": "live"
+                    "slug": "thin-trees"
                 },
                 {
                     "id": "thick-forest",
@@ -146,7 +145,6 @@
                     "href": "/slop/play/thick-forest.html",
                     "image": "/slop/thick-forest.jpg",
                     "imageLight": "/slop/thick-forest-light.jpg",
-                    "hero": "live",
                     "shot": {
                         "url": "/slop/play/thick-forest.html",
                         "still": true
@@ -167,7 +165,8 @@
             "image": "/slop/night-run.jpg",
             "shot": {
                 "manual": "a frame of the film itself (19.0 s), cropped to 16:9"
-            }
+            },
+            "play": "/night-run?embed"
         },
         {
             "id": "apex",
@@ -184,7 +183,6 @@
             ],
             "visual": "image",
             "image": "/slop/apex.jpg",
-            "hero": "live",
             "shot": {
                 "url": "https://baphaelman.github.io/apex/",
                 "ready": "document.readyState === \"complete\"",

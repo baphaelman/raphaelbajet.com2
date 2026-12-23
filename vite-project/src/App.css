@@ -1270,21 +1270,39 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   box-shadow: 0 0 0 2px var(--c);
 }
 
-/* a page running in the hero, drawn at 1440×810 and scaled to fit, over its screenshot until it's loaded */
+/* a project running in the hero, drawn at 1440×810 and scaled to fit, over its screenshot until it's loaded */
 .slop-live iframe {
   position: absolute;
   top: 0;
   left: 0;
   border: 0;
-  background: transparent;
+  background: #fff;
   transform-origin: 0 0;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
 
-.slop-live iframe.slop-live-on {
+.slop-live-on iframe {
   opacity: 1;
+  pointer-events: auto;
+}
+
+.slop-live.slop-passing:not(.slop-play) iframe {
+  pointer-events: none;
+}
+
+.slop-loading {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  padding: 5px 14px;
+  border: 1px solid var(--zone-axis);
+  border-radius: 99px;
+  background: var(--zone-page);
+  font-size: 13px;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .slop-hero-video {
@@ -1555,7 +1573,7 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   font-size: 14px;
 }
 
-/* a room's page, playing inside the zone under the top bar */
+/* the same frame, grown to fill the zone under the top bar */
 .slop-play {
   position: fixed;
   inset: var(--top) 0 0;
@@ -1564,11 +1582,8 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
 }
 
 .slop-play iframe {
-  display: block;
   width: 100%;
   height: 100%;
-  border: 0;
-  background: #fff;
 }
 
 /* AlgoRhythms: a clip of Kite Day */
