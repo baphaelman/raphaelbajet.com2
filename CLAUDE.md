@@ -32,7 +32,7 @@ Link cards are approved for production. Every public URL needs its own preview i
 
 ## Night Run (`/night-run`)
 
-A standalone page in `vite-project/public/night-run/` with its own preview tags: a 30-second BART parody film, credited and marked unofficial. Raphael chose this home on 2026-12-23. It covers this film only. Below the film is how it was made. Its numbers come from the film thread in T3 (35 messages from Raphael, about 16 agent hours, 38 hours elapsed) and exclude building the train model. Play opens fullscreen (Raphael asked). The visuals are free to reuse with credit; the song and BART's logo are excluded. The page is linked from nowhere else on the site yet.
+A standalone page in `vite-project/public/night-run/` with its own preview tags: a 30-second BART parody film, credited and marked unofficial. Raphael chose this home on 2026-12-23. It covers this film only. Below the film is how it was made. Its numbers come from the film thread in T3 (35 messages from Raphael, about 15 agent hours, by the zone's own counting, 38 hours elapsed) and exclude building the train model. Play opens fullscreen (Raphael asked). The visuals are free to reuse with credit; the song and BART's logo are excluded. Raphael asked (2026-12-23) for a clear note at the top that AI wrote the text, with the Slop-o-meter off by default: the package starts it on, so the page flips it off at load. Its text lives in the page's own `slop-text` block. Edit it with `npx slop-editor edit public/night-run/index.html` from `vite-project/`. Its room in the zone is `night-run` (shelf "Films"), and its hours there count only the film's own thread and what it started (`THREADS` in the Analytics project).
 
 ## Rooms: how the Slop Zone works
 
