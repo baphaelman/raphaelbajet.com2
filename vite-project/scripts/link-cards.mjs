@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { artwork } from './card-art.mjs'
+import { artwork, projectCard } from './card-art.mjs'
 import files from '../public/filePages.js'
 import portfolio from '../public/portfolioText.js'
 
@@ -27,12 +27,13 @@ export async function linkCards(dir) {
     const {projects} = await readJSON('src/slopProjects.json')
     const text = await readJSON('src/slopText.json')
     const paths = new Set()
+    const own = await readJSON('src/cards/cards.json') // the projects' own pictures (scripts/sync-cards.mjs)
     await mkdir(join(dir, 'share'), {recursive:true})
 
-    async function card(id, title, description, alt, source, routes) {
+    async function card(id, title, description, alt, source, routes, picture) {
         if (!title || !description || !alt) throw Error('Missing preview text for ' + id)
-        const art = await artwork(id, title, source)
-        const jpg = await art.jpeg({quality:92, chromaSubsampling:'4:4:4'}).toBuffer()
+        const jpg = picture ? await projectCard(picture)
+            : await (await artwork(id, title, source)).jpeg({quality:92, chromaSubsampling:'4:4:4'}).toBuffer()
         if (jpg.length >= 5_000_000) throw Error('Preview too large for ' + id)
         const hash = createHash('sha256').update(jpg).digest('hex').slice(0,10)
         const image = `/share/${id}-${hash}.jpg`
@@ -65,8 +66,8 @@ export async function linkCards(dir) {
             if (item.href || item.links?.some(link => link.icon === 'web')) routes.push(path + '/play')
             if (item.href?.startsWith('/slop/play/')) routes.push(item.href)
             const source = item.image ?? item.poster
-            await card('room-' + item.id, plain(copy.title), plain(copy.tagline), plain(copy.imageAlt),
-                source && join(dir, source), routes)
+            await card('room-' + item.id, plain(copy.title), plain(copy.tagline), own[item.id]?.alt ?? plain(copy.imageAlt),
+                source && join(dir, source), routes, own[item.id] && join('src/cards', own[item.id].file))
         }
     }
     const demo = text['slop-editor'].markdown

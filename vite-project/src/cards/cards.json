@@ -1,0 +1,38 @@
+{
+    "apex": {
+        "file": "apex.png",
+        "hash": "b291e1fbd2dba298",
+        "page": "https://baphaelman.github.io/apex/",
+        "alt": "Cutaway of a rotary engine with blue intake gas above the triangular rotor and orange combustion below."
+    },
+    "before-the-download": {
+        "file": "before-the-download.png",
+        "hash": "fa881d08d7fc0253",
+        "page": "https://beforethedownload.org/",
+        "alt": "BYTE and MacUser magazine covers and Apple’s Brian’s Theme cassette."
+    },
+    "night-run": {
+        "file": "night-run.jpg",
+        "hash": "7175ee167b04496e",
+        "page": "https://www.raphaelbajet.com/night-run",
+        "alt": "A BART train throwing sparks up a ramp, in red and black comic ink with speed lines."
+    },
+    "rhyme-xray": {
+        "file": "rhyme-xray.jpg",
+        "hash": "c15bd33cfa6f6863",
+        "page": "https://baphaelman.github.io/rhyme-xray/",
+        "alt": "Eight lines of a verse with every rhyme colored by sound"
+    },
+    "slop-editor": {
+        "file": "slop-editor.png",
+        "hash": "fd020afff6e0951c",
+        "page": "https://baphaelman.github.io/slop-editor/",
+        "alt": "The Slop editor demo: its headline and intro, each word colored by who wrote it."
+    },
+    "spotify-unwrapped": {
+        "file": "spotify-unwrapped.png",
+        "hash": "883daa8333bee24f",
+        "page": "https://baphaelman.github.io/Spotify-Un-Wrapped/",
+        "alt": "The page with sample data: the period bar over years of listening, the listening mix and the first graphs"
+    }
+}

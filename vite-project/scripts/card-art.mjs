@@ -1,4 +1,5 @@
 // Render the site's own pictures and type locally. No browser, network or system fonts on Vercel.
+import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import opentype from 'opentype.js'
 import sharp from 'sharp'
@@ -19,6 +20,14 @@ async function picture(file, left, top, w, h, crop) {
     const image = sharp('public/' + file)
     if (crop) image.extract(crop)
     return {left, top, input: await image.resize(w, h).png().toBuffer()}
+}
+
+// a project's own picture, as it is when it already fits, so both links show the very same one
+export async function projectCard(file) {
+    const image = sharp(file)
+    const {format, width: w, height: h} = await image.metadata()
+    if (format === 'jpeg' && w === width && h === height) return readFile(file)
+    return image.flatten({background: 'white'}).resize(width, height, {fit: 'cover'}).jpeg({quality: 92, chromaSubsampling: '4:4:4'}).toBuffer()
 }
 
 export async function artwork(id, title, source) {

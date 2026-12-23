@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "slop-stats": "node scripts/slop-stats.mjs",
+    "sync-cards": "node scripts/sync-cards.mjs",
     "slop-shots": "node scripts/slop-shot.mjs --recipes",
     "preview-link": "node scripts/preview-link.mjs",
     "edit": "vite --mode edit --open /slop",
