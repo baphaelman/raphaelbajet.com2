@@ -82,21 +82,28 @@ footer p+p{margin-top:.5rem}
 <h2 id="summary" data-slop="notice.title"></h2>
 
 <dl>
-<div><dt data-slop="stats.elapsed.label"></dt><dd data-slop="stats.elapsed.value"></dd></div>
-<div><dt data-slop="stats.agents.label"></dt><dd data-slop="stats.agents.value"></dd></div>
-<div><dt data-slop="stats.messages.label"></dt><dd data-slop="stats.messages.value"></dd></div>
-<div><dt data-slop="stats.mac.label"></dt><dd data-slop="stats.mac.value"></dd></div>
+<div><dt data-slop="stats.code.label"></dt><dd data-slop="stats.code.value"></dd></div>
+<div><dt data-slop="stats.coffee.label"></dt><dd data-slop="stats.coffee.value"></dd></div>
+<div><dt data-slop="stats.frames.label"></dt><dd data-slop="stats.frames.value"></dd></div>
+<div><dt data-slop="stats.render.label"></dt><dd data-slop="stats.render.value"></dd></div>
 </dl>
 
 <section>
-<h3 data-slop="made.title"></h3>
-<p data-slop="made.p1"></p>
-<p data-slop="made.p2"></p>
+<h3 data-slop="edit.title"></h3>
+<p data-slop="edit.p1"></p>
+<p data-slop="edit.p2"></p>
+<div class="pairs">
+<figure><img src="/night-run/wheel-render.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:edit.wheel1.alt"><figcaption data-slop="edit.wheel1.caption"></figcaption></figure>
+<figure><img src="/night-run/wheel-final.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:edit.wheel2.alt"><figcaption data-slop="edit.wheel2.caption"></figcaption></figure>
+<figure><img src="/night-run/ramp-render.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:edit.ramp1.alt"><figcaption data-slop="edit.ramp1.caption"></figcaption></figure>
+<figure><img src="/night-run/ramp-final.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:edit.ramp2.alt"><figcaption data-slop="edit.ramp2.caption"></figcaption></figure>
+</div>
 </section>
 
 <section>
 <h3 data-slop="coffee.title"></h3>
 <p data-slop="coffee.p1"></p>
+<p data-slop="coffee.p2"></p>
 <figure><video id="coffee" src="/night-run/coffee.mp4" poster="/night-run/coffee.jpg" width="1280" height="614" muted loop playsinline preload="none" data-slop-attr="aria-label:coffee.clip.alt"></video>
 <figcaption data-slop="coffee.clip.caption"></figcaption></figure>
 <p style="margin-top:2.5rem" data-slop="coffee.tries"></p>
@@ -109,15 +116,11 @@ footer p+p{margin-top:.5rem}
 </section>
 
 <section>
-<h3 data-slop="render.title"></h3>
-<p data-slop="render.p1"></p>
-<p data-slop="render.p2"></p>
-<div class="pairs">
-<figure><img src="/night-run/wheel-render.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:render.wheel1.alt"><figcaption data-slop="render.wheel1.caption"></figcaption></figure>
-<figure><img src="/night-run/wheel-final.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:render.wheel2.alt"><figcaption data-slop="render.wheel2.caption"></figcaption></figure>
-<figure><img src="/night-run/ramp-render.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:render.ramp1.alt"><figcaption data-slop="render.ramp1.caption"></figcaption></figure>
-<figure><img src="/night-run/ramp-final.jpg" width="1000" height="480" loading="lazy" alt="" data-slop-attr="alt:render.ramp2.alt"><figcaption data-slop="render.ramp2.caption"></figcaption></figure>
-</div>
+<h3 data-slop="world.title"></h3>
+<p data-slop="world.p1"></p>
+<p data-slop="world.p2"></p>
+<p data-slop="world.p3"></p>
+<figure><img src="/night-run/tracks.jpg" width="1280" height="614" loading="lazy" alt="" data-slop-attr="alt:world.still.alt"><figcaption data-slop="world.still.caption"></figcaption></figure>
 </section>
 
 <footer>
@@ -129,7 +132,7 @@ footer p+p{margin-top:.5rem}
 <script type="application/json" id="slop-text">
 {
  "_show": "colors",
- "version": 2,
+ "version": 3,
  "credits": {
   "title": [
    {
@@ -161,118 +164,55 @@ footer p+p{margin-top:.5rem}
   "title": "AI-generated summary"
  },
  "stats": {
-  "elapsed": {
-   "label": [
-    "from first message to finished film, ",
+  "code": {
+   "value": [
     {
-     "data": "December 21–23, 2026"
+     "data": "9,000"
     }
    ],
+   "label": "lines of code, mostly Python and C++"
+  },
+  "coffee": {
    "value": [
     {
-     "data": "38 hours"
+     "data": "26,807"
     }
-   ]
+   ],
+   "label": "simulated particles of coffee"
   },
-  "agents": {
-   "label": "of agent time, including rendering",
+  "frames": {
    "value": [
     {
-     "data": "15 hours"
+     "data": "720"
     }
-   ]
-  },
-  "messages": {
-   "label": "messages from Raphaël along the way",
-   "value": [
-    {
-     "data": "35"
-    }
-   ]
-  },
-  "mac": {
+   ],
    "label": [
-    "with ",
+    "frames, ",
     {
-     "data": "8 GB"
+     "data": "24"
     },
-    " of memory rendered every frame"
-   ],
+    " a second"
+   ]
+  },
+  "render": {
    "value": [
     {
-     "data": "1 MacBook"
+     "data": "18–49 s"
     }
-   ]
+   ],
+   "label": "to render one HD frame, in tests"
   }
  },
- "made": {
-  "title": "Directed in plain English, built in code",
+ "edit": {
+  "title": "The song sets the clock",
   "p1": [
-   "Raphaël directed and picked the song. ",
+   "The agents turned the beat into frame numbers. In the drift, the snares land on frames ",
    {
-    "data": "GPT-6.3 Astra"
+    "data": "267, 298, 330, 361 and 392"
    },
-   " wrote the code for the animation, simulation, sound and edit. ",
-   {
-    "data": "Claude Opus 5.6"
-   },
-   " and separate Astra agents reviewed the cuts and argued with the choices."
+   ", and the picture cuts with them. Landings, wiper strokes and camera pushes were timed the same way."
   ],
-  "p2": "There is no AI-generated footage. The train was modeled in Three.js over the days before, from BART’s published dimensions and photos, then brought into Blender. The stunts are choreographed in Python, with the slides, landings and camera moves timed to the song."
- },
- "coffee": {
-  "title": [
-   "The coffee is ",
-   {
-    "data": "26,807"
-   },
-   " particles"
-  ],
-  "p1": "A fluid simulator written in C++ for this film tracks each one as the cup lifts, tips and lands. A surface is then wrapped around them and rendered as coffee. The finest drops and the stain on the seat are added on top.",
-  "clip": {
-   "caption": "The same spill at half speed: the simulation, then the finished shot.",
-   "alt": "The spill in slow motion, first as simulated particles and then as the finished shot"
-  },
-  "tries": "It took several tries to stop looking like syrup.",
-  "try1": {
-   "alt": "A smooth, round blob of coffee in midair",
-   "caption": "An early cut: a floating blob"
-  },
-  "try2": {
-   "alt": "A thick rope of coffee pouring from a white cup",
-   "caption": "Pours, but too thick"
-  },
-  "try3": {
-   "alt": "A thinner splash of coffee above a white cup",
-   "caption": "Thinner, and it starts to splash"
-  },
-  "try4": {
-   "alt": "Coffee breaking into fine strands above a cup with a cardboard sleeve, on blue padded seats",
-   "caption": "Final, with a new cup and seats"
-  }
- },
- "render": {
-  "title": "Rendered first, wrecked after",
-  "p1": [
-   "Blender’s Cycles renderer traces how light bounces around each scene. In tests, one HD frame took ",
-   {
-    "data": "18 to 49 seconds"
-   },
-   ". The last HD pass redrew ",
-   {
-    "data": "294"
-   },
-   " of the film’s ",
-   {
-    "data": "720"
-   },
-   " frames and took ",
-   {
-    "data": "2 hours 16 minutes"
-   },
-   "."
-  ],
-  "p2": "The ink, glitches, outlines and split screens go on afterward, in Python. That made it quick to try new looks without rendering the train again.",
+  "p2": "The effects run on finished frames, also in code. For the comic ink, each frame’s light and dark become a few flat inks and halftone dots, with speed lines on top. The blue outlines are traced from the train’s edges, with copies from earlier frames trailing behind. The tape glitch shifts strips of the picture and mixes in color from four frames before.",
   "wheel1": {
    "alt": "A steel train wheel on a rail, lit in orange",
    "caption": "The render"
@@ -290,8 +230,71 @@ footer p+p{margin-top:.5rem}
    "caption": "The film"
   }
  },
+ "coffee": {
+  "title": [
+   "The coffee is ",
+   {
+    "data": "26,807"
+   },
+   " particles"
+  ],
+  "p1": [
+   "The agents wrote a fluid simulator in C++. It moves every particle about ",
+   {
+    "data": "900"
+   },
+   " times per second of simulated time, pushing neighbors apart when they crowd and pulling them together so the coffee splashes instead of turning to dust. The tilting cup is a moving wall that only lets coffee out through the top."
+  ],
+  "clip": {
+   "caption": "The same spill at half speed: the simulation, then the finished shot.",
+   "alt": "The spill in slow motion, first as simulated particles and then as the finished shot"
+  },
+  "tries": "The first versions looked like syrup. Smaller particles that stick together less fixed it.",
+  "try1": {
+   "alt": "A smooth, round blob of coffee in midair",
+   "caption": "An early cut: a floating blob"
+  },
+  "try2": {
+   "alt": "A thick rope of coffee pouring from a white cup",
+   "caption": "Pours, but too thick"
+  },
+  "try3": {
+   "alt": "A thinner splash of coffee above a white cup",
+   "caption": "Thinner, and it starts to splash"
+  },
+  "try4": {
+   "alt": "Coffee breaking into fine strands above a cup with a cardboard sleeve, on blue padded seats",
+   "caption": "Final, with a new cup and seats"
+  },
+  "p2": "A second program wraps a surface around the particles, and Blender renders it as coffee. A third records where it touched the seat and leaves the stain. A final check compares the cup and the coffee, triangle by triangle, to make sure none leaks through the paper."
+ },
+ "world": {
+  "title": "The world is a set of Python scripts",
+  "p1": [
+   "The scripts build the scene in Blender: two elevated tracks that bank together, up to ",
+   {
+    "data": "32°"
+   },
+   ", plus the city, the rain and the sparks. The train’s path is written as math, from the slide to the full spin over the bay and the landing on one rail."
+  ],
+  "p2": "Small things have rules too. The wiper pushes raindrops into a ridge that runs down the glass, and fresh drops land behind it. Then Blender traces how light bounces through every frame.",
+  "p3": [
+   {
+    "data": "GPT-6.3 Astra"
+   },
+   " wrote the film’s code. ",
+   {
+    "data": "Claude Opus 5.6"
+   },
+   " and other Astra agents reviewed the cuts."
+  ],
+  "still": {
+   "alt": "Two elevated tracks curving over a city at night, with a BART train sliding through the bend",
+   "caption": "The tracks, city and train, all built by script"
+  }
+ },
  "rights": {
-  "p1": "The visuals are free to reuse and remix with credit to Raphaël Bajet. That doesn’t cover the song or BART’s name and logo, which belong to their owners.",
+  "p1": "The visuals are free to reuse and remix with credit. That doesn’t cover the song or BART’s name and logo, which belong to their owners.",
   "p2": [
    "Rain by ",
    {
