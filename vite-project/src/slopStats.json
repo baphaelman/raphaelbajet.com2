@@ -1,5 +1,5 @@
 {
-    "updated": "2026-12-22",
+    "updated": "2026-12-23",
     "since": "2026-10-28",
     "projects": {
         "algorhythms": {
@@ -37,16 +37,16 @@
         },
         "before-the-download": {
             "commits": 44,
-            "agents": 154,
+            "agents": 156,
             "sessions": 47,
-            "hours": 58.4,
+            "hours": 59.5,
             "from": "2026-12",
             "to": "2026-12",
             "weeks": {
                 "2026-12-14": 56.9,
-                "2026-12-21": 1.5
+                "2026-12-21": 2.7
             },
-            "updated": "2026-12-22"
+            "updated": "2026-12-23"
         },
         "lightbox": {
             "commits": 100,
@@ -106,7 +106,7 @@
                     "title": "docs: document the /cgi/auth.pl endpoint in the OpenAPI spec",
                     "state": "open",
                     "reviewed": false,
-                    "checks": 3
+                    "checks": 24
                 },
                 {
                     "href": "https://github.com/gastownhall/gastown/pull/5008",
@@ -219,7 +219,7 @@
                 "2026-12-14": 8.8,
                 "2026-12-21": 0.1
             },
-            "updated": "2026-12-22"
+            "updated": "2026-12-23"
         },
         "rhyme-xray": {
             "commits": 16,
