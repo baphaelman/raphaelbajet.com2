@@ -24,15 +24,15 @@
 <meta name="twitter:image:alt" content="A BART train throwing sparks up a ramp, in red and black comic ink with speed lines.">
 <link rel="stylesheet" href="/slop/slop.css">
 <style>
-:root{--slop-ai:#c79bff;--slop-data:#8fb0c6}
+:root{--slop-ai:#c79bff;--slop-data:#8fb0c6;--slop-me:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:#030506;color:#c3ced8;font:1rem/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 a{color:#e3eef6;text-underline-offset:.2em}
 :focus-visible{outline:2px solid #79d3ff;outline-offset:3px}
-h1,h2{color:#f5f8fa;line-height:1.2;margin:0;text-wrap:balance}
+h1,h2,h3{color:#f5f8fa;line-height:1.2;margin:0;text-wrap:balance}
 p{margin:0}
 img,video{display:block;width:100%;height:auto}
-#film{position:relative;margin:0 auto;aspect-ratio:1920/922;background:#000;width:min(100vw,calc((100vh - 12.5rem)*2.0824));width:min(100%,calc((100dvh - 12.5rem)*2.0824));min-width:min(100%,20rem)}
+#film{position:relative;margin:0 auto;aspect-ratio:1920/922;background:#000;width:min(100vw,calc((100vh - 15.5rem)*2.0824));width:min(100%,calc((100dvh - 15.5rem)*2.0824));min-width:min(100%,20rem)}
 #film video{height:100%}
 #play{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
 #play svg{width:clamp(3.5rem,7vw,5.25rem);filter:drop-shadow(0 2px 10px #0009)}
@@ -40,15 +40,16 @@ img,video{display:block;width:100%;height:auto}
 #play:focus-visible{outline-offset:-3px}
 .wrap{width:min(100% - 2rem,68rem);margin-inline:auto}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem 3rem;padding:1.25rem 0 1rem}
+header p{color:#fff}
 h1{font-size:1.75rem;margin-bottom:.25rem}
-.ai{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:0 0 2.75rem}
-.ai p{color:#f5f8fa}
-.ai .slop-meter{margin:0;font-size:.875rem}
+.summary{margin-top:2rem;padding:2.5rem 0 0;background:#0c1218;border-top:1px solid #33424f}
+.summary .slop-meter{margin:0 0 1rem;font-size:.875rem}
 section{padding:0 0 4.5rem}
-h2{font-size:1.5rem;margin-bottom:.6rem}
+h2{font-size:2.125rem;margin-bottom:1.75rem}
+h3{font-size:1.375rem;margin-bottom:.6rem}
 section>p{max-width:40rem}
 section>p+p{margin-top:.8rem}
-dl{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem 2rem;margin:0 0 4.5rem;padding:1.5rem 0;border-block:1px solid #202a33}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem 2rem;margin:0 0 4.5rem;padding:1.5rem 0;border-block:1px solid #2a3843}
 dt{font-size:.875rem;line-height:1.4;color:#a3b1bd}
 dd{margin:0 0 .15rem;font-size:1.625rem;line-height:1.2;font-weight:600;color:#f5f8fa;font-variant-numeric:tabular-nums}
 dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
@@ -58,7 +59,7 @@ figcaption{font-size:.875rem;line-height:1.45;color:#a3b1bd;margin-top:.5rem}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem 1rem}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
 .pairs figure,.four figure{margin:0}
-footer{border-top:1px solid #202a33;padding:1.5rem 0 4rem;font-size:.9375rem}
+footer{border-top:1px solid #2a3843;padding:1.5rem 0 4rem;font-size:.9375rem}
 footer p{max-width:46rem}
 footer p+p{margin-top:.5rem}
 @media(max-width:700px){dl{grid-template-columns:1fr 1fr}.four{grid-template-columns:1fr 1fr}.pairs{grid-template-columns:1fr}section{padding-bottom:3.5rem}dl{margin-bottom:3.5rem}}
@@ -75,7 +76,10 @@ footer p+p{margin-top:.5rem}
 <div><h1 data-slop="credits.title"></h1><p data-slop="credits.by"></p></div>
 <div><p data-slop="credits.parody"></p><p><a href="/night-run/night-run.mp4" download="Night Run.mp4" data-slop="credits.download"></a>. <span data-slop="credits.reuse"></span></p></div>
 </header>
-<div class="ai"><p data-slop="notice.text"></p><div data-slop-meter></div></div>
+</div>
+<div class="summary"><div class="wrap">
+<div data-slop-meter></div>
+<h2 id="summary" data-slop="notice.title"></h2>
 
 <dl>
 <div><dt data-slop="stats.elapsed.label"></dt><dd data-slop="stats.elapsed.value"></dd></div>
@@ -85,13 +89,13 @@ footer p+p{margin-top:.5rem}
 </dl>
 
 <section>
-<h2 data-slop="made.title"></h2>
+<h3 data-slop="made.title"></h3>
 <p data-slop="made.p1"></p>
 <p data-slop="made.p2"></p>
 </section>
 
 <section>
-<h2 data-slop="coffee.title"></h2>
+<h3 data-slop="coffee.title"></h3>
 <p data-slop="coffee.p1"></p>
 <figure><video id="coffee" src="/night-run/coffee.mp4" poster="/night-run/coffee.jpg" width="1280" height="614" muted loop playsinline preload="none" data-slop-attr="aria-label:coffee.clip.alt"></video>
 <figcaption data-slop="coffee.clip.caption"></figcaption></figure>
@@ -105,7 +109,7 @@ footer p+p{margin-top:.5rem}
 </section>
 
 <section>
-<h2 data-slop="render.title"></h2>
+<h3 data-slop="render.title"></h3>
 <p data-slop="render.p1"></p>
 <p data-slop="render.p2"></p>
 <div class="pairs">
@@ -120,12 +124,12 @@ footer p+p{margin-top:.5rem}
 <p data-slop="rights.p1"></p>
 <p data-slop="rights.p2"></p>
 </footer>
-</div>
+</div></div>
 </main>
 <script type="application/json" id="slop-text">
 {
  "_show": "colors",
- "version": 1,
+ "version": 2,
  "credits": {
   "title": [
    {
@@ -133,24 +137,28 @@ footer p+p{margin-top:.5rem}
    }
   ],
   "by": [
-   "By ",
    {
-    "data": "[Raphaël Bajet](/)"
-   },
-   ". Music: ",
-   {
-    "data": "“Datura” by $uicideboy$"
-   },
-   "."
+    "me": "By [Raphaël Bajet](/). Music: “Datura” by $uicideboy$."
+   }
   ],
-  "parody": "Unofficial parody. Not made by or affiliated with BART.",
-  "download": "Download the video",
-  "reuse": "Free to reuse and remix with credit."
+  "parody": [
+   {
+    "me": "Unofficial parody. Not made by or affiliated with BART."
+   }
+  ],
+  "download": [
+   {
+    "me": "Download the video"
+   }
+  ],
+  "reuse": [
+   {
+    "me": "Free to reuse and remix with credit."
+   }
+  ]
  },
  "notice": {
-  "text": [
-   "**AI wrote the text on this page.** Turn on the colors to see which words."
-  ]
+  "title": "AI-generated summary"
  },
  "stats": {
   "elapsed": {
