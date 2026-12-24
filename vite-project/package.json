@@ -20,7 +20,7 @@
     "react-modal": "^3.16.1",
     "react-pdf": "^9.1.1",
     "react-router-dom": "^6.26.2",
-    "slop-editor": "file:vendor/slop-editor-0.8.0.tgz"
+    "slop-editor": "^0.8.0"
   },
   "devDependencies": {
     "@fontsource/nunito": "^5.3.1",
