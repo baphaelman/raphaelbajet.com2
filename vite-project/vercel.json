@@ -1,6 +1,7 @@
 {
     "rewrites": [
       { "source": "/:page(slop|crosswords|crossnumbers|single-cycles|night-run)", "destination": "/:page/index.html" },
+      { "source": "/fr/:page(night-run)", "destination": "/fr/:page/index.html" },
       { "source": "/slop/:room([a-z0-9-]+)", "destination": "/slop/:room/index.html" },
       { "source": "/slop/:room([a-z0-9-]+)/play", "destination": "/slop/:room/play/index.html" },
       { "source": "/((?!api/).*)", "destination": "/" }
