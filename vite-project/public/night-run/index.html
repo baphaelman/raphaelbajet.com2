@@ -7,6 +7,9 @@
 <title>Night Run</title>
 <meta name="description" content="A BART train drifts through Oakland and pulls a 360 over the bay. A 30-second unofficial parody.">
 <link rel="canonical" href="https://www.raphaelbajet.com/night-run">
+<link rel="alternate" hreflang="en" href="https://www.raphaelbajet.com/night-run">
+<link rel="alternate" hreflang="fr" href="https://www.raphaelbajet.com/fr/night-run">
+<link rel="alternate" hreflang="x-default" href="https://www.raphaelbajet.com/night-run">
 <link rel="icon" href="/suitPicture.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.raphaelbajet.com/night-run">
@@ -44,7 +47,11 @@ header p{color:#fff}
 /* in the Slop Zone's room: the film and its credits, filling the frame */
 .embed .summary{display:none}
 .embed #film{width:min(100%,calc((100dvh - 7.5rem)*2.0824))}
-h1{font-size:1.75rem;margin-bottom:.25rem}
+h1{font-size:1.75rem}
+.name{display:flex;align-items:center;gap:.9rem;margin-bottom:.25rem}
+.name .slop-lang{color:#fff}
+/* a translated prompt sits under the original */
+.said .slop-translated{color:#a3b1bd}
 .summary{margin-top:2rem;padding:2.5rem 0 0;background:#0c1218;border-top:1px solid #33424f}
 .summary .slop-meter{margin:0 0 1rem;font-size:.875rem}
 section{padding:0 0 4.5rem}
@@ -87,12 +94,12 @@ footer p+p{margin-top:.5rem}
 <body>
 <main>
 <figure id="film">
-<video src="/night-run/night-run.mp4" poster="/night-run/poster-ink.jpg" preload="metadata" playsinline aria-label="Night Run, a 30-second animated parody"></video>
-<button id="play" aria-label="Play fullscreen with sound"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#06101cab" stroke="#fff" stroke-width="1.35"/><path fill="#fff" d="M29 22 51 36 29 50Z"/></svg></button>
+<video src="/night-run/night-run.mp4" poster="/night-run/poster-ink.jpg" preload="metadata" playsinline data-slop-attr="aria-label:player.video"></video>
+<button id="play" data-slop-attr="aria-label:player.play"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#06101cab" stroke="#fff" stroke-width="1.35"/><path fill="#fff" d="M29 22 51 36 29 50Z"/></svg></button>
 </figure>
 <div class="wrap">
 <header>
-<div><h1 data-slop="credits.title"></h1><p data-slop="credits.by"></p></div>
+<div><div class="name"><h1 data-slop="credits.title"></h1><span data-slop-lang aria-label="Language / Langue"></span></div><p data-slop="credits.by"></p></div>
 <div><p data-slop="credits.parody"></p><p><a href="/night-run/night-run.mp4" download="Night Run.mp4" data-slop="credits.download"></a>. <span data-slop="credits.reuse"></span></p></div>
 </header>
 </div>
@@ -252,6 +259,11 @@ footer p+p{margin-top:.5rem}
     "me": "Free to reuse and remix with credit."
    }
   ]
+ },
+ "player": {
+  "video": "Night Run, a 30-second animated parody",
+  "play": "Play fullscreen with sound",
+  "replay": "Replay fullscreen with sound"
  },
  "notice": {
   "title": "AI-generated breakdown"
@@ -786,6 +798,775 @@ footer p+p{margin-top:.5rem}
  }
 }
 </script>
+<script type="application/json" id="slop-text-fr">
+{
+  "version": 6,
+  "_show": "colors",
+  "_categories": {
+    "me": {
+      "label": "Mes mots"
+    },
+    "translated": {
+      "label": "Mes mots, traduits par IA",
+      "color": "#e58fb8",
+      "about": "Raphaël's own words, translated into French by an AI"
+    },
+    "ok": {
+      "label": "IA, approuvé"
+    },
+    "data": {
+      "label": "Données et citations"
+    },
+    "ai": {
+      "label": "Généré par IA"
+    }
+  },
+  "credits": {
+    "title": [
+      {
+        "data": "Night Run"
+      }
+    ],
+    "by": [
+      {
+        "translated": "Par [Raphaël Bajet](/). Musique : « Datura » de $uicideboy$."
+      }
+    ],
+    "parody": [
+      {
+        "translated": "Parodie non officielle, ni réalisée par BART ni affiliée à BART."
+      }
+    ],
+    "download": [
+      {
+        "translated": "Télécharger la vidéo"
+      }
+    ],
+    "reuse": [
+      {
+        "translated": "Réutilisation et remix libres, à condition de me créditer."
+      }
+    ]
+  },
+  "player": {
+    "video": "Night Run, une parodie animée de 30 secondes",
+    "play": "Lire en plein écran avec le son",
+    "replay": "Revoir en plein écran avec le son"
+  },
+  "notice": {
+    "title": "Explications générées par IA"
+  },
+  "stats": {
+    "prompts": {
+      "value": [
+        {
+          "data": "39"
+        }
+      ],
+      "label": "prompts"
+    },
+    "hours": {
+      "value": [
+        {
+          "data": "15"
+        }
+      ],
+      "label": "heures de travail des agents"
+    },
+    "agents": {
+      "value": [
+        {
+          "data": "8"
+        }
+      ],
+      "label": [
+        "agents : ",
+        {
+          "data": "1"
+        },
+        " à la réalisation, ",
+        {
+          "data": "7"
+        },
+        " à la vérification"
+      ]
+    },
+    "tools": {
+      "value": [
+        {
+          "data": "2 577"
+        }
+      ],
+      "label": "appels d’outils"
+    },
+    "code": {
+      "value": [
+        {
+          "data": "9 000"
+        }
+      ],
+      "label": "lignes de code, surtout en Python et en C++"
+    },
+    "coffee": {
+      "value": [
+        {
+          "data": "26 807"
+        }
+      ],
+      "label": "particules de café simulées"
+    },
+    "frames": {
+      "value": [
+        {
+          "data": "720"
+        }
+      ],
+      "label": [
+        "images, à raison de ",
+        {
+          "data": "24"
+        },
+        " par seconde"
+      ]
+    },
+    "render": {
+      "value": [
+        {
+          "data": "18–49 s"
+        }
+      ],
+      "label": "pour calculer une image HD, lors des tests"
+    }
+  },
+  "edit": {
+    "title": "La musique donne le tempo",
+    "p1": [
+      "Les agents ont converti le rythme en numéros d’image. Pendant le drift, la caisse claire tombe sur les images ",
+      {
+        "data": "267, 298, 330, 361 et 392"
+      },
+      ", et les changements de plan tombent sur ces mêmes temps. Les atterrissages, les coups d’essuie-glace et les travellings avant sont calés de la même façon."
+    ],
+    "p2": "Les effets s’appliquent aux images déjà calculées, eux aussi par du code. Pour l’encre façon BD, les ombres et les lumières de chaque image sont réduites à quelques aplats et à une trame de points, avec des lignes de vitesse par-dessus. Les contours bleus suivent les arêtes du train et laissent derrière eux des copies des contours des images précédentes. Le glitch de cassette décale des bandes de l’image et y mêle les couleurs d’il y a quatre images.",
+    "wheel1": {
+      "alt": "Une roue de train en acier sur un rail, éclairée en orange",
+      "caption": "Le rendu 3D"
+    },
+    "wheel2": {
+      "alt": "La même roue, à l’encre rouge et noire façon BD",
+      "caption": "Le film"
+    },
+    "ramp1": {
+      "alt": "Un train du BART qui gravit une rampe sous la pluie dans une gerbe d’étincelles",
+      "caption": "Le rendu 3D"
+    },
+    "ramp2": {
+      "alt": "Le même train, à l’encre rouge et noire façon BD, avec des lignes de vitesse",
+      "caption": "Le film"
+    }
+  },
+  "coffee": {
+    "title": [
+      "Le café, c’est ",
+      {
+        "data": "26 807"
+      },
+      " particules"
+    ],
+    "p1": [
+      "Les agents ont écrit un simulateur de fluides en C++. Il déplace chaque particule environ ",
+      {
+        "data": "900"
+      },
+      " fois par seconde de temps simulé : il écarte celles qui se serrent trop et les attire entre elles pour que le café éclabousse au lieu de partir en poussière. Le gobelet qui bascule est une paroi mobile qui ne laisse sortir le café que par le haut."
+    ],
+    "clip": {
+      "caption": "Le même café renversé, deux fois moins vite : la simulation, puis le plan final.",
+      "alt": "Le café renversé au ralenti, d’abord en particules simulées, puis dans le plan final"
+    },
+    "tries": "Les premières versions ressemblaient à du sirop. Des particules plus petites et moins collantes ont réglé le problème.",
+    "try1": {
+      "alt": "Une masse de café lisse et ronde en suspension dans l’air",
+      "caption": "Une des premières versions : une boule qui flotte"
+    },
+    "try2": {
+      "alt": "Un épais cordon de café qui coule d’un gobelet blanc",
+      "caption": "Ça coule, mais c’est trop épais"
+    },
+    "try3": {
+      "alt": "Une éclaboussure de café plus fine au-dessus d’un gobelet blanc",
+      "caption": "Plus fluide, ça commence à éclabousser"
+    },
+    "try4": {
+      "alt": "Du café qui se défait en fins filaments au-dessus d’un gobelet à manchon en carton, sur des sièges bleus rembourrés",
+      "caption": "Version finale : nouveau gobelet et nouveaux sièges"
+    },
+    "p2": "Un deuxième programme tend une surface autour des particules, et Blender en fait du café. Un troisième note où il a touché le siège et y laisse la tache. Une dernière vérification compare le gobelet et le café, triangle par triangle, pour s’assurer que rien ne traverse le carton."
+  },
+  "world": {
+    "title": "Tout le décor tient dans des scripts Python",
+    "p1": [
+      "Les scripts construisent la scène dans Blender : deux voies aériennes qui s’inclinent ensemble, jusqu’à ",
+      {
+        "data": "32°"
+      },
+      ", la ville, la pluie et les étincelles. La trajectoire du train est écrite sous forme d’équations, de la glissade au tour complet au-dessus de la baie, jusqu’à l’atterrissage sur un seul rail."
+    ],
+    "p2": "Les petits détails ont aussi leurs règles. L’essuie-glace pousse les gouttes en un bourrelet qui coule le long de la vitre, et de nouvelles gouttes tombent derrière lui. Puis Blender suit les rebonds de la lumière dans chaque image.",
+    "p3": [
+      {
+        "data": "GPT-6.3 Astra"
+      },
+      " a écrit le code du film. ",
+      {
+        "data": "Claude Opus 5.6"
+      },
+      " et d’autres agents Astra ont commenté les différentes versions du montage."
+    ],
+    "still": {
+      "alt": "Deux voies aériennes en courbe au-dessus d’une ville la nuit, avec un train du BART qui glisse dans le virage",
+      "caption": "Les voies, la ville et le train, entièrement construits par des scripts"
+    }
+  },
+  "time": {
+    "title": "Où est passé le temps",
+    "p1": [
+      "Du premier prompt au montage final, le film a pris ",
+      {
+        "data": "38"
+      },
+      " heures. L’agent a tourné environ ",
+      {
+        "data": "16"
+      },
+      " heures, surtout à attendre les rendus : à peu près ",
+      {
+        "data": "5 300"
+      },
+      " images calculées pour un film de ",
+      {
+        "data": "720"
+      },
+      ". Une partie de cette attente vient d’un autre film, en rendu sur le même Mac."
+    ],
+    "p2": [
+      "La scène et le café de la première version complète de l’histoire ont demandé environ une demi-heure. Les modifier ensuite a pris à peu près ",
+      {
+        "data": "1,3"
+      },
+      " heure. Le modèle du train vient d’un projet précédent et n’est pas compté."
+    ],
+    "bars": {
+      "render": {
+        "label": "Attente des rendus",
+        "value": [
+          {
+            "data": "9,9 h"
+          }
+        ]
+      },
+      "edit": {
+        "label": "Montage, son, effets et pages pour comparer les versions",
+        "value": [
+          {
+            "data": "2,7 h"
+          }
+        ]
+      },
+      "check": {
+        "label": "Vérification des images et de l’avancement",
+        "value": [
+          {
+            "data": "1,4 h"
+          }
+        ]
+      },
+      "coffee": {
+        "label": "Café, gobelet et siège",
+        "value": [
+          {
+            "data": "1 h"
+          }
+        ]
+      },
+      "scene": {
+        "label": "Voies, trains, météo et caméras",
+        "value": [
+          {
+            "data": "0,8 h"
+          }
+        ]
+      },
+      "plan": {
+        "label": "Préparation, images d’étude et notes",
+        "value": [
+          {
+            "data": "0,7 h"
+          }
+        ]
+      }
+    },
+    "note": [
+      "Le temps de l’agent, réparti d’après son journal : le découpage est donc approximatif. Les ",
+      {
+        "data": "15"
+      },
+      " heures d’agent indiquées plus haut ne comptent pas les longs silences."
+    ]
+  },
+  "side": {
+    "title": "Du côté de Raphaël",
+    "p1": "Ici, c’est une estimation. Le journal indique quand la conversation était ouverte et quand chaque prompt est parti, pas si quelqu’un regardait l’écran.",
+    "bars": {
+      "watch": {
+        "label": "Regarder les montages et écrire les prompts",
+        "value": [
+          {
+            "data": "3,5 h"
+          }
+        ]
+      },
+      "renders": {
+        "label": "Conversation ouverte pendant les rendus",
+        "value": [
+          {
+            "data": "3,5 h"
+          }
+        ]
+      },
+      "work": {
+        "label": "Conversation ouverte pendant que l’agent travaillait",
+        "value": [
+          {
+            "data": "3 h"
+          }
+        ]
+      },
+      "away": {
+        "label": "Hors de la conversation pendant que l’agent tournait",
+        "value": [
+          {
+            "data": "10 h"
+          }
+        ]
+      }
+    },
+    "note": [
+      "Arrondi à la demi-heure. Le visionnage et l’écriture ont pu prendre entre ",
+      {
+        "data": "2,5"
+      },
+      " et ",
+      {
+        "data": "4"
+      },
+      " heures."
+    ]
+  },
+  "prompts": {
+    "title": "À quoi ressemblaient les prompts",
+    "p1": [
+      "Un des ",
+      {
+        "data": "39"
+      },
+      " prompts a été réécrit par un agent. Les autres font environ ",
+      {
+        "data": "2 800"
+      },
+      " mots, en anglais. Quelques extraits, choisis pour les consignes qu’ils donnent, avec leur traduction. À côté de chacun : la version la plus récente à ce moment-là, puis le film final."
+    ],
+    "q1": {
+      "when": [
+        {
+          "data": "21 déc., 22 h 03"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…The animation should only be serious at the very end, when the train comes cleanly to a stop—until then, it's ridiculous in the way something that's taking itself way too seriously is.”"
+        },
+        "\n",
+        {
+          "translated": "« …L’animation ne doit être sérieuse que tout à la fin, quand le train s’arrête proprement. Jusque-là, elle est ridicule comme peut l’être un truc qui se prend beaucoup trop au sérieux. »"
+        }
+      ],
+      "then": {
+        "alt": "Un train du BART à l’arrêt en gare de West Oakland, la nuit (image d’étude)",
+        "caption": [
+          "Avant : le storyboard se terminait par un arrêt tranquille à ",
+          {
+            "data": "West Oakland"
+          }
+        ]
+      },
+      "final": {
+        "alt": "Texte blanc sur fond bleu foncé : « No eating or drinking » (interdiction de manger ou de boire), avec le logo du BART en dessous",
+        "caption": "Film final : une fin digne d’une pub du BART tout à fait sérieuse"
+      }
+    },
+    "q2": {
+      "when": [
+        {
+          "data": "21 déc., 23 h 01"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…being hard is much more about presentation than what you are. … Dramatic lighting, dramatic environment (you got that), making it feel one with the music.”"
+        },
+        "\n",
+        {
+          "translated": "« …avoir l’air badass, ça tient bien plus à la mise en scène qu’à ce que t’es vraiment. … Un éclairage dramatique, un décor dramatique (ça, tu l’as), et donner l’impression que ça ne fait qu’un avec la musique. »"
+        }
+      ],
+      "then": {
+        "alt": "Un train du BART qui glisse sur le bitume mouillé, la nuit, dans une gerbe d’étincelles",
+        "caption": "Avant : le premier rendu du drift"
+      },
+      "final": {
+        "alt": "Un train du BART éclairé en bleu, en travers d’une voie aérienne en courbe",
+        "caption": "Film final : le drift, sur une voie en dévers et dans une lumière bleue"
+      }
+    },
+    "q3": {
+      "when": [
+        {
+          "data": "21 déc., 23 h 14"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…Think of the entire animation, in this way, as you proceed: it's all part of a larger whole”"
+        },
+        "\n",
+        {
+          "translated": "« …Garde cette façon de voir toute l’animation pour la suite : tout ça fait partie d’un ensemble »"
+        }
+      ],
+      "then": {
+        "alt": "Neuf images de trains du BART qui glissent sur le bitume mouillé",
+        "caption": "Avant : un test de cinq secondes, rapide du début à la fin"
+      },
+      "final": {
+        "alt": "Neuf images du film final : le café, le drift, le saut, le café renversé et la pub",
+        "caption": "Film final : calme, puis rapide, puis calme à nouveau"
+      }
+    },
+    "q4": {
+      "when": [
+        {
+          "data": "22 déc., 2 h 18"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…Bart has a no drinks on board policy; flaunt this with the coffee cup, make it a joke in one of the shots…”"
+        },
+        "\n",
+        {
+          "translated": "« …Les boissons sont interdites à bord du BART ; avec le gobelet de café, montre bien qu’on s’en fiche, fais-en une blague dans un des plans… »"
+        }
+      ],
+      "then": {
+        "alt": "Une porte de train s’ouvre, puis du café retombe dans un gobelet en carton",
+        "caption": "Avant : le café retombait dans le gobelet, sans le moindre gag"
+      },
+      "final": {
+        "alt": "Du café éclabousse des sièges bleus, puis la caméra se relève vers un panneau « No eating or drinking » (interdiction de manger ou de boire)",
+        "caption": "Film final : le café se renverse et la caméra se relève vers le panneau"
+      }
+    },
+    "q5": {
+      "when": [
+        {
+          "data": "22 déc., 11 h 22"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…make it banked from the moment there's the switch, as if now the track is no longer normal and we've entered phonk mode”"
+        },
+        "\n",
+        {
+          "translated": "« …mets la voie en dévers dès que ça bascule, comme si elle n’avait plus rien de normal et qu’on passait en mode phonk »"
+        }
+      ],
+      "then": {
+        "alt": "Un train du BART sur une voie aérienne à plat, puis un aiguillage, puis des roues qui font des étincelles",
+        "caption": "Avant : la voie restait à plat au niveau de l’aiguillage"
+      },
+      "final": {
+        "alt": "Un train du BART très penché sur une voie en dévers, puis un aiguillage à l’encre rouge et un drift en lumière bleue",
+        "caption": "Film final : la voie commence à s’incliner avant que l’aiguille change de position"
+      }
+    },
+    "q6": {
+      "when": [
+        {
+          "data": "22 déc., 19 h 14"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…It should be staining the seats for one… In the air it looks good, it's the contact with the ground that makes it look weird”"
+        },
+        "\n",
+        {
+          "translated": "« …Déjà, ça devrait tacher les sièges… En l’air ça rend bien, c’est le contact avec le sol qui fait bizarre »"
+        }
+      ],
+      "then": {
+        "alt": "Des flaques brillantes de café à la surface d’un siège bleu, à côté d’un gobelet renversé",
+        "caption": "Avant : le café formait des flaques brillantes à la surface du siège"
+      },
+      "final": {
+        "alt": "Une tache de café sombre sur un siège bleu, avec des coulures sur le bord avant",
+        "caption": "Film final : il imprègne le siège et coule le long du bord"
+      }
+    },
+    "q7": {
+      "when": [
+        {
+          "data": "22 déc., 22 h 52"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…when a train lands on tracks (especially at the end, after the 360), it should teeter. Yes, one rail first, but then just the other holding at the top, before landing flatly on both rails…”"
+        },
+        "\n",
+        {
+          "translated": "« …quand un train atterrit sur les rails (surtout à la fin, après le 360), il devrait vaciller. Oui, un rail d’abord, mais ensuite sur l’autre seulement, avec un petit temps d’arrêt en haut, avant de se poser à plat sur les deux… »"
+        }
+      ],
+      "then": {
+        "alt": "Un train du BART penche sur un rail, puis on passe à un plan à l’encre rouge et à un plan large",
+        "caption": "Avant : le plan s’arrêtait avant que le train se stabilise (deux fois moins vite)"
+      },
+      "final": {
+        "alt": "Un train du BART tient en équilibre sur un rail, puis retombe à plat sur la voie",
+        "caption": "Film final : le train reste en équilibre sur un rail, puis retombe à plat (deux fois moins vite)"
+      }
+    },
+    "q8": {
+      "when": [
+        {
+          "data": "22 déc., 23 h 18"
+        }
+      ],
+      "text": [
+        {
+          "data": "“…a nice detail that as the wiper clears rain, some new small drops start peppering the wiped part, like in real life”"
+        },
+        "\n",
+        {
+          "translated": "« …un détail sympa : quand l’essuie-glace chasse la pluie, de nouvelles petites gouttes recommencent à moucheter la partie essuyée, comme dans la vraie vie »"
+        }
+      ],
+      "then": {
+        "alt": "Le pare-brise d’un train, sans gouttes sur la partie essuyée",
+        "caption": "Avant : la vitre restait propre derrière l’essuie-glace (gros plan, deux fois moins vite)"
+      },
+      "final": {
+        "alt": "Le même pare-brise, avec de nouvelles petites gouttes sur la partie essuyée",
+        "caption": "Film final : de nouvelles petites gouttes s’y posent (gros plan, deux fois moins vite)"
+      }
+    },
+    "q9": {
+      "when": [
+        {
+          "data": "22 déc., 23 h 44"
+        }
+      ],
+      "text": [
+        {
+          "data": "“about the audio—it sounds more like static than rain at the start. For a hook, getting that right is pretty important”"
+        },
+        "\n",
+        {
+          "translated": "« pour le son : au début, ça ressemble plus à de la friture qu’à de la pluie. Pour une accroche, c’est assez important de réussir ça »"
+        }
+      ],
+      "then": {
+        "alt": "Le début du film : un gobelet de café sur un siège de train, avec la première version du bruit de pluie",
+        "caption": "Avant : une pluie faite de bruit filtré"
+      },
+      "final": {
+        "alt": "Le début du film : un gobelet de café sur un siège bleu du train, avec un enregistrement de la pluie",
+        "caption": "Film final : des enregistrements de vraie pluie"
+      }
+    },
+    "hear": {
+      "then": "Lire ou arrêter l’extrait avec la première version du bruit de pluie",
+      "final": "Lire ou arrêter l’extrait avec la version finale du bruit de pluie"
+    }
+  },
+  "rights": {
+    "p1": "Les images peuvent être réutilisées et remixées librement, à condition de créditer Raphaël Bajet. Cela ne couvre ni la chanson, ni le nom et le logo du BART, qui appartiennent à leurs propriétaires.",
+    "p2": [
+      "Pluie de ",
+      {
+        "data": "[Framefive](https://freesound.org/people/Framefive/sounds/143120/)"
+      },
+      " et ",
+      {
+        "data": "[Brikaro](https://freesound.org/people/Brikaro/sounds/855678/)"
+      },
+      ", crissement du train de ",
+      {
+        "data": "[cognito perceptu](https://freesound.org/people/cognito%20perceptu/sounds/181868/)"
+      },
+      ", le tout sur Freesound (CC0)."
+    ]
+  },
+  "_from": {
+    "credits.title": "1np7y8k",
+    "credits.by": "amxakc",
+    "credits.parody": "1tka6no",
+    "credits.download": "oiuzrl",
+    "credits.reuse": "irrzwl",
+    "player.video": "iqhbtl",
+    "player.play": "5t93rn",
+    "player.replay": "10uewqm",
+    "notice.title": "1sc2tw4",
+    "stats.prompts.value": "147r6ap",
+    "stats.prompts.label": "1h51rvc",
+    "stats.hours.value": "6wwk23",
+    "stats.hours.label": "pmc1pl",
+    "stats.agents.value": "gxt2yv",
+    "stats.agents.label": "1nmjgtf",
+    "stats.tools.value": "1m8nd1s",
+    "stats.tools.label": "1h2cnta",
+    "stats.code.value": "66ff3c",
+    "stats.code.label": "1evei0e",
+    "stats.coffee.value": "uaamuw",
+    "stats.coffee.label": "10kdm2h",
+    "stats.frames.value": "7zacxg",
+    "stats.frames.label": "oa8dxu",
+    "stats.render.value": "v3gvxv",
+    "stats.render.label": "1n8xxl7",
+    "edit.title": "16rstb7",
+    "edit.p1": "7eqdyi",
+    "edit.p2": "13aid8a",
+    "edit.wheel1.alt": "3w3k3i",
+    "edit.wheel1.caption": "1i6z2ic",
+    "edit.wheel2.alt": "feocp8",
+    "edit.wheel2.caption": "16jv3qy",
+    "edit.ramp1.alt": "183tl3b",
+    "edit.ramp1.caption": "1i6z2ic",
+    "edit.ramp2.alt": "s1tv51",
+    "edit.ramp2.caption": "16jv3qy",
+    "coffee.title": "f5ejyy",
+    "coffee.p1": "glvzhz",
+    "coffee.clip.caption": "1z97ln",
+    "coffee.clip.alt": "1335gm2",
+    "coffee.tries": "13u0hbf",
+    "coffee.try1.alt": "ko6q7h",
+    "coffee.try1.caption": "5evbxn",
+    "coffee.try2.alt": "dso3bo",
+    "coffee.try2.caption": "bs6j1s",
+    "coffee.try3.alt": "168u0az",
+    "coffee.try3.caption": "13kr1eq",
+    "coffee.try4.alt": "1aynrlp",
+    "coffee.try4.caption": "y8lqth",
+    "coffee.p2": "1u2ovax",
+    "world.title": "n0i76",
+    "world.p1": "131a4rk",
+    "world.p2": "11wduko",
+    "world.p3": "1xax2e5",
+    "world.still.alt": "7l8l8d",
+    "world.still.caption": "10gs41b",
+    "time.title": "1d5rkii",
+    "time.p1": "16smiqf",
+    "time.p2": "naplpu",
+    "time.bars.render.label": "1qoeny2",
+    "time.bars.render.value": "12z5cv9",
+    "time.bars.edit.label": "rr5uhi",
+    "time.bars.edit.value": "xlgz0q",
+    "time.bars.check.label": "1fcm87",
+    "time.bars.check.value": "49w772",
+    "time.bars.coffee.label": "1nf6zkf",
+    "time.bars.coffee.value": "hktqtw",
+    "time.bars.scene.label": "18qv077",
+    "time.bars.scene.value": "1wh72y9",
+    "time.bars.plan.label": "ao2tce",
+    "time.bars.plan.value": "1ym0g6c",
+    "time.note": "1i4zaj9",
+    "side.title": "x9ysr7",
+    "side.p1": "1mcqjbb",
+    "side.bars.watch.label": "1nbtbh7",
+    "side.bars.watch.value": "afg1dv",
+    "side.bars.renders.label": "4m9jpj",
+    "side.bars.renders.value": "afg1dv",
+    "side.bars.work.label": "19u463e",
+    "side.bars.work.value": "1y8q2qy",
+    "side.bars.away.label": "p15p7q",
+    "side.bars.away.value": "knifrg",
+    "side.note": "tfg56v",
+    "prompts.title": "pj9zwy",
+    "prompts.p1": "t1oins",
+    "prompts.q1.when": "1puyg9f",
+    "prompts.q1.text": "1o5207s",
+    "prompts.q1.then.alt": "eym8dy",
+    "prompts.q1.then.caption": "9264o8",
+    "prompts.q1.final.alt": "gidjt6",
+    "prompts.q1.final.caption": "mg2mtr",
+    "prompts.q2.when": "1h0uhx6",
+    "prompts.q2.text": "1xydi43",
+    "prompts.q2.then.alt": "1e81sq2",
+    "prompts.q2.then.caption": "58c4ke",
+    "prompts.q2.final.alt": "weqvvf",
+    "prompts.q2.final.caption": "vtvd12",
+    "prompts.q3.when": "1yde4qg",
+    "prompts.q3.text": "1aumar",
+    "prompts.q3.then.alt": "kkjc2v",
+    "prompts.q3.then.caption": "1q1tbvm",
+    "prompts.q3.final.alt": "1y908sy",
+    "prompts.q3.final.caption": "3ulm95",
+    "prompts.q4.when": "148jr46",
+    "prompts.q4.text": "1w6hsgq",
+    "prompts.q4.then.alt": "pusfu8",
+    "prompts.q4.then.caption": "l6h14h",
+    "prompts.q4.final.alt": "91vi1a",
+    "prompts.q4.final.caption": "pyke08",
+    "prompts.q5.when": "e9hq0b",
+    "prompts.q5.text": "ez07y9",
+    "prompts.q5.then.alt": "utbn9b",
+    "prompts.q5.then.caption": "1z0xam8",
+    "prompts.q5.final.alt": "hx8zws",
+    "prompts.q5.final.caption": "4q7tb",
+    "prompts.q6.when": "ebon5g",
+    "prompts.q6.text": "1s11lpr",
+    "prompts.q6.then.alt": "sr80cq",
+    "prompts.q6.then.caption": "1de5o6d",
+    "prompts.q6.final.alt": "xbgogx",
+    "prompts.q6.final.caption": "xkpp6j",
+    "prompts.q7.when": "1cdzwhc",
+    "prompts.q7.text": "1ulrnd5",
+    "prompts.q7.then.alt": "12jkjk5",
+    "prompts.q7.then.caption": "19czore",
+    "prompts.q7.final.alt": "1qu72pg",
+    "prompts.q7.final.caption": "qp4qlf",
+    "prompts.q8.when": "1wa8xup",
+    "prompts.q8.text": "4ctbd8",
+    "prompts.q8.then.alt": "tm90d4",
+    "prompts.q8.then.caption": "12n34z7",
+    "prompts.q8.final.alt": "1g5cyau",
+    "prompts.q8.final.caption": "3075bq",
+    "prompts.q9.when": "1p8d3mm",
+    "prompts.q9.text": "11176fy",
+    "prompts.q9.then.alt": "1wzrov6",
+    "prompts.q9.then.caption": "hs385y",
+    "prompts.q9.final.alt": "gga9ls",
+    "prompts.q9.final.caption": "r2tv9w",
+    "prompts.hear.then": "t7pw4t",
+    "prompts.hear.final": "1nbbyz7",
+    "rights.p1": "1rezo85",
+    "rights.p2": "1wvs9my"
+  }
+}
+</script>
 <script src="/slop/slop.js"></script>
 <script>
 const embed=new URLSearchParams(location.search).has('embed')
@@ -811,11 +1592,12 @@ const leave=()=>{if(document.fullscreenElement)document.exitFullscreen();else if
 const start=()=>{const fresh=!b.hidden;v.play().catch(()=>{b.hidden=false;v.controls=false});if(fresh&&!embed)full()}
 b.onclick=start
 v.onplaying=()=>{b.hidden=true;v.controls=true}
-v.onended=()=>{leave();v.load();v.controls=false;b.hidden=false;b.setAttribute('aria-label','Replay fullscreen with sound')}
+v.onended=()=>{leave();v.load();v.controls=false;b.hidden=false;b.dataset.slopAttr='aria-label:player.replay';Slop.fill()}
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.closest('a,.slop-meter,.hear')||e.target===c)return
   const k=e.key.toLowerCase(),seen=document.fullscreenElement||film.getBoundingClientRect().bottom>innerHeight/3
   if(k==='k'||(k===' '&&seen)){e.preventDefault();e.stopImmediatePropagation();v.paused?start():v.pause()}
+  else if(k==='l'&&!document.querySelector('.slop-editing'))Slop.setLang(Slop.lang==='fr'?'en':'fr')
   else if(k==='f'){document.fullscreenElement?leave():full()}
 },true)
 const loops=[c,...document.querySelectorAll('.said video[loop]')]

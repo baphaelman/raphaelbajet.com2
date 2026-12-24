@@ -20,6 +20,35 @@ function tags(path, title, description, image, alt) {
         Object.entries(data).map(([key, value]) => `<meta ${attr}="${prefix}:${key}" content="${escape(value)}">`)).join('\n')
 }
 
+// A page with French words in it (a slop-text-fr block) also gets an address of its own, /fr/<page>: the same page, opened
+// in French, with a French link card. Readers whose browser prefers French get French at the usual address too.
+const FRENCH = {
+    'night-run': {
+        description: 'Un train du BART part en drift à travers Oakland et fait un 360 au-dessus de la baie. Une parodie non officielle de 30 secondes.',
+        alt: 'Un train du BART qui gravit une rampe dans une gerbe d’étincelles, à l’encre rouge et noire façon BD, avec des lignes de vitesse.',
+    },
+}
+async function frenchPages(dir) {
+    for (const [page, {description, alt}] of Object.entries(FRENCH)) {
+        let html = await readFile(join(dir, page, 'index.html'), 'utf8')
+        const swap = (pattern, to) => {
+            if (!pattern.test(html)) throw Error(`/fr/${page}: nothing matches ${pattern}`)
+            html = html.replace(pattern, to)
+        }
+        const content = (key, text) => swap(new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*`), (_, a) => a + escape(text))
+        if (!html.includes('id="slop-text-fr"')) throw Error(`/fr/${page}: the page has no French`)
+        swap(/<html lang="en">/, '<html lang="fr">')
+        swap(/(<link rel="canonical" href="https:\/\/[^/]+)/, (_, a) => a + '/fr')
+        swap(/(<meta property="og:url" content="https:\/\/[^/]+)/, (_, a) => a + '/fr')
+        swap(/(<meta property="og:type" content="website">)/, (_, a) => a + '\n<meta property="og:locale" content="fr_FR">')
+        for (const key of ['description', 'og:description', 'twitter:description']) content(key, description)
+        for (const key of ['og:image:alt', 'twitter:image:alt']) content(key, alt)
+        const to = join(dir, 'fr', page, 'index.html')
+        await mkdir(dirname(to), {recursive:true})
+        await writeFile(to, html)
+    }
+}
+
 // Each React route starts from the same built shell. A crawler gets the right card before JS runs.
 // Only decorate the built copies of standalone games and articles, keeping their original document modes.
 export async function linkCards(dir) {
@@ -72,6 +101,7 @@ export async function linkCards(dir) {
     }
     const demo = text['slop-editor'].markdown
     await card('markdown', demo.title, demo.description, demo.alt, null, ['/slop/play/markdown.html'])
+    await frenchPages(dir)
     for (const name of await readdir(dir, {recursive:true})) {
         if (!name.endsWith('.html')) continue
         const html = await readFile(join(dir, name), 'utf8')
