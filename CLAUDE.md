@@ -28,7 +28,7 @@ Every word the Slop Zone shows lives in `vite-project/src/slopText.json`, in the
 Link cards are approved for production. Every public URL needs its own preview in the initial HTML, including rooms and their play links. A room and its playable versions share the same artwork. The React UI stays unchanged.
 
 - `npm run build` runs `scripts/link-cards.mjs` and `scripts/card-art.mjs` through Vite. Room titles, taglines, image descriptions and art come from the existing room data. Give a new room an image or poster and imageAlt, or a custom rendering. Add other new routes to the build and the matching rewrite in `vercel.json`. The build checks all output HTML files.
-- Vercel previews require login. Check the built HTML and the images in `dist/share/` before release. After shipping check the public addresses, including deep links, with the shared link preview checker.
+- Vercel previews require login. Check the built HTML and the images in `dist/share/` before release. After shipping check the public addresses, including deep links, with the shared link preview checker. Go gently: on 2026-12-23 about 30 quick requests in a row set off Vercel's bot check, which answered 403 to every script (link crawlers' check included) for some minutes. Space requests out, and test the built page locally instead.
 
 ## Night Run (`/night-run`)
 
