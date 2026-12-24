@@ -62,10 +62,19 @@ figcaption{font-size:.875rem;line-height:1.45;color:#a3b1bd;margin-top:.5rem}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem 1rem}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
 .pairs figure,.four figure{margin:0}
+.bars,.said{list-style:none;margin:1.6rem 0 0;padding:0;max-width:40rem}
+.bars li{display:grid;grid-template-columns:1fr auto;gap:.3rem 1.5rem}
+.bars li+li{margin-top:1rem}
+.bars b{font-weight:600;color:#f5f8fa;font-variant-numeric:tabular-nums}
+.bars i{grid-column:1/-1;height:.5rem;background:#79d3ff;border-radius:0 4px 4px 0}
+.bars+.note{font-size:.875rem;line-height:1.45;color:#a3b1bd;margin-top:1.1rem}
+.said li{display:grid;grid-template-columns:9.5rem 1fr;gap:.1rem 1.5rem;padding:.7rem 0;border-top:1px solid #2a3843}
+.said li>span{font-size:.875rem;line-height:1.6rem;color:#a3b1bd}
+.said q{quotes:none;color:#f5f8fa}
 footer{border-top:1px solid #2a3843;padding:1.5rem 0 4rem;font-size:.9375rem}
 footer p{max-width:46rem}
 footer p+p{margin-top:.5rem}
-@media(max-width:700px){dl{grid-template-columns:1fr 1fr}.four{grid-template-columns:1fr 1fr}.pairs{grid-template-columns:1fr}section{padding-bottom:3.5rem}dl{margin-bottom:3.5rem}}
+@media(max-width:700px){.said li{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}.four{grid-template-columns:1fr 1fr}.pairs{grid-template-columns:1fr}section{padding-bottom:3.5rem}dl{margin-bottom:3.5rem}}
 </style>
 </head>
 <body>
@@ -130,6 +139,49 @@ footer p+p{margin-top:.5rem}
 <figure><img src="/night-run/tracks.jpg" width="1280" height="614" loading="lazy" alt="" data-slop-attr="alt:world.still.alt"><figcaption data-slop="world.still.caption"></figcaption></figure>
 </section>
 
+<section>
+<h3 data-slop="time.title"></h3>
+<p data-slop="time.p1"></p>
+<p data-slop="time.p2"></p>
+<ul class="bars">
+<li><span data-slop="time.bars.render.label"></span><b data-slop="time.bars.render.value"></b><i style="width:100.0%"></i></li>
+<li><span data-slop="time.bars.edit.label"></span><b data-slop="time.bars.edit.value"></b><i style="width:27.3%"></i></li>
+<li><span data-slop="time.bars.check.label"></span><b data-slop="time.bars.check.value"></b><i style="width:14.1%"></i></li>
+<li><span data-slop="time.bars.coffee.label"></span><b data-slop="time.bars.coffee.value"></b><i style="width:10.1%"></i></li>
+<li><span data-slop="time.bars.scene.label"></span><b data-slop="time.bars.scene.value"></b><i style="width:8.1%"></i></li>
+<li><span data-slop="time.bars.plan.label"></span><b data-slop="time.bars.plan.value"></b><i style="width:7.1%"></i></li>
+</ul>
+<p class="note" data-slop="time.note"></p>
+</section>
+
+<section>
+<h3 data-slop="side.title"></h3>
+<p data-slop="side.p1"></p>
+<ul class="bars">
+<li><span data-slop="side.bars.watch.label"></span><b data-slop="side.bars.watch.value"></b><i style="width:35.0%"></i></li>
+<li><span data-slop="side.bars.renders.label"></span><b data-slop="side.bars.renders.value"></b><i style="width:35.0%"></i></li>
+<li><span data-slop="side.bars.work.label"></span><b data-slop="side.bars.work.value"></b><i style="width:30.0%"></i></li>
+<li><span data-slop="side.bars.away.label"></span><b data-slop="side.bars.away.value"></b><i style="width:100.0%"></i></li>
+</ul>
+<p class="note" data-slop="side.note"></p>
+</section>
+
+<section>
+<h3 data-slop="prompts.title"></h3>
+<p data-slop="prompts.p1"></p>
+<ul class="said">
+<li><span data-slop="prompts.q1.when"></span><q data-slop="prompts.q1.text"></q></li>
+<li><span data-slop="prompts.q2.when"></span><q data-slop="prompts.q2.text"></q></li>
+<li><span data-slop="prompts.q3.when"></span><q data-slop="prompts.q3.text"></q></li>
+<li><span data-slop="prompts.q4.when"></span><q data-slop="prompts.q4.text"></q></li>
+<li><span data-slop="prompts.q5.when"></span><q data-slop="prompts.q5.text"></q></li>
+<li><span data-slop="prompts.q6.when"></span><q data-slop="prompts.q6.text"></q></li>
+<li><span data-slop="prompts.q7.when"></span><q data-slop="prompts.q7.text"></q></li>
+<li><span data-slop="prompts.q8.when"></span><q data-slop="prompts.q8.text"></q></li>
+<li><span data-slop="prompts.q9.when"></span><q data-slop="prompts.q9.text"></q></li>
+</ul>
+</section>
+
 <footer>
 <p data-slop="rights.p1"></p>
 <p data-slop="rights.p2"></p>
@@ -139,7 +191,7 @@ footer p+p{margin-top:.5rem}
 <script type="application/json" id="slop-text">
 {
  "_show": "colors",
- "version": 4,
+ "version": 5,
  "credits": {
   "title": [
    {
@@ -340,6 +392,263 @@ footer p+p{margin-top:.5rem}
   "still": {
    "alt": "Two elevated tracks curving over a city at night, with a BART train sliding through the bend",
    "caption": "The tracks, city and train, all built by script"
+  }
+ },
+ "time": {
+  "title": "Where the time went",
+  "p1": [
+   "The film took ",
+   {
+    "data": "38"
+   },
+   " hours from first prompt to final cut. The agent was running for about ",
+   {
+    "data": "16"
+   },
+   " of them, mostly waiting for renders: about ",
+   {
+    "data": "5,300"
+   },
+   " frames for a film of ",
+   {
+    "data": "720"
+   },
+   ". Some of that wait was for another film rendering on the same Mac."
+  ],
+  "p2": [
+   "About half an hour went into building the scene and coffee for the first full version of the story. Changing them afterward took about ",
+   {
+    "data": "1.3"
+   },
+   " hours. The train model came from an earlier project and isn’t counted."
+  ],
+  "bars": {
+   "render": {
+    "label": "Waiting for renders",
+    "value": [
+     {
+      "data": "9.9 h"
+     }
+    ]
+   },
+   "edit": {
+    "label": "Editing, sound, effects and pages to compare cuts",
+    "value": [
+     {
+      "data": "2.7 h"
+     }
+    ]
+   },
+   "check": {
+    "label": "Checking frames and progress",
+    "value": [
+     {
+      "data": "1.4 h"
+     }
+    ]
+   },
+   "coffee": {
+    "label": "Coffee, cup and seat",
+    "value": [
+     {
+      "data": "1 h"
+     }
+    ]
+   },
+   "scene": {
+    "label": "Tracks, trains, weather and cameras",
+    "value": [
+     {
+      "data": "0.8 h"
+     }
+    ]
+   },
+   "plan": {
+    "label": "Planning, concept images and notes",
+    "value": [
+     {
+      "data": "0.7 h"
+     }
+    ]
+   }
+  },
+  "note": [
+   "The agent’s time, sorted from its log, so the split is approximate. The ",
+   {
+    "data": "15"
+   },
+   " agent hours above leave out long silent stretches."
+  ]
+ },
+ "side": {
+  "title": "Raphaël’s side",
+  "p1": "This one is an estimate. The log shows when the chat was opened and when each prompt was sent, not whether anyone was looking at it.",
+  "bars": {
+   "watch": {
+    "label": "Watching cuts and writing prompts",
+    "value": [
+     {
+      "data": "3.5 h"
+     }
+    ]
+   },
+   "renders": {
+    "label": "Chat open during renders",
+    "value": [
+     {
+      "data": "3.5 h"
+     }
+    ]
+   },
+   "work": {
+    "label": "Chat open while the agent worked",
+    "value": [
+     {
+      "data": "3 h"
+     }
+    ]
+   },
+   "away": {
+    "label": "Away from the chat while the agent ran",
+    "value": [
+     {
+      "data": "10 h"
+     }
+    ]
+   }
+  },
+  "note": [
+   "Rounded to the half hour. Watching and writing could be anywhere from ",
+   {
+    "data": "2.5"
+   },
+   " to ",
+   {
+    "data": "4"
+   },
+   " hours."
+  ]
+ },
+ "prompts": {
+  "title": "What the prompts looked like",
+  "p1": [
+   "An agent rewrote one of the ",
+   {
+    "data": "39"
+   },
+   " prompts. The rest come to about ",
+   {
+    "data": "2,800"
+   },
+   " words. Some excerpts:"
+  ],
+  "q1": {
+   "when": [
+    {
+     "data": "Dec 21, 10:03 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“…this really has to start quiet and rumble in, almost unassuming lol…”"
+    }
+   ]
+  },
+  "q2": {
+   "when": [
+    {
+     "data": "Dec 21, 11:03 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“I see now the trains were coming in with the snare, which is also where the cuts happened, which is pretty cool.”"
+    }
+   ]
+  },
+  "q3": {
+   "when": [
+    {
+     "data": "Dec 22, 1:04 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“coffee still looks a little too thick…”"
+    }
+   ]
+  },
+  "q4": {
+   "when": [
+    {
+     "data": "Dec 22, 2:16 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“coffee goes through the cup”"
+    }
+   ]
+  },
+  "q5": {
+   "when": [
+    {
+     "data": "Dec 22, 5:04 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“Coffee still looks like Pixar the rest is dope…”"
+    }
+   ]
+  },
+  "q6": {
+   "when": [
+    {
+     "data": "Dec 22, 7:14 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“…the coffee still looks super fake. It should be staining the seats for one…”"
+    }
+   ]
+  },
+  "q7": {
+   "when": [
+    {
+     "data": "Dec 22, 11:18 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“…as the wiper clears rain, some new small drops start peppering the wiped part, like in real life”"
+    }
+   ]
+  },
+  "q8": {
+   "when": [
+    {
+     "data": "Dec 22, 11:43 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“hell yeah, let's render this one in HD”"
+    }
+   ]
+  },
+  "q9": {
+   "when": [
+    {
+     "data": "Dec 22, 11:49 PM"
+    }
+   ],
+   "text": [
+    {
+     "data": "“make the hd render wait for this change”"
+    }
+   ]
   }
  },
  "rights": {
