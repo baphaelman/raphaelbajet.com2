@@ -1,5 +1,5 @@
 {
-    "updated": "2026-12-23",
+    "updated": "2026-12-24",
     "since": "2026-10-28",
     "projects": {
         "algorhythms": {
@@ -49,23 +49,23 @@
             "updated": "2026-12-23"
         },
         "lightbox": {
-            "commits": 100,
-            "agents": 76,
-            "sessions": 56,
-            "hours": 27.1,
+            "commits": 102,
+            "agents": 77,
+            "sessions": 57,
+            "hours": 27.3,
             "from": "2026-12",
             "to": "2026-12",
             "weeks": {
                 "2026-12-07": 5.2,
                 "2026-12-14": 20.7,
-                "2026-12-21": 1.2
+                "2026-12-21": 1.4
             },
-            "updated": "2026-12-21"
+            "updated": "2026-12-24"
         },
         "apex": {
             "commits": 7,
-            "agents": 9,
-            "sessions": 7,
+            "agents": 11,
+            "sessions": 9,
             "hours": 1.9,
             "from": "2026-12",
             "to": "2026-12",
@@ -73,7 +73,7 @@
                 "2026-12-14": 1.7,
                 "2026-12-21": 0.2
             },
-            "updated": "2026-12-22"
+            "updated": "2026-12-24"
         },
         "slop-editor": {
             "commits": 52,
@@ -82,7 +82,7 @@
             "hours": 25.3,
             "from": "2026-11",
             "to": "2026-12",
-            "version": "0.7.3",
+            "version": "0.8.0",
             "released": "2026-12-23",
             "weeks": {
                 "2026-11-23": 20.3,
@@ -91,7 +91,7 @@
                 "2026-12-14": 0.9,
                 "2026-12-21": 0.8
             },
-            "updated": "2026-12-23"
+            "updated": "2026-12-24"
         },
         "good-first-token": {
             "commits": 28,
@@ -106,8 +106,8 @@
                     "repo": "openfoodfacts-server",
                     "title": "docs: document the /cgi/auth.pl endpoint in the OpenAPI spec",
                     "state": "open",
-                    "reviewed": false,
-                    "checks": 24
+                    "reviewed": true,
+                    "checks": 3
                 },
                 {
                     "href": "https://github.com/gastownhall/gastown/pull/5008",
@@ -220,7 +220,7 @@
                 "2026-12-14": 8.8,
                 "2026-12-21": 0.1
             },
-            "updated": "2026-12-23"
+            "updated": "2026-12-24"
         },
         "rhyme-xray": {
             "commits": 16,
@@ -318,15 +318,15 @@
         },
         "night-run": {
             "commits": null,
-            "agents": 8,
-            "sessions": 8,
+            "agents": 11,
+            "sessions": 9,
             "hours": 14.9,
             "from": "2026-12",
             "to": "2026-12",
             "weeks": {
                 "2026-12-21": 14.9
             },
-            "updated": "2026-12-23"
+            "updated": "2026-12-24"
         }
     }
 }
