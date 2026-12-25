@@ -48,22 +48,22 @@
             },
             "captionsPicture": true,
             "tile": {
-                "url": "https://baphaelman.github.io/Spotify-Un-Wrapped/",
+                "url": "https://baphaelman.github.io/Spotify-Un-Wrapped/?sample&view=artist&n=6#over-time",
                 "window": [
-                    1100,
-                    900
+                    600,
+                    800
                 ],
+                "css": ".race-head, .race-controls { visibility: hidden; }",
                 "box": [
-                    18,
-                    158,
-                    920
+                    62,
+                    352,
+                    512
                 ],
-                "ready": "document.querySelector('#tm-strip')?.getAttribute('aria-valuenow')",
-                "act": "document.querySelector('#tm-strip').focus({ preventScroll: true }); globalThis.month = 0",
-                "css": ":focus-visible{outline:none!important}",
-                "each": "const to = Math.round(14 - 14 * Math.cos(2 * Math.PI * t / 7000)); while (month !== to) { const way = Math.sign(to - month); month += way; document.querySelector('#tm-strip').dispatchEvent(new KeyboardEvent('keydown', { key: way > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true, cancelable: true })); }",
-                "seconds": 7,
-                "loop": 0
+                "ready": "document.querySelectorAll('#race-stage *').length > 20",
+                "act": "document.querySelector('#race-play').click()",
+                "from": 4500,
+                "seconds": 10,
+                "still": 9000
             }
         },
         {
@@ -304,11 +304,29 @@
             },
             "play": "/night-run?embed",
             "tile": {
-                "video": "~/Desktop/Coding/BART/night-run/Skyline.mp4",
-                "from": 20.65,
-                "seconds": 3.4,
-                "loop": 0.3,
-                "crop": "732:384:34:0"
+                "video": "/night-run/night-run.mp4",
+                "fps": 24,
+                "cuts": [
+                    [
+                        6.25,
+                        7.5833
+                    ],
+                    [
+                        20.625,
+                        21.375
+                    ],
+                    [
+                        22,
+                        22.5833
+                    ],
+                    [
+                        24,
+                        25.4167
+                    ]
+                ],
+                "seconds": 3.8,
+                "loop": 0.25,
+                "crop": "1756:922:82:0"
             }
         },
         {

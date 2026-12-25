@@ -650,12 +650,18 @@ function Wall({ shelves, selected, onOpen, onSelect, onPoint }) {
             </div>
             <div className="slop-shelves" ref={ref}>
                 {shelves.map((shelf) => (
-                    <section className="slop-shelf" key={shelf.key} data-n={Math.min(shelf.rooms.length, 4)} aria-label={readable(shelf.label)}>
-                        <div className="slop-shelf-head">
-                            <h2><Words path={shelf.label} /></h2>
-                            <span><Words path={shelf.rooms.length === 1 ? 'ui.oneRoom' : 'ui.rooms'} vars={{ n: shelf.rooms.length }} /></span>
-                        </div>
-                        {shelf.rooms.map((room) => <Tile key={room.slug} room={room} on={room.slug === selected} moving={moving} onOpen={onOpen} onSelect={onSelect} onPoint={onPoint} />)}
+                    <section className="slop-shelf" key={shelf.key} aria-label={readable(shelf.label)}>
+                        {shelf.rooms.map((room, i) => (
+                            <div className="slop-place" key={room.slug}>
+                                {i === 0 && (
+                                    <div className="slop-shelf-head">
+                                        <h2><Words path={shelf.label} /></h2>
+                                        <span><Words path={shelf.rooms.length === 1 ? 'ui.oneRoom' : 'ui.rooms'} vars={{ n: shelf.rooms.length }} /></span>
+                                    </div>
+                                )}
+                                <Tile room={room} on={room.slug === selected} moving={moving} onOpen={onOpen} onSelect={onSelect} onPoint={onPoint} />
+                            </div>
+                        ))}
                     </section>
                 ))}
             </div>

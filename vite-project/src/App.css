@@ -909,34 +909,37 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   color: var(--zone-text-muted);
 }
 
-/* the Wall: a shelf per kind, as wide as its rooms (up to a row), so small shelves share a row */
+/* the Wall: the shelves run on, one tile after another, so no row has a hole. A shelf's name is over its first tile, and
+   every place is two rows, the name's and the tile's, so a row's tiles line up whether or not they have a name over them */
 .slop-shelves {
   --cols: 4;
   --gap: 18px;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gap);
-  row-gap: 44px;
 }
 
 .slop-shelf {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: span 1;
-  align-content: start;
-  row-gap: 24px;
+  display: contents;
 }
 
-.slop-shelf[data-n="2"] { grid-column: span 2; }
-.slop-shelf[data-n="3"] { grid-column: span 3; }
-.slop-shelf[data-n="4"] { grid-column: 1 / -1; }
+.slop-place {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  margin-bottom: 28px;
+}
+
+.slop-place .slop-tile {
+  grid-row: 2;
+}
 
 .slop-shelf-head {
-  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: -10px;
+  margin: 14px 0 14px;
   white-space: nowrap;
 }
 
@@ -1745,10 +1748,6 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
     --cols: 3;
   }
 
-  .slop-shelf[data-n="3"] {
-    grid-column: 1 / -1;
-  }
-
   .slop-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1787,10 +1786,6 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   .slop-shelves {
     --cols: 2;
     --gap: 12px;
-  }
-
-  .slop-shelf[data-n="2"] {
-    grid-column: 1 / -1;
   }
 
   .slop-room h1 {

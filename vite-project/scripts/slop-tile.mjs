@@ -17,7 +17,9 @@
 //                                        "slow" (ms of real time per frame, for a page's worker), "window" ([width,
 //                                        height]), "storage" (localStorage to start with), "stage": true (an
 //                                        AI-rticle: only its stage, filling the window)
-//   { "video", "from", "seconds", "crop" }   cut from a video (`~` works); "crop" is ffmpeg's
+//   { "video", "from", "seconds", "crop" }   cut from a video (`~` works); "crop" is ffmpeg's, "fps" is the video's
+//                                        own rate if it isn't 30, and "cuts" ([[from, to], …], with "fps") joins parts
+//                                        of it in place of "from"
 //   { "picture", "box": [x, y, width] }      a still only, cut from a picture in public/
 //   { "manual": "why" }                      made by hand
 // "loop" (seconds, 0.5 unless given) is how long the end dissolves into the start; 0 for a clip that already meets itself.
@@ -57,9 +59,9 @@ async function siteURL() {
 }
 
 // frames in, a loop out: the last `loop` seconds dissolve into the first ones, so the end meets the start
-function encode(input, seconds, loop, filters, out) {
+function encode(input, seconds, loop, filters, out, fps = FPS) {
     const size = 'scale=720:378:flags=lanczos,setsar=1,format=yuv420p';
-    const base = [...filters, `fps=${FPS}`].join(',');
+    const base = [...filters, `fps=${fps}`].join(',');
     const graph = loop
         ? `[0:v]${base},split[a][b];[a]trim=${loop}:${seconds + loop},setpts=PTS-STARTPTS[main];[b]trim=0:${loop},setpts=PTS-STARTPTS[head];`
             + `[main][head]xfade=transition=fade:duration=${loop}:offset=${seconds - loop},${size}[v]`
@@ -139,9 +141,10 @@ try {
         try {
             if (tile.url) await record(browser, id, tile, scratch);
             if (tile.video) {
-                const { video, from = 0, seconds, crop, loop = 0.5 } = tile;
+                const { video, from = 0, seconds, crop, cuts, fps, loop = 0.5 } = tile;
+                const parts = cuts && [`select='${cuts.map(([a, b]) => `gte(t,${a - 0.01})*lt(t,${b - 0.01})`).join('+')}'`, `setpts=N/${fps}/TB`];
                 const file = video.startsWith('~') ? join(homedir(), video.slice(1)) : join(SITE, 'public', video);
-                encode(['-ss', String(from), '-i', file], seconds, loop, crop ? [`crop=${crop}`] : [], mp4);
+                encode(['-ss', String(from), '-i', file], seconds, loop, [...(parts ?? []), ...(crop ? [`crop=${crop}`] : [])], mp4, fps);
             }
             if (tile.picture) {
                 const [left, top, width] = tile.box;
