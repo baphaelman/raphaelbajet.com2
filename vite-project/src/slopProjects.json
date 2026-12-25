@@ -1,6 +1,139 @@
 {
     "projects": [
         {
+            "id": "night-run",
+            "color": "#ec4a35",
+            "links": [
+                {
+                    "href": "/night-run",
+                    "icon": "web"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/night-run.jpg",
+            "shot": {
+                "manual": "a frame of the film itself (19.0 s), cropped to 16:9"
+            },
+            "play": "/night-run?embed",
+            "tile": {
+                "video": "/night-run/night-run.mp4",
+                "fps": 24,
+                "cuts": [
+                    [
+                        6.25,
+                        7.5833
+                    ],
+                    [
+                        20.625,
+                        21.375
+                    ],
+                    [
+                        22,
+                        22.5833
+                    ],
+                    [
+                        24,
+                        25.4167
+                    ]
+                ],
+                "seconds": 3.8,
+                "loop": 0.25,
+                "crop": "1756:922:82:0"
+            }
+        },
+        {
+            "id": "apex",
+            "color": "#6f9bea",
+            "links": [
+                {
+                    "href": "https://baphaelman.github.io/apex/",
+                    "icon": "web"
+                },
+                {
+                    "href": "https://github.com/baphaelman/apex",
+                    "icon": "github"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/apex.jpg",
+            "shot": {
+                "url": "https://baphaelman.github.io/apex/",
+                "ready": "document.readyState === \"complete\"",
+                "after": 4000
+            },
+            "tile": {
+                "video": "~/Desktop/Coding/apex/Apex.mp4",
+                "seconds": 6,
+                "crop": "2304:1210:0:115"
+            }
+        },
+        {
+            "id": "before-the-download",
+            "color": "#d0573c",
+            "links": [
+                {
+                    "href": "https://beforethedownload.org",
+                    "icon": "web"
+                },
+                {
+                    "href": "https://github.com/baphaelman/before-the-download",
+                    "icon": "github"
+                }
+            ],
+            "visual": "image",
+            "image": "/slop/before-the-download.jpg",
+            "shot": {
+                "url": "https://beforethedownload.org"
+            }
+        },
+        {
+            "id": "games",
+            "color": "#c9a227",
+            "items": [
+                {
+                    "id": "paper-othello",
+                    "links": [],
+                    "href": "/slop/play/othello/index.html",
+                    "image": "/slop/othello.jpg",
+                    "imageLight": "/slop/othello-light.jpg",
+                    "shot": {
+                        "url": "/slop/play/othello/index.html"
+                    },
+                    "keepsEscape": true,
+                    "tile": {
+                        "url": "/slop/play/othello/index.html",
+                        "storage": {
+                            "paper-othello-v1": {
+                                "players": {
+                                    "1": {
+                                        "type": "minimax",
+                                        "depth": 2
+                                    },
+                                    "2": {
+                                        "type": "minimax",
+                                        "depth": 2
+                                    }
+                                },
+                                "opts": {
+                                    "speed": 250,
+                                    "hints": false
+                                }
+                            }
+                        },
+                        "box": [
+                            322,
+                            360,
+                            571
+                        ],
+                        "slow": 30,
+                        "from": 700,
+                        "seconds": 6.5,
+                        "still": 3000
+                    }
+                }
+            ]
+        },
+        {
             "id": "algorhythms",
             "color": "#d9773f",
             "links": [
@@ -107,53 +240,6 @@
                 "loop": 0,
                 "still": false
             }
-        },
-        {
-            "id": "games",
-            "color": "#c9a227",
-            "items": [
-                {
-                    "id": "paper-othello",
-                    "links": [],
-                    "href": "/slop/play/othello/index.html",
-                    "image": "/slop/othello.jpg",
-                    "imageLight": "/slop/othello-light.jpg",
-                    "shot": {
-                        "url": "/slop/play/othello/index.html"
-                    },
-                    "keepsEscape": true,
-                    "tile": {
-                        "url": "/slop/play/othello/index.html",
-                        "storage": {
-                            "paper-othello-v1": {
-                                "players": {
-                                    "1": {
-                                        "type": "minimax",
-                                        "depth": 2
-                                    },
-                                    "2": {
-                                        "type": "minimax",
-                                        "depth": 2
-                                    }
-                                },
-                                "opts": {
-                                    "speed": 250,
-                                    "hints": false
-                                }
-                            }
-                        },
-                        "box": [
-                            322,
-                            360,
-                            571
-                        ],
-                        "slow": 30,
-                        "from": 700,
-                        "seconds": 6.5,
-                        "still": 3000
-                    }
-                }
-            ]
         },
         {
             "id": "airticles",
@@ -287,92 +373,6 @@
                     }
                 }
             ]
-        },
-        {
-            "id": "night-run",
-            "color": "#ec4a35",
-            "links": [
-                {
-                    "href": "/night-run",
-                    "icon": "web"
-                }
-            ],
-            "visual": "image",
-            "image": "/slop/night-run.jpg",
-            "shot": {
-                "manual": "a frame of the film itself (19.0 s), cropped to 16:9"
-            },
-            "play": "/night-run?embed",
-            "tile": {
-                "video": "/night-run/night-run.mp4",
-                "fps": 24,
-                "cuts": [
-                    [
-                        6.25,
-                        7.5833
-                    ],
-                    [
-                        20.625,
-                        21.375
-                    ],
-                    [
-                        22,
-                        22.5833
-                    ],
-                    [
-                        24,
-                        25.4167
-                    ]
-                ],
-                "seconds": 3.8,
-                "loop": 0.25,
-                "crop": "1756:922:82:0"
-            }
-        },
-        {
-            "id": "apex",
-            "color": "#6f9bea",
-            "links": [
-                {
-                    "href": "https://baphaelman.github.io/apex/",
-                    "icon": "web"
-                },
-                {
-                    "href": "https://github.com/baphaelman/apex",
-                    "icon": "github"
-                }
-            ],
-            "visual": "image",
-            "image": "/slop/apex.jpg",
-            "shot": {
-                "url": "https://baphaelman.github.io/apex/",
-                "ready": "document.readyState === \"complete\"",
-                "after": 4000
-            },
-            "tile": {
-                "video": "~/Desktop/Coding/apex/Apex.mp4",
-                "seconds": 6,
-                "crop": "2304:1210:0:115"
-            }
-        },
-        {
-            "id": "before-the-download",
-            "color": "#d0573c",
-            "links": [
-                {
-                    "href": "https://beforethedownload.org",
-                    "icon": "web"
-                },
-                {
-                    "href": "https://github.com/baphaelman/before-the-download",
-                    "icon": "github"
-                }
-            ],
-            "visual": "image",
-            "image": "/slop/before-the-download.jpg",
-            "shot": {
-                "url": "https://beforethedownload.org"
-            }
         },
         {
             "id": "good-first-token",
