@@ -973,12 +973,12 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   display: block;
 }
 
-.slop-tile .slop-sketch {
+.slop-tile .slop-pic {
   transition: box-shadow 0.15s;
 }
 
-.slop-tile-on .slop-sketch,
-.slop-tile:hover .slop-sketch {
+.slop-tile-on .slop-pic,
+.slop-tile:hover .slop-pic {
   box-shadow: 0 0 0 2px var(--c), 0 18px 40px -18px var(--c);
 }
 
@@ -1035,71 +1035,49 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   color: var(--zone-text);
 }
 
-/* a room's drawing (SlopSketch.jsx): one rough pen, its color for what matters, pencil grey for the rest */
-.slop-sketch {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* a room's picture (SlopTile.jsx), in a link card's shape, and its clip over it once it plays */
+.slop-pic {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1200 / 630;
   overflow: hidden;
-  border: 1px solid var(--zone-border);
   border-radius: 10px;
-  background: radial-gradient(130% 120% at 15% 0%, color-mix(in srgb, var(--c) 8%, #15181b), #0f1214 75%);
+  background: color-mix(in srgb, var(--c) 10%, #0f1214);
 }
 
-.slop-sketch::after {
+.slop-pic::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 3;
-  background-image: var(--grain);
-  opacity: 0.08;
-  mix-blend-mode: overlay;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: inherit;
   pointer-events: none;
 }
 
-.slop-sketch svg {
+.slop-pic img,
+.slop-pic video {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-.slop-sketch .pen { --pencil: #cfc8b8; fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.slop-sketch .pen.ghost { opacity: 0.3; }
-.slop-sketch .pen .thick { stroke-width: 2.4; }
-.slop-sketch .pen .n { stroke: var(--pencil); stroke-width: 1.1; opacity: 0.8; }
-.slop-sketch .pen .ok { stroke: #5ccf9c; }
-.slop-sketch .pen .faint { stroke: #4a5259; stroke-width: 0.8; }
-.slop-sketch .pen .faint-strong { stroke: #6b737a; stroke-width: 1.1; }
-.slop-sketch .pen .fill { fill: var(--c); stroke: none; }
-.slop-sketch .pen .nfill { fill: var(--pencil); stroke: none; opacity: 0.75; }
-.slop-sketch .pen .nfill-dim { fill: #59626a; stroke: none; }
-.slop-sketch .pen .ring { fill: none; stroke: var(--c); stroke-width: 1; }
-.slop-sketch .pen .ring-strong { fill: #0f1214; stroke: var(--c); stroke-width: 1.6; }
-.slop-sketch .pen .wash { fill: color-mix(in srgb, var(--c) 42%, transparent); stroke: none; }
-.slop-sketch .pen .wash-2 { fill: color-mix(in srgb, var(--c) 24%, transparent); stroke: none; }
-.slop-sketch .pen .wash-3 { fill: color-mix(in srgb, var(--c) 12%, transparent); stroke: none; }
-.slop-sketch .pen .n.wash,
-.slop-sketch .pen .n.wash-2,
-.slop-sketch .pen .n.wash-3 { stroke: var(--pencil); }
-.slop-sketch .pen .ok-wash { fill: color-mix(in srgb, #5ccf9c 40%, transparent); stroke: none; }
-.slop-sketch .pen .ghost-box { fill: none; stroke: #6b737a; stroke-width: 0.9; stroke-dasharray: 1.5 1.5; }
-.slop-sketch .pen .pill-on { fill: color-mix(in srgb, var(--c) 45%, transparent); stroke: var(--c); stroke-width: 1; }
-.slop-sketch .labels text { font: 500 5.4px var(--mono); letter-spacing: 0.02em; fill: #9aa1a6; }
-.slop-sketch .labels .hot { font-weight: 700; fill: var(--c); }
-.slop-sketch .labels .tag { fill: var(--c); }
-.slop-sketch .labels .pill { fill: #0f1214; stroke: var(--c); stroke-width: 0.8; }
+.slop-pic video {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
 
-/* a drawing, small: on the steps to the rooms either side, and on the next room's card */
+.slop-pic video.on {
+  opacity: 1;
+}
+
+/* a picture, small: on the steps to the rooms either side, and on the next room's card */
 .slop-mini {
   flex: none;
   width: 60px;
   border-radius: 6px;
-}
-
-.slop-mini .labels {
-  display: none;
 }
 
 /* a room */
@@ -1523,7 +1501,7 @@ html:not(.slop-on) .slop-zone[data-show="colors"] :is(.slop-ai, .slop-me, .slop-
   color: var(--zone-text-muted);
 }
 
-/* the next room, with its drawing */
+/* the next room, with its picture */
 .slop-next-room {
   display: flex;
   align-items: center;

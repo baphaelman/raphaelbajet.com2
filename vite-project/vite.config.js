@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { linkCards } from './scripts/link-cards.mjs'
+import { tilePicture } from './scripts/tile-art.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -100,9 +101,29 @@ function slopEditor() {
   }
 }
 
+// The Wall's pictures (scripts/tile-art.mjs): written by the build, and made on the spot while developing
+const slopTiles = {
+  name: 'slop-tiles',
+  async generateBundle() {
+    const { projects } = JSON.parse(await readFile(new URL('./src/slopProjects.json', import.meta.url), 'utf8'))
+    await Promise.all(projects.flatMap((project) => project.items ?? [project]).map(async ({ id }) => {
+      this.emitFile({ type: 'asset', fileName: `slop/tiles/${id}.jpg`, source: await tilePicture(id) })
+    }))
+  },
+  configureServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      const id = req.url.match(/^\/slop\/tiles\/([\w-]+)\.jpg(?:\?|$)/)?.[1]
+      const picture = id && await tilePicture(id).catch(next)
+      if (!picture) return id ? undefined : next()
+      res.setHeader('content-type', 'image/jpeg')
+      res.end(picture)
+    })
+  },
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), slopEditor(), {
+  plugins: [react(), slopEditor(), slopTiles, {
     name: 'link-cards',
     apply: 'build',
     writeBundle: ({ dir }) => linkCards(dir),

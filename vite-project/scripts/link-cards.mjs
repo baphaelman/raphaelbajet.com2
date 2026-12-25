@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { artwork, projectCard } from './card-art.mjs'
+import { closeUp } from './tile-art.mjs'
 import files from '../public/filePages.js'
 import portfolio from '../public/portfolioText.js'
 
@@ -95,8 +96,10 @@ export async function linkCards(dir) {
             if (item.href || item.links?.some(link => link.icon === 'web')) routes.push(path + '/play')
             if (item.href?.startsWith('/slop/play/')) routes.push(item.href)
             const source = item.image ?? item.poster
-            await card('room-' + item.id, plain(copy.title), plain(copy.tagline), own[item.id]?.alt ?? plain(copy.imageAlt),
-                source && join(dir, source), routes, own[item.id] && join('src/cards', own[item.id].file))
+            // its project's own card, or for a game or article (whose page is here) the close-up the Wall shows
+            const picture = own[item.id] ? join('src/cards', own[item.id].file) : item.href && closeUp(item.id)
+            const alt = own[item.id]?.alt ?? plain((picture && copy.cardAlt) ?? copy.imageAlt)
+            await card('room-' + item.id, plain(copy.title), plain(copy.tagline), alt, source && join(dir, source), routes, picture)
         }
     }
     const demo = text['slop-editor'].markdown

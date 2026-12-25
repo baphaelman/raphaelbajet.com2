@@ -1,5 +1,5 @@
 {
-    "version": 93,
+    "version": 94,
     "rupture": {
         "title": [
             {
@@ -182,19 +182,7 @@
             {
                 "me": " "
             }
-        ],
-        "sketch": {
-            "l1": [
-                {
-                    "data": "Kite Day"
-                }
-            ],
-            "l2": [
-                {
-                    "data": "0:12"
-                }
-            ]
-        }
+        ]
     },
     "spotify-unwrapped": {
         "title": [
@@ -275,19 +263,7 @@
                 "me": "What the dashboard looks like, zoomed out, with my data"
             }
         ],
-        "imageAlt": "The dashboard: a period timeline above a grid of charts",
-        "sketch": {
-            "l1": [
-                {
-                    "data": "2019"
-                }
-            ],
-            "l2": [
-                {
-                    "data": "2026"
-                }
-            ]
-        }
+        "imageAlt": "The dashboard: a period timeline above a grid of charts"
     },
     "rhyme-xray": {
         "title": [
@@ -361,19 +337,7 @@
                 "me": "A preview: the page opens on the lines which incepted this project months ago. "
             }
         ],
-        "imageAlt": "Rhyme X-ray coloring the rhymes in eight lines by MF DOOM",
-        "sketch": {
-            "l1": [
-                {
-                    "data": "1 2 3 4"
-                }
-            ],
-            "l2": [
-                {
-                    "data": "A B B C"
-                }
-            ]
-        }
+        "imageAlt": "Rhyme X-ray coloring the rhymes in eight lines by MF DOOM"
     },
     "games": {
         "title": [
@@ -426,18 +390,7 @@
             },
             "open": "Play",
             "imageAlt": "The Paper Othello board, with the rules and bot panels",
-            "sketch": {
-                "l1": [
-                    {
-                        "data": "a b c d e f g h"
-                    }
-                ],
-                "l2": [
-                    {
-                        "data": "1 2 3 4 5 6 7 8"
-                    }
-                ]
-            }
+            "cardAlt": "A Paper Othello board partway through a game, X in blue and O in orange"
         }
     },
     "airticles": {
@@ -488,19 +441,7 @@
                     "ok": "Read"
                 }
             ],
-            "imageAlt": "Twelve pure fifths spiraling past C, missing it by 23.5 cents",
-            "sketch": {
-                "l1": [
-                    {
-                        "data": "C G D A E B F♯ C♯ G♯ D♯ A♯ F"
-                    }
-                ],
-                "l2": [
-                    {
-                        "data": "+23.5¢"
-                    }
-                ]
-            }
+            "imageAlt": "Twelve pure fifths spiraling past C, missing it by 23.5 cents"
         },
         "single-cycles": {
             "title": [
@@ -551,19 +492,7 @@
                     "ok": "Read"
                 }
             ],
-            "imageAlt": "A 3D cube beside a ring of its twelve edges",
-            "sketch": {
-                "l1": [
-                    {
-                        "data": "1"
-                    },
-                    " cycle · ",
-                    {
-                        "data": "5"
-                    },
-                    " edges"
-                ]
-            }
+            "imageAlt": "A 3D cube beside a ring of its twelve edges"
         },
         "everything-rhymes": {
             "title": [
@@ -590,13 +519,7 @@
             },
             "link1": "Rhyme X-ray",
             "open": "Read",
-            "imageAlt": "MF DOOM's couplet with its rhymes colored by Rhyme X-ray",
-            "sketch": {
-                "l1": "start of the bar",
-                "l2": "end",
-                "l3": "real",
-                "l4": "chance"
-            }
+            "imageAlt": "MF DOOM's couplet with its rhymes colored by Rhyme X-ray"
         },
         "thin-forest": {
             "title": [
@@ -623,13 +546,7 @@
             },
             "open": "Read",
             "imageAlt": "A line of sight through a grid of trees, blocked by one √58 away",
-            "sketch": {
-                "l1": [
-                    {
-                        "data": "√58"
-                    }
-                ]
-            }
+            "cardAlt": "A line of sight through a grid of trees, blocked by one √17 away"
         },
         "thick-forest": {
             "title": [
@@ -654,19 +571,7 @@
             },
             "open": "Preview",
             "imageAlt": "Lines of sight fanning out through thick trees",
-            "badge": "Preview",
-            "sketch": {
-                "l1": [
-                    {
-                        "data": "1/r"
-                    }
-                ],
-                "l2": [
-                    {
-                        "data": "r"
-                    }
-                ]
-            }
+            "badge": "Preview"
         }
     },
     "night-run": {
@@ -709,11 +614,7 @@
             "p1": ""
         },
         "link1": "Watch it",
-        "imageAlt": "The train climbing a ramp in a shower of sparks, in red and black comic ink",
-        "sketch": {
-            "l1": "sideways",
-            "l2": "coffee"
-        }
+        "imageAlt": "The train climbing a ramp in a shower of sparks, in red and black comic ink"
     },
     "apex": {
         "title": [
@@ -740,12 +641,7 @@
         },
         "link1": "Watch it",
         "imageAlt": "The rotor mid-turn: cold intake on one side, burning gas on the other",
-        "link2": "Code",
-        "sketch": {
-            "l1": "in",
-            "l2": "out",
-            "l3": "spark"
-        }
+        "link2": "Code"
     },
     "before-the-download": {
         "title": [
@@ -777,12 +673,7 @@
         },
         "link1": "Visit",
         "imageAlt": "The museum's front page: magazines and a cassette",
-        "link2": "Code",
-        "sketch": {
-            "l1": "magazine",
-            "l2": "cassette",
-            "l3": "card"
-        }
+        "link2": "Code"
     },
     "good-first-token": {
         "imageAlt": "A diagram of code changes branching off and merging back into the project",
@@ -829,19 +720,6 @@
             "open": "Open",
             "merged": "Merged",
             "closed": "Closed"
-        },
-        "sketch": {
-            "l1": [
-                {
-                    "data": "#217"
-                }
-            ],
-            "l2": "open",
-            "l3": [
-                {
-                    "data": "main"
-                }
-            ]
         }
     },
     "slop-editor": {
@@ -971,14 +849,6 @@
                 "ok": "The slop editor's demo page, with the editor open beside it"
             }
         ],
-        "sketch": {
-            "l1": [
-                {
-                    "data": "Edit text"
-                }
-            ],
-            "l2": "meter"
-        },
         "link4": "Playground"
     },
     "lightbox": {
@@ -1005,12 +875,7 @@
             "p1": ""
         },
         "link1": "Code",
-        "imageAlt": "The grid: one month of photos, with stars and the panel on the right",
-        "sketch": {
-            "l1": "beach",
-            "l2": "+ tag",
-            "l3": "stack"
-        }
+        "imageAlt": "The grid: one month of photos, with stars and the panel on the right"
     },
     "_show": "colors"
 }

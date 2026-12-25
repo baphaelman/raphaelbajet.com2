@@ -15,7 +15,7 @@ opens the zone with the slop editor's **Edit text** button, which saves into `sl
 
 ## Screenshots
 
-The screenshots in the Slop Zone's rooms are in `vite-project/public/slop/` (a dark one, and a `-light` one where the page has a light theme). Each project or item in `slopProjects.json` says how its picture is taken (its `shot`: the page to open, and how to wait for it), or why it's taken by hand (`manual`). The drawings on the zone's Wall are code, in `vite-project/components/SlopSketch.jsx`.
+The screenshots in the Slop Zone's rooms are in `vite-project/public/slop/` (a dark one, and a `-light` one where the page has a light theme). Each project or item in `slopProjects.json` says how its picture is taken (its `shot`: the page to open, and how to wait for it), or why it's taken by hand (`manual`). The pictures and clips on the zone's Wall come from the link cards and from `npm run slop-tiles` (each entry's `tile`; see the top of `vite-project/scripts/slop-tile.mjs`).
 
 ```sh
 cd vite-project && npm run slop-shots              # retake them all

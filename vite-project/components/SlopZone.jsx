@@ -1,21 +1,21 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Words from '/components/SlopWords.jsx';
-import Sketch, { SketchFilters } from '/components/SlopSketch.jsx';
+import TilePicture from '/components/SlopTile.jsx';
 import Slop, { textAt, readable, keysOf, SlopMeter, slopList } from '/components/slop.js';
 import slopStats from '/src/slopStats.json';
 
 // `npm run edit` (vite --mode edit): the slop editor, how much of the text is mine, and the parts still to write
 const EDITING = import.meta.env.MODE === 'edit';
 
-// Rooms (approved 2026-12-20): the zone's front is the Wall, every room's drawing on a shelf by kind, and each project,
+// Rooms (approved 2026-12-20): the zone's front is the Wall, every room's picture on a shelf by kind, and each project,
 // game and article is a room with its own address, /slop/<slug> (its id, or `slug` in src/slopProjects.json). Its page
 // plays inside the zone at /slop/<slug>/play. The address is the state: links, reloads, Back and Forward all work.
 //
 // Each room's words are in src/slopText.json under its id (a game's or an article's under its section's, then its
 // own), and the rest (its color, addresses, pictures) in src/slopProjects.json. Its labels are label1, label2…; its
-// links' labels link1, link2…, in the order of `links`; each part of its story is paragraphs p1, p2…; its drawing's
-// labels sketch.l1, l2… The zone's own words (buttons, counts) are under `ui`.
+// links' labels link1, link2…, in the order of `links`; each part of its story is paragraphs p1, p2… The zone's own words
+// (buttons, counts) are under `ui`.
 export const ZONE = '/slop';
 export const inZone = (pathname) => pathname === ZONE || pathname.startsWith(`${ZONE}/`);
 const roomPath = (room) => `${ZONE}/${room.slug}`;
@@ -555,8 +555,9 @@ function SlopDemo({ base }) {
     );
 }
 
-// one tile on the Wall: the room's drawing, its name, its tagline (two lines at most) and when and how much
-function Tile({ room, on, onOpen, onSelect }) {
+// one tile on the Wall: the room's picture (moving while it's the one picked), its name, its tagline (two lines at most)
+// and when and how much
+function Tile({ room, on, moving, onOpen, onSelect, onPoint }) {
     const hours = hoursOf(room);
     const f = facts(room.id);
     return (
@@ -566,9 +567,10 @@ function Tile({ room, on, onOpen, onSelect }) {
             style={{ '--c': room.color }}
             onClick={() => onOpen(room)}
             onFocus={() => onSelect(room.slug)}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && onPoint(room.slug)}
         >
             <span className="slop-tile-pic">
-                <Sketch id={room.id} base={room.base} />
+                <TilePicture entry={room.entry} playing={on && moving} />
                 {Slop.plain(textAt(`${room.base}.badge`) ?? '') && <span className="slop-badge"><Words path={`${room.base}.badge`} /></span>}
             </span>
             <span className="slop-tile-name"><span className="slop-tab" aria-hidden="true" /><Words path={`${room.base}.title`} /></span>
@@ -581,8 +583,60 @@ function Tile({ room, on, onOpen, onSelect }) {
     );
 }
 
+// whether tiles may move: not for viewers who turn motion off, or save data
+function useMotion() {
+    const allowed = () => !reducedMotion() && !navigator.connection?.saveData;
+    const [motion, setMotion] = useState(allowed);
+    useEffect(() => {
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const change = () => setMotion(allowed());
+        query.addEventListener('change', change);
+        return () => query.removeEventListener('change', change);
+    }, []);
+    return motion;
+}
+
+// On a touch screen there's no pointing, so the tile picked is the one nearest the middle as you scroll. A row's tiles
+// take turns, left to right, while it crosses the middle; and near the top and bottom of the page the line they cross
+// slides to the screen's edge, so the first and last ones get theirs
+function useMiddleTile(ref, onSelect) {
+    const pick = useRef(onSelect);
+    pick.current = onSelect;
+    useEffect(() => {
+        if (!window.matchMedia('(hover: none)').matches) return;
+        const el = ref.current.closest('.slop-zone');
+        let frame = 0;
+        const look = () => {
+            frame = 0;
+            const height = el.clientHeight;
+            const left = el.scrollHeight - height - el.scrollTop;
+            let line = height / 2;
+            if (el.scrollTop < line) line = el.scrollTop;
+            else if (left < line) line = height - left;
+            const width = ref.current.clientWidth;
+            let best = null, nearest = Infinity;
+            for (const tile of ref.current.querySelectorAll('.slop-tile')) {
+                const box = tile.getBoundingClientRect();
+                const turn = ((box.left + box.width / 2) / width - 0.5) * box.height;
+                const away = Math.abs(box.top + box.height / 2 + turn - line);
+                if (away < nearest) [best, nearest] = [tile, away];
+            }
+            if (best) pick.current(best.dataset.slug);
+        };
+        const scroll = () => { frame ||= requestAnimationFrame(look); };
+        el.addEventListener('scroll', scroll, { passive: true });
+        return () => {
+            el.removeEventListener('scroll', scroll);
+            cancelAnimationFrame(frame);
+        };
+    }, []);
+}
+
 // The front: my words, the color key and the Slop-o-meter, then every room's tile, shelved by kind
-function Wall({ shelves, selected, onOpen, onSelect }) {
+function Wall({ shelves, selected, onOpen, onSelect, onPoint }) {
+    const moving = useMotion();
+    const ref = useRef(null);
+    useMiddleTile(ref, onSelect);
     return (
         <div className="slop-wall">
             <div className="slop-intro">
@@ -594,14 +648,14 @@ function Wall({ shelves, selected, onOpen, onSelect }) {
                 <h2><Words path="intro.overviewTitle" /></h2>
                 <span><Words path="intro.overviewNote" /></span>
             </div>
-            <div className="slop-shelves">
+            <div className="slop-shelves" ref={ref}>
                 {shelves.map((shelf) => (
                     <section className="slop-shelf" key={shelf.key} data-n={Math.min(shelf.rooms.length, 4)} aria-label={readable(shelf.label)}>
                         <div className="slop-shelf-head">
                             <h2><Words path={shelf.label} /></h2>
                             <span><Words path={shelf.rooms.length === 1 ? 'ui.oneRoom' : 'ui.rooms'} vars={{ n: shelf.rooms.length }} /></span>
                         </div>
-                        {shelf.rooms.map((room) => <Tile key={room.slug} room={room} on={room.slug === selected} onOpen={onOpen} onSelect={onSelect} />)}
+                        {shelf.rooms.map((room) => <Tile key={room.slug} room={room} on={room.slug === selected} moving={moving} onOpen={onOpen} onSelect={onSelect} onPoint={onPoint} />)}
                     </section>
                 ))}
             </div>
@@ -650,7 +704,7 @@ function Room({ room, next, playing, onPlay, onEscape, onOpen, roomRef }) {
                 <Work id={room.id} />
             </div>
             <button className="slop-next-room" style={{ '--c': next.color }} onClick={() => onOpen(next)}>
-                <Sketch id={next.id} base={next.base} className="slop-mini" />
+                <TilePicture entry={next.entry} className="slop-mini" />
                 <span className="slop-next-text">
                     <small><Words path="ui.nextRoom" /></small>
                     <b><Words path={`${next.base}.title`} /></b>
@@ -662,10 +716,10 @@ function Room({ room, next, playing, onPlay, onEscape, onOpen, roomRef }) {
     );
 }
 
-// the step to the room before or after, with its drawing and its color
+// the step to the room before or after, with its picture and its color
 function Step({ room, dir, onOpen }) {
     const title = <span className="slop-step-title"><Words path={`${room.base}.title`} /></span>;
-    const mini = <Sketch id={room.id} base={room.base} className="slop-mini" />;
+    const mini = <TilePicture entry={room.entry} className="slop-mini" />;
     return (
         <button className={`slop-step slop-step-${dir}`} style={{ '--c': room.color }} onClick={() => onOpen(room)}>
             {dir === 'prev' ? <><kbd>←</kbd>{mini}{title}</> : <>{title}{mini}<kbd>→</kbd></>}
@@ -693,6 +747,7 @@ function SlopZone({ projects, onLeave, leaveRef }) {
     const next = room && rooms[(index + 1) % rooms.length];
 
     const [selected, setSelected] = useState(() => room?.slug ?? rooms[0].slug); // the tile the arrows move from
+    const keyed = useRef(0); // when an arrow last moved it
     const innerRef = useRef(null);
     const roomRef = useRef(null);
     const wallScroll = useRef(0);
@@ -777,9 +832,18 @@ function SlopZone({ projects, onLeave, leaveRef }) {
             }
         }
         if (!best) return;
+        keyed.current = performance.now();
         setSelected(best.dataset.slug);
         best.focus({ preventScroll: true });
         best.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+
+    // Pointing at a tile picks it, like the arrows do (unless an arrow just scrolled the Wall under a still pointer). The
+    // focus follows if it was on a tile, so the keys carry on from there
+    function point(slug) {
+        if (performance.now() - keyed.current < 700) return;
+        setSelected(slug);
+        if (document.activeElement?.classList.contains('slop-tile')) tile(slug)?.focus({ preventScroll: true });
     }
 
     latest.current = { up, move, open, startPlay, view, room, prev, next, rooms, selected };
@@ -861,7 +925,6 @@ function SlopZone({ projects, onLeave, leaveRef }) {
 
     return (
         <div className={`slop-inner slop-${view === 'wall' ? 'on-wall' : 'in-room'}`} ref={innerRef}>
-            <SketchFilters />
             <header className="slop-topbar">
                 <div className="slop-brand">
                     <button className="slop-wordmark" onClick={toWall}><Words path="intro.title" /></button>
@@ -879,7 +942,7 @@ function SlopZone({ projects, onLeave, leaveRef }) {
             <main className="slop-main">
                 {room
                     ? <Room room={room} next={next} playing={play} onPlay={startPlay} onEscape={outOfPage} onOpen={open} roomRef={roomRef} />
-                    : <Wall shelves={shelves} selected={selected} onOpen={open} onSelect={setSelected} />}
+                    : <Wall shelves={shelves} selected={selected} onOpen={open} onSelect={setSelected} onPoint={point} />}
             </main>
         </div>
     );

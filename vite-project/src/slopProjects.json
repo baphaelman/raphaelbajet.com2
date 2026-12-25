@@ -19,7 +19,13 @@
             "visual": "video",
             "video": "/slop/kite-day.mp4",
             "poster": "/slop/kite-day-poster.jpg",
-            "audio": "/slop/kite-day.flac"
+            "audio": "/slop/kite-day.flac",
+            "tile": {
+                "video": "/slop/kite-day.mp4",
+                "seconds": 9.6,
+                "loop": 0,
+                "crop": "1280:672:0:24"
+            }
         },
         {
             "id": "spotify-unwrapped",
@@ -40,7 +46,25 @@
             "shot": {
                 "manual": "it shows Raphael's own listening history, which the live site only has once he loads his data"
             },
-            "captionsPicture": true
+            "captionsPicture": true,
+            "tile": {
+                "url": "https://baphaelman.github.io/Spotify-Un-Wrapped/",
+                "window": [
+                    1100,
+                    900
+                ],
+                "box": [
+                    18,
+                    158,
+                    920
+                ],
+                "ready": "document.querySelector('#tm-strip')?.getAttribute('aria-valuenow')",
+                "act": "document.querySelector('#tm-strip').focus({ preventScroll: true }); globalThis.month = 0",
+                "css": ":focus-visible{outline:none!important}",
+                "each": "const to = Math.round(14 - 14 * Math.cos(2 * Math.PI * t / 7000)); while (month !== to) { const way = Math.sign(to - month); month += way; document.querySelector('#tm-strip').dispatchEvent(new KeyboardEvent('keydown', { key: way > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true, cancelable: true })); }",
+                "seconds": 7,
+                "loop": 0
+            }
         },
         {
             "id": "rhyme-xray",
@@ -59,6 +83,29 @@
             "image": "/slop/rhyme-xray.jpg",
             "shot": {
                 "manual": "a close-up of an eight-line verse in the X-ray, cropped by hand; the live app opens on a two-line example with the whole interface around it, and has no light theme to follow"
+            },
+            "tile": {
+                "url": "https://baphaelman.github.io/rhyme-xray/#song=1145381",
+                "storage": {
+                    "rx2.colours": "ink",
+                    "rx2.multis": "line"
+                },
+                "window": [
+                    1440,
+                    1100
+                ],
+                "ready": "document.querySelectorAll('#groupList li').length > 3",
+                "css": ".pop{display:none!important}",
+                "act": "const lines = [...document.querySelectorAll('#lyric li.ln')].slice(49, 57); scrollBy(0, lines[0].getBoundingClientRect().top - 200); const find = (n, text) => [...lines[n].querySelectorAll('.syl.g')].find((s) => s.textContent === text); globalThis.tour = [find(0, 'wheels'), [...lines[0].querySelectorAll('.syl.g')].pop(), find(4, 'flap'), find(4, 'gum'), find(6, 'bit')]",
+                "each": "const n = t < 900 ? -1 : Math.floor((t - 900) / 800); if (n !== window.last) { last = n; if (tour[n]) tour[n].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); else if (n >= 0) document.querySelector('#lyric').dispatchEvent(new MouseEvent('mouseleave')); }",
+                "box": [
+                    262,
+                    200,
+                    695
+                ],
+                "seconds": 5.8,
+                "loop": 0,
+                "still": false
             }
         },
         {
@@ -74,7 +121,37 @@
                     "shot": {
                         "url": "/slop/play/othello/index.html"
                     },
-                    "keepsEscape": true
+                    "keepsEscape": true,
+                    "tile": {
+                        "url": "/slop/play/othello/index.html",
+                        "storage": {
+                            "paper-othello-v1": {
+                                "players": {
+                                    "1": {
+                                        "type": "minimax",
+                                        "depth": 2
+                                    },
+                                    "2": {
+                                        "type": "minimax",
+                                        "depth": 2
+                                    }
+                                },
+                                "opts": {
+                                    "speed": 250,
+                                    "hints": false
+                                }
+                            }
+                        },
+                        "box": [
+                            322,
+                            360,
+                            571
+                        ],
+                        "slow": 30,
+                        "from": 700,
+                        "seconds": 6.5,
+                        "still": 3000
+                    }
                 }
             ]
         },
@@ -91,6 +168,15 @@
                     "shot": {
                         "url": "/slop/play/comma-pump.html",
                         "slop": true
+                    },
+                    "tile": {
+                        "url": "/slop/play/comma-pump.html",
+                        "stage": true,
+                        "ready": "document.querySelector('#hero-svg path')",
+                        "css": "#L-hero{justify-content:flex-start!important;padding:0!important}#L-hero .viz{width:100%!important;height:165%;flex:none!important;aspect-ratio:auto!important}",
+                        "each": "document.querySelector('#hero-svg').innerHTML = spiralSVG('fifths', Math.min(12, t / 380), false)",
+                        "seconds": 6.5,
+                        "still": 6000
                     }
                 },
                 {
@@ -109,6 +195,19 @@
                         "slop": true,
                         "still": true,
                         "ready": "[...document.querySelectorAll(\"*\")].some((e) => !e.children.length && /^Scramble \\d+: /.test(e.textContent))"
+                    },
+                    "tile": {
+                        "url": "/slop/play/single-cycles.html",
+                        "stage": true,
+                        "css": ".stage-col{inset:0 auto 0 0!important;width:600px!important}",
+                        "box": [
+                            0,
+                            95,
+                            600
+                        ],
+                        "ready": "[...document.querySelectorAll(\"*\")].some((e) => !e.children.length && /^Scramble \\d+: /.test(e.textContent))",
+                        "seconds": 7,
+                        "still": 0
                     }
                 },
                 {
@@ -124,6 +223,20 @@
                     "shot": {
                         "url": "/slop/play/everything-rhymes.html",
                         "slop": true
+                    },
+                    "tile": {
+                        "url": "/slop/play/everything-rhymes.html",
+                        "stage": true,
+                        "box": [
+                            10,
+                            138,
+                            560
+                        ],
+                        "ready": "VS.ready",
+                        "css": ".legend,.ctrls,.lay-head{display:none!important}",
+                        "each": "const v = t < 1700 || t >= 5100 ? ['real', 1] : t < 3400 ? ['random', 18] : ['random', 21]; if (VS.shown !== v.join()) { VS.shown = v.join(); [VS.ver, VS.draw] = v; drawVerse(); }",
+                        "seconds": 6.5,
+                        "loop": 0
                     }
                 },
                 {
@@ -136,7 +249,19 @@
                         "url": "/slop/play/thin-forest.html",
                         "still": true
                     },
-                    "slug": "thin-trees"
+                    "slug": "thin-trees",
+                    "tile": {
+                        "url": "/slop/play/thin-forest.html",
+                        "stage": true,
+                        "box": [
+                            250,
+                            131,
+                            460
+                        ],
+                        "from": 5000,
+                        "seconds": 8,
+                        "still": 3500
+                    }
                 },
                 {
                     "id": "thick-forest",
@@ -148,6 +273,17 @@
                     "shot": {
                         "url": "/slop/play/thick-forest.html",
                         "still": true
+                    },
+                    "tile": {
+                        "url": "/slop/play/thick-forest.html",
+                        "stage": true,
+                        "box": [
+                            170,
+                            89,
+                            620
+                        ],
+                        "from": 3000,
+                        "seconds": 6
                     }
                 }
             ]
@@ -166,7 +302,14 @@
             "shot": {
                 "manual": "a frame of the film itself (19.0 s), cropped to 16:9"
             },
-            "play": "/night-run?embed"
+            "play": "/night-run?embed",
+            "tile": {
+                "video": "~/Desktop/Coding/BART/night-run/Skyline.mp4",
+                "from": 20.65,
+                "seconds": 3.4,
+                "loop": 0.3,
+                "crop": "732:384:34:0"
+            }
         },
         {
             "id": "apex",
@@ -187,6 +330,11 @@
                 "url": "https://baphaelman.github.io/apex/",
                 "ready": "document.readyState === \"complete\"",
                 "after": 4000
+            },
+            "tile": {
+                "video": "~/Desktop/Coding/apex/Apex.mp4",
+                "seconds": 6,
+                "crop": "2304:1210:0:115"
             }
         },
         {
@@ -244,7 +392,22 @@
             "shot": {
                 "manual": "the slop editor's site with its Edit text panel open and a field being edited, which loading the page doesn't show"
             },
-            "demo": true
+            "demo": true,
+            "tile": {
+                "url": "https://baphaelman.github.io/slop-editor/",
+                "window": [
+                    1000,
+                    700
+                ],
+                "box": [
+                    130,
+                    64,
+                    700
+                ],
+                "each": "if ((t > 1200 && !window.off) || (t > 3000 && !window.on)) { window[window.off ? 'on' : 'off'] = true; document.querySelector('.slop-meter-btn').click(); }",
+                "seconds": 4.5,
+                "loop": 0
+            }
         },
         {
             "id": "lightbox",
@@ -259,6 +422,14 @@
             "image": "/slop/lightbox.jpg",
             "shot": {
                 "manual": "the grid from the public repo (docs/screenshots/grid.jpg in lightbox-photos), stock photos only: the app runs on a Mac against its owner's own photo library"
+            },
+            "tile": {
+                "picture": "/slop/lightbox.jpg",
+                "box": [
+                    13,
+                    276,
+                    860
+                ]
             }
         }
     ]
