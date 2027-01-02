@@ -1,5 +1,5 @@
 {
-    "updated": "2026-12-31",
+    "updated": "2027-01-02",
     "since": "2026-10-28",
     "projects": {
         "algorhythms": {
@@ -38,17 +38,18 @@
             "updated": "2026-12-29"
         },
         "before-the-download": {
-            "commits": 45,
-            "agents": 157,
-            "sessions": 48,
-            "hours": 59.6,
+            "commits": 50,
+            "agents": 161,
+            "sessions": 51,
+            "hours": 60.7,
             "from": "2026-12",
             "to": "2026-12",
             "weeks": {
                 "2026-12-14": 56.9,
-                "2026-12-21": 2.8
+                "2026-12-21": 2.8,
+                "2026-12-28": 1
             },
-            "updated": "2026-12-27"
+            "updated": "2027-01-02"
         },
         "lightbox": {
             "commits": 104,
@@ -81,7 +82,7 @@
             "commits": 52,
             "agents": 36,
             "sessions": 32,
-            "hours": 25.7,
+            "hours": 25.8,
             "from": "2026-11",
             "to": "2026-12",
             "version": "0.8.0",
@@ -94,7 +95,7 @@
                 "2026-12-21": 0.8,
                 "2026-12-28": 0.4
             },
-            "updated": "2026-12-31"
+            "updated": "2027-01-02"
         },
         "good-first-token": {
             "commits": 28,
